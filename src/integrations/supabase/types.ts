@@ -1,0 +1,3022 @@
+export type Json =
+  | string
+  | number
+  | boolean
+  | null
+  | { [key: string]: Json | undefined }
+  | Json[]
+
+export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "13.0.5"
+  }
+  public: {
+    Tables: {
+      admin_events: {
+        Row: {
+          cache_value: number | null
+          city: string | null
+          commission_rate: number | null
+          contract_type: string | null
+          created_at: string | null
+          created_by_role: string | null
+          description: string | null
+          dj_id: string | null
+          event_date: string
+          event_name: string
+          event_time: string | null
+          event_type: string | null
+          id: string
+          location: string | null
+          paid_at: string | null
+          payment_method: string | null
+          payment_proof_url: string | null
+          payment_status: string | null
+          producer_id: string | null
+          status: string | null
+          title: string
+          updated_at: string | null
+          user_id: string
+          venue: string | null
+        }
+        Insert: {
+          cache_value?: number | null
+          city?: string | null
+          commission_rate?: number | null
+          contract_type?: string | null
+          created_at?: string | null
+          created_by_role?: string | null
+          description?: string | null
+          dj_id?: string | null
+          event_date: string
+          event_name: string
+          event_time?: string | null
+          event_type?: string | null
+          id?: string
+          location?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_status?: string | null
+          producer_id?: string | null
+          status?: string | null
+          title: string
+          updated_at?: string | null
+          user_id: string
+          venue?: string | null
+        }
+        Update: {
+          cache_value?: number | null
+          city?: string | null
+          commission_rate?: number | null
+          contract_type?: string | null
+          created_at?: string | null
+          created_by_role?: string | null
+          description?: string | null
+          dj_id?: string | null
+          event_date?: string
+          event_name?: string
+          event_time?: string | null
+          event_type?: string | null
+          id?: string
+          location?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_status?: string | null
+          producer_id?: string | null
+          status?: string | null
+          title?: string
+          updated_at?: string | null
+          user_id?: string
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      admin_media_dj: {
+        Row: {
+          caption: string | null
+          category: string
+          created_at: string | null
+          dj_id: string
+          file_name: string | null
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          folder_id: string | null
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          caption?: string | null
+          category?: string
+          created_at?: string | null
+          dj_id: string
+          file_name?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          folder_id?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          caption?: string | null
+          category?: string
+          created_at?: string | null
+          dj_id?: string
+          file_name?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          folder_id?: string | null
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_media_dj_folder_id_fkey"
+            columns: ["folder_id"]
+            isOneToOne: false
+            referencedRelation: "shared_folders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      admins: {
+        Row: {
+          can_manage_finances: boolean | null
+          can_manage_users: boolean | null
+          created_at: string | null
+          id: string
+          permissions: Json | null
+        }
+        Insert: {
+          can_manage_finances?: boolean | null
+          can_manage_users?: boolean | null
+          created_at?: string | null
+          id: string
+          permissions?: Json | null
+        }
+        Update: {
+          can_manage_finances?: boolean | null
+          can_manage_users?: boolean | null
+          created_at?: string | null
+          id?: string
+          permissions?: Json | null
+        }
+        Relationships: []
+      }
+      artist_intakes: {
+        Row: {
+          answers: Json
+          artist_name: string
+          artist_user_id: string | null
+          consent_at: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          genre: string
+          id: string
+          internal_notes: string | null
+          logo_name: string | null
+          logo_path: string | null
+          questionnaire_version: number
+          status: string
+          submitted_at: string | null
+          token_hash: string
+          updated_at: string
+          workspace_released_at: string | null
+        }
+        Insert: {
+          answers?: Json
+          artist_name: string
+          artist_user_id?: string | null
+          consent_at?: string | null
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          genre: string
+          id?: string
+          internal_notes?: string | null
+          logo_name?: string | null
+          logo_path?: string | null
+          questionnaire_version?: number
+          status?: string
+          submitted_at?: string | null
+          token_hash: string
+          updated_at?: string
+          workspace_released_at?: string | null
+        }
+        Update: {
+          answers?: Json
+          artist_name?: string
+          artist_user_id?: string | null
+          consent_at?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          genre?: string
+          id?: string
+          internal_notes?: string | null
+          logo_name?: string | null
+          logo_path?: string | null
+          questionnaire_version?: number
+          status?: string
+          submitted_at?: string | null
+          token_hash?: string
+          updated_at?: string
+          workspace_released_at?: string | null
+        }
+        Relationships: []
+      }
+      agenda_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          date: string
+          description: string | null
+          dj_id: string | null
+          id: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          date?: string
+          description?: string | null
+          dj_id?: string | null
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          date?: string
+          description?: string | null
+          dj_id?: string | null
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      assets: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          id: string
+          name: string
+          receive_date: string | null
+          recurring: boolean
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          category: string
+          created_at?: string
+          id?: string
+          name: string
+          receive_date?: string | null
+          recurring?: boolean
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          id?: string
+          name?: string
+          receive_date?: string | null
+          recurring?: boolean
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      login_audio_config: {
+        Row: {
+          audio_duration: number | null
+          audio_url: string
+          composer: string
+          created_at: string
+          id: string
+          is_active: boolean
+          song_name: string
+          trim_end: number | null
+          trim_start: number | null
+          updated_at: string
+          volume: number | null
+        }
+        Insert: {
+          audio_duration?: number | null
+          audio_url: string
+          composer?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          song_name?: string
+          trim_end?: number | null
+          trim_start?: number | null
+          updated_at?: string
+          volume?: number | null
+        }
+        Update: {
+          audio_duration?: number | null
+          audio_url?: string
+          composer?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          song_name?: string
+          trim_end?: number | null
+          trim_start?: number | null
+          updated_at?: string
+          volume?: number | null
+        }
+        Relationships: []
+      }
+      branding_action_plans: {
+        Row: {
+          created_at: string
+          description: string | null
+          goals: string | null
+          id: string
+          metrics: string | null
+          strategies: string | null
+          timeline: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          goals?: string | null
+          id?: string
+          metrics?: string | null
+          strategies?: string | null
+          timeline?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          goals?: string | null
+          id?: string
+          metrics?: string | null
+          strategies?: string | null
+          timeline?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      branding_assets: {
+        Row: {
+          asset_name: string
+          asset_type: string
+          available_formats: string[] | null
+          branding_config_id: string
+          created_at: string | null
+          created_by: string
+          description: string | null
+          file_path: string
+          file_size: number | null
+          id: string
+          is_current: boolean | null
+          is_public: boolean | null
+          mime_type: string | null
+          updated_at: string | null
+          usage_guidelines: string | null
+          version: number | null
+        }
+        Insert: {
+          asset_name: string
+          asset_type: string
+          available_formats?: string[] | null
+          branding_config_id: string
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          file_path: string
+          file_size?: number | null
+          id?: string
+          is_current?: boolean | null
+          is_public?: boolean | null
+          mime_type?: string | null
+          updated_at?: string | null
+          usage_guidelines?: string | null
+          version?: number | null
+        }
+        Update: {
+          asset_name?: string
+          asset_type?: string
+          available_formats?: string[] | null
+          branding_config_id?: string
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          file_path?: string
+          file_size?: number | null
+          id?: string
+          is_current?: boolean | null
+          is_public?: boolean | null
+          mime_type?: string | null
+          updated_at?: string | null
+          usage_guidelines?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
+      branding_compliance: {
+        Row: {
+          checked_at: string | null
+          checked_by: string | null
+          compliance_status: string
+          created_at: string | null
+          id: string
+          issue_description: string | null
+          policy_id: string
+          resolution: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          checked_at?: string | null
+          checked_by?: string | null
+          compliance_status?: string
+          created_at?: string | null
+          id?: string
+          issue_description?: string | null
+          policy_id: string
+          resolution?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          checked_at?: string | null
+          checked_by?: string | null
+          compliance_status?: string
+          created_at?: string | null
+          id?: string
+          issue_description?: string | null
+          policy_id?: string
+          resolution?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branding_compliance_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "branding_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      branding_config: {
+        Row: {
+          brand_colors: Json | null
+          communication_traits: Json | null
+          core_values: string | null
+          created_at: string | null
+          id: string
+          logo_url: string | null
+          mission: string | null
+          personality_traits: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          brand_colors?: Json | null
+          communication_traits?: Json | null
+          core_values?: string | null
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          mission?: string | null
+          personality_traits?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          brand_colors?: Json | null
+          communication_traits?: Json | null
+          core_values?: string | null
+          created_at?: string | null
+          id?: string
+          logo_url?: string | null
+          mission?: string | null
+          personality_traits?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      branding_guidelines: {
+        Row: {
+          applies_to: string[] | null
+          approved_at: string | null
+          approved_by: string | null
+          category: string
+          created_at: string | null
+          created_by: string
+          description: string | null
+          guideline_title: string
+          id: string
+          is_mandatory: boolean | null
+          policy_id: string | null
+          priority: number | null
+          specifications: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          applies_to?: string[] | null
+          approved_at?: string | null
+          approved_by?: string | null
+          category: string
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          guideline_title: string
+          id?: string
+          is_mandatory?: boolean | null
+          policy_id?: string | null
+          priority?: number | null
+          specifications?: Json | null
+          updated_at?: string | null
+        }
+        Update: {
+          applies_to?: string[] | null
+          approved_at?: string | null
+          approved_by?: string | null
+          category?: string
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          guideline_title?: string
+          id?: string
+          is_mandatory?: boolean | null
+          policy_id?: string | null
+          priority?: number | null
+          specifications?: Json | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branding_guidelines_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "branding_policies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      branding_policies: {
+        Row: {
+          applies_to: string[] | null
+          approved_at: string | null
+          approved_by: string | null
+          branding_config_id: string | null
+          company_id: string | null
+          created_at: string | null
+          created_by: string
+          description: string | null
+          do_dont: Json | null
+          effective_date: string | null
+          examples: string | null
+          id: string
+          policy_name: string
+          policy_type: string
+          priority: number | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rules: string
+          status: string | null
+          tags: string[] | null
+          updated_at: string | null
+          version: number | null
+        }
+        Insert: {
+          applies_to?: string[] | null
+          approved_at?: string | null
+          approved_by?: string | null
+          branding_config_id?: string | null
+          company_id?: string | null
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          do_dont?: Json | null
+          effective_date?: string | null
+          examples?: string | null
+          id?: string
+          policy_name: string
+          policy_type: string
+          priority?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rules: string
+          status?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          version?: number | null
+        }
+        Update: {
+          applies_to?: string[] | null
+          approved_at?: string | null
+          approved_by?: string | null
+          branding_config_id?: string | null
+          company_id?: string | null
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          do_dont?: Json | null
+          effective_date?: string | null
+          examples?: string | null
+          id?: string
+          policy_name?: string
+          policy_type?: string
+          priority?: number | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rules?: string
+          status?: string | null
+          tags?: string[] | null
+          updated_at?: string | null
+          version?: number | null
+        }
+        Relationships: []
+      }
+      branding_policy_versions: {
+        Row: {
+          approved_at: string | null
+          approved_by: string | null
+          change_reason: string | null
+          change_summary: string | null
+          created_at: string | null
+          created_by: string
+          description: string | null
+          do_dont: Json | null
+          effective_date: string | null
+          examples: string | null
+          id: string
+          policy_id: string
+          previous_version_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          rules: string
+          version_number: number
+        }
+        Insert: {
+          approved_at?: string | null
+          approved_by?: string | null
+          change_reason?: string | null
+          change_summary?: string | null
+          created_at?: string | null
+          created_by: string
+          description?: string | null
+          do_dont?: Json | null
+          effective_date?: string | null
+          examples?: string | null
+          id?: string
+          policy_id: string
+          previous_version_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rules: string
+          version_number: number
+        }
+        Update: {
+          approved_at?: string | null
+          approved_by?: string | null
+          change_reason?: string | null
+          change_summary?: string | null
+          created_at?: string | null
+          created_by?: string
+          description?: string | null
+          do_dont?: Json | null
+          effective_date?: string | null
+          examples?: string | null
+          id?: string
+          policy_id?: string
+          previous_version_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          rules?: string
+          version_number?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "branding_policy_versions_policy_id_fkey"
+            columns: ["policy_id"]
+            isOneToOne: false
+            referencedRelation: "branding_policies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "branding_policy_versions_previous_version_id_fkey"
+            columns: ["previous_version_id"]
+            isOneToOne: false
+            referencedRelation: "branding_policy_versions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      branding_settings: {
+        Row: {
+          content: Json | null
+          created_at: string | null
+          id: string
+          section: string
+          title: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          content?: Json | null
+          created_at?: string | null
+          id?: string
+          section: string
+          title: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: Json | null
+          created_at?: string | null
+          id?: string
+          section?: string
+          title?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      breathing_sessions: {
+        Row: {
+          completed_at: string
+          duration_seconds: number
+          exercise_type: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string
+          duration_seconds: number
+          exercise_type?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string
+          duration_seconds?: number
+          exercise_type?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      budget_categories: {
+        Row: {
+          budget_limit: number
+          color: string
+          created_at: string
+          icon: string
+          id: string
+          name: string
+          spent: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          budget_limit?: number
+          color?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          name: string
+          spent?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          budget_limit?: number
+          color?: string
+          created_at?: string
+          icon?: string
+          id?: string
+          name?: string
+          spent?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      company_settings: {
+        Row: {
+          address: string | null
+          bank_account: string | null
+          bank_name: string | null
+          city: string | null
+          cnpj: string | null
+          company_name: string | null
+          created_at: string
+          default_commission_rate: number | null
+          email: string | null
+          id: string
+          logo_url: string | null
+          phone: string | null
+          pix_key: string | null
+          state: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          address?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          city?: string | null
+          cnpj?: string | null
+          company_name?: string | null
+          created_at?: string
+          default_commission_rate?: number | null
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          phone?: string | null
+          pix_key?: string | null
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          address?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          city?: string | null
+          cnpj?: string | null
+          company_name?: string | null
+          created_at?: string
+          default_commission_rate?: number | null
+          email?: string | null
+          id?: string
+          logo_url?: string | null
+          phone?: string | null
+          pix_key?: string | null
+          state?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
+      contract_templates: {
+        Row: {
+          content: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          name: string
+          updated_at: string
+          variables: Json | null
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name: string
+          updated_at?: string
+          variables?: Json | null
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          name?: string
+          updated_at?: string
+          variables?: Json | null
+        }
+        Relationships: []
+      }
+      contracts: {
+        Row: {
+          admin_event: string | null
+          cache_value: number | null
+          contract_content: string
+          contract_pdf_url: string | null
+          contract_template: string
+          contract_url: string | null
+          created_at: string
+          dj_id: string | null
+          event_id: string | null
+          id: string
+          producer_id: string | null
+          signature_image: string | null
+          signed: boolean
+          signed_at: string | null
+          signed_by: string | null
+          terms: Json | null
+          updated_at: string
+        }
+        Insert: {
+          admin_event?: string | null
+          cache_value?: number | null
+          contract_content: string
+          contract_pdf_url?: string | null
+          contract_template: string
+          contract_url?: string | null
+          created_at?: string
+          dj_id?: string | null
+          event_id?: string | null
+          id?: string
+          producer_id?: string | null
+          signature_image?: string | null
+          signed?: boolean
+          signed_at?: string | null
+          signed_by?: string | null
+          terms?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          admin_event?: string | null
+          cache_value?: number | null
+          contract_content?: string
+          contract_pdf_url?: string | null
+          contract_template?: string
+          contract_url?: string | null
+          created_at?: string
+          dj_id?: string | null
+          event_id?: string | null
+          id?: string
+          producer_id?: string | null
+          signature_image?: string | null
+          signed?: boolean
+          signed_at?: string | null
+          signed_by?: string | null
+          terms?: Json | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contracts_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "contracts_admin_event_fkey"
+            columns: ["admin_event"]
+            isOneToOne: false
+            referencedRelation: "admin_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      debts: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          due_date: string | null
+          id: string
+          name: string
+          recurring: boolean
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          category: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          name: string
+          recurring?: boolean
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          due_date?: string | null
+          id?: string
+          name?: string
+          recurring?: boolean
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      dj_admin_notes: {
+        Row: {
+          content: string | null
+          created_at: string
+          dj_id: string
+          id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          content?: string | null
+          created_at?: string
+          dj_id: string
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Update: {
+          content?: string | null
+          created_at?: string
+          dj_id?: string
+          id?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dj_brand_projects: {
+        Row: {
+          acao: string | null
+          analise: string | null
+          created_at: string
+          created_by: string | null
+          dj_id: string
+          id: string
+          plano: string | null
+          updated_at: string
+          visual: string | null
+        }
+        Insert: {
+          acao?: string | null
+          analise?: string | null
+          created_at?: string
+          created_by?: string | null
+          dj_id: string
+          id?: string
+          plano?: string | null
+          updated_at?: string
+          visual?: string | null
+        }
+        Update: {
+          acao?: string | null
+          analise?: string | null
+          created_at?: string
+          created_by?: string | null
+          dj_id?: string
+          id?: string
+          plano?: string | null
+          updated_at?: string
+          visual?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dj_brand_projects_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: true
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dj_branding: {
+        Row: {
+          brand_colors: Json
+          communication_traits: string | null
+          core_values: string | null
+          created_at: string
+          dj_id: string
+          id: string
+          logo_url: string | null
+          mission: string | null
+          personality_traits: string | null
+          updated_at: string
+        }
+        Insert: {
+          brand_colors?: Json
+          communication_traits?: string | null
+          core_values?: string | null
+          created_at?: string
+          dj_id: string
+          id?: string
+          logo_url?: string | null
+          mission?: string | null
+          personality_traits?: string | null
+          updated_at?: string
+        }
+        Update: {
+          brand_colors?: Json
+          communication_traits?: string | null
+          core_values?: string | null
+          created_at?: string
+          dj_id?: string
+          id?: string
+          logo_url?: string | null
+          mission?: string | null
+          personality_traits?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dj_marketing_posts: {
+        Row: {
+          channel: string | null
+          created_at: string
+          description: string | null
+          dj_id: string
+          id: string
+          link: string | null
+          scheduled_for: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          channel?: string | null
+          created_at?: string
+          description?: string | null
+          dj_id: string
+          id?: string
+          link?: string | null
+          scheduled_for?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: string | null
+          created_at?: string
+          description?: string | null
+          dj_id?: string
+          id?: string
+          link?: string | null
+          scheduled_for?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dj_marketing_schedules: {
+        Row: {
+          channel: string
+          created_at: string
+          created_by: string
+          description: string | null
+          dj_id: string
+          id: string
+          phase: string
+          scheduled_for: string
+          status: string
+          strategy_id: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          channel?: string
+          created_at?: string
+          created_by: string
+          description?: string | null
+          dj_id: string
+          id?: string
+          phase?: string
+          scheduled_for: string
+          status?: string
+          strategy_id?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          channel?: string
+          created_at?: string
+          created_by?: string
+          description?: string | null
+          dj_id?: string
+          id?: string
+          phase?: string
+          scheduled_for?: string
+          status?: string
+          strategy_id?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dj_media: {
+        Row: {
+          category: Database["public"]["Enums"]["media_category"]
+          created_at: string
+          description: string | null
+          dj_id: string
+          file_name: string
+          file_size: number | null
+          file_type: string
+          file_url: string
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          category?: Database["public"]["Enums"]["media_category"]
+          created_at?: string
+          description?: string | null
+          dj_id: string
+          file_name: string
+          file_size?: number | null
+          file_type: string
+          file_url: string
+          id?: string
+          updated_at?: string
+        }
+        Update: {
+          category?: Database["public"]["Enums"]["media_category"]
+          created_at?: string
+          description?: string | null
+          dj_id?: string
+          file_name?: string
+          file_size?: number | null
+          file_type?: string
+          file_url?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dj_planner_tasks: {
+        Row: {
+          created_at: string
+          description: string | null
+          dj_id: string
+          due_date: string | null
+          id: string
+          position: number
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          dj_id: string
+          due_date?: string | null
+          id?: string
+          position?: number
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          dj_id?: string
+          due_date?: string | null
+          id?: string
+          position?: number
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      dj_unkash: {
+        Row: {
+          amount: number
+          created_at: string | null
+          dj_id: string
+          id: string
+          notes: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          amount: number
+          created_at?: string | null
+          dj_id: string
+          id?: string
+          notes?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          amount?: number
+          created_at?: string | null
+          dj_id?: string
+          id?: string
+          notes?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dj_unkash_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      dj_uplayce: {
+        Row: {
+          agencia_banco: string | null
+          aniversario: string | null
+          atualizado_em: string | null
+          avatar_url: string | null
+          banco: string | null
+          bio: string | null
+          cidade: string | null
+          conta_banco: string | null
+          cpf: string | null
+          criado_em: string | null
+          email: string
+          endereco: string | null
+          genero: string | null
+          id: string
+          instagram_url: string | null
+          nome: string | null
+          nome_completo: string
+          pix: string | null
+          role: string | null
+          status: string | null
+          whatsapp: string | null
+        }
+        Insert: {
+          agencia_banco?: string | null
+          aniversario?: string | null
+          atualizado_em?: string | null
+          avatar_url?: string | null
+          banco?: string | null
+          bio?: string | null
+          cidade?: string | null
+          conta_banco?: string | null
+          cpf?: string | null
+          criado_em?: string | null
+          email: string
+          endereco?: string | null
+          genero?: string | null
+          id: string
+          instagram_url?: string | null
+          nome?: string | null
+          nome_completo: string
+          pix?: string | null
+          role?: string | null
+          status?: string | null
+          whatsapp?: string | null
+        }
+        Update: {
+          agencia_banco?: string | null
+          aniversario?: string | null
+          atualizado_em?: string | null
+          avatar_url?: string | null
+          banco?: string | null
+          bio?: string | null
+          cidade?: string | null
+          conta_banco?: string | null
+          cpf?: string | null
+          criado_em?: string | null
+          email?: string
+          endereco?: string | null
+          genero?: string | null
+          id?: string
+          instagram_url?: string | null
+          nome?: string | null
+          nome_completo?: string
+          pix?: string | null
+          role?: string | null
+          status?: string | null
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      djs: {
+        Row: {
+          artist_name: string | null
+          auth_user_id: string | null
+          avatar_url: string | null
+          background_image_url: string | null
+          base_price: number | null
+          birth_date: string | null
+          branding_url: string | null
+          cpf: string | null
+          created_at: string | null
+          email: string
+          full_name: string
+          genre: string | null
+          id: string
+          instagram_url: string | null
+          is_active: boolean | null
+          location: string | null
+          pix_key: string | null
+          portfolio_url: string | null
+          soundcloud_url: string | null
+          tiktok_url: string | null
+          unkash_enabled: boolean | null
+          updated_at: string | null
+          visual_identity: Json | null
+          whatsapp: number | null
+          youtube_url: string | null
+        }
+        Insert: {
+          artist_name?: string | null
+          auth_user_id?: string | null
+          avatar_url?: string | null
+          background_image_url?: string | null
+          base_price?: number | null
+          birth_date?: string | null
+          branding_url?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          email: string
+          full_name: string
+          genre?: string | null
+          id?: string
+          instagram_url?: string | null
+          is_active?: boolean | null
+          location?: string | null
+          pix_key?: string | null
+          portfolio_url?: string | null
+          soundcloud_url?: string | null
+          tiktok_url?: string | null
+          unkash_enabled?: boolean | null
+          updated_at?: string | null
+          visual_identity?: Json | null
+          whatsapp?: number | null
+          youtube_url?: string | null
+        }
+        Update: {
+          artist_name?: string | null
+          auth_user_id?: string | null
+          avatar_url?: string | null
+          background_image_url?: string | null
+          base_price?: number | null
+          birth_date?: string | null
+          branding_url?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          email?: string
+          full_name?: string
+          genre?: string | null
+          id?: string
+          instagram_url?: string | null
+          is_active?: boolean | null
+          location?: string | null
+          pix_key?: string | null
+          portfolio_url?: string | null
+          soundcloud_url?: string | null
+          tiktok_url?: string | null
+          unkash_enabled?: boolean | null
+          updated_at?: string | null
+          visual_identity?: Json | null
+          whatsapp?: number | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
+      documents: {
+        Row: {
+          created_at: string | null
+          description: string | null
+          file_size: number | null
+          file_type: string | null
+          file_url: string
+          id: string
+          mime_type: string | null
+          name: string
+          shared_with_admin: boolean | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          description?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          file_url: string
+          id?: string
+          mime_type?: string | null
+          name: string
+          shared_with_admin?: boolean | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          description?: string | null
+          file_size?: number | null
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          mime_type?: string | null
+          name?: string
+          shared_with_admin?: boolean | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      event_djs: {
+        Row: {
+          cache_value: number | null
+          created_at: string | null
+          dj_id: string
+          event_id: string
+          fee: number | null
+          id: string
+          payment_approved_at: string | null
+          payment_method: string | null
+          payment_receipt_url: string | null
+          payment_status: string | null
+          payment_submitted_at: string | null
+          producer_profile_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          cache_value?: number | null
+          created_at?: string | null
+          dj_id: string
+          event_id: string
+          fee?: number | null
+          id?: string
+          payment_approved_at?: string | null
+          payment_method?: string | null
+          payment_receipt_url?: string | null
+          payment_status?: string | null
+          payment_submitted_at?: string | null
+          producer_profile_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          cache_value?: number | null
+          created_at?: string | null
+          dj_id?: string
+          event_id?: string
+          fee?: number | null
+          id?: string
+          payment_approved_at?: string | null
+          payment_method?: string | null
+          payment_receipt_url?: string | null
+          payment_status?: string | null
+          payment_submitted_at?: string | null
+          producer_profile_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_djs_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_djs_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "admin_events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_djs_producer_profile_id_fkey"
+            columns: ["producer_profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      events: {
+        Row: {
+          cache_value: number
+          city: string
+          commission_rate: number
+          contract_signed: boolean
+          contract_signed_at: string | null
+          created_at: string
+          description: string | null
+          dj_id: string
+          event_date: string
+          event_name: string
+          event_time: string | null
+          id: string
+          location: string
+          notes: string | null
+          payment_proof_url: string | null
+          payment_status: Database["public"]["Enums"]["payment_status"]
+          producer_id: string
+          status: Database["public"]["Enums"]["event_status"]
+          title: string
+          updated_at: string
+          venue: string | null
+        }
+        Insert: {
+          cache_value: number
+          city: string
+          commission_rate?: number
+          contract_signed?: boolean
+          contract_signed_at?: string | null
+          created_at?: string
+          description?: string | null
+          dj_id: string
+          event_date: string
+          event_name: string
+          event_time?: string | null
+          id?: string
+          location: string
+          notes?: string | null
+          payment_proof_url?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          producer_id: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title: string
+          updated_at?: string
+          venue?: string | null
+        }
+        Update: {
+          cache_value?: number
+          city?: string
+          commission_rate?: number
+          contract_signed?: boolean
+          contract_signed_at?: string | null
+          created_at?: string
+          description?: string | null
+          dj_id?: string
+          event_date?: string
+          event_name?: string
+          event_time?: string | null
+          id?: string
+          location?: string
+          notes?: string | null
+          payment_proof_url?: string | null
+          payment_status?: Database["public"]["Enums"]["payment_status"]
+          producer_id?: string
+          status?: Database["public"]["Enums"]["event_status"]
+          title?: string
+          updated_at?: string
+          venue?: string | null
+        }
+        Relationships: []
+      }
+      feed_images: {
+        Row: {
+          created_at: string
+          id: string
+          image_url: string
+          position: number
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          image_url: string
+          position?: number
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          image_url?: string
+          position?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      follows: {
+        Row: {
+          created_at: string
+          follower_id: string
+          following_id: string
+          id: string
+        }
+        Insert: {
+          created_at?: string
+          follower_id: string
+          following_id: string
+          id?: string
+        }
+        Update: {
+          created_at?: string
+          follower_id?: string
+          following_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      likes: {
+        Row: {
+          created_at: string
+          dj_id: string
+          id: string
+          track_id: string
+        }
+        Insert: {
+          created_at?: string
+          dj_id: string
+          id?: string
+          track_id: string
+        }
+        Update: {
+          created_at?: string
+          dj_id?: string
+          id?: string
+          track_id?: string
+        }
+        Relationships: []
+      }
+      manager_notes: {
+        Row: {
+          category: string | null
+          content: string | null
+          created_at: string
+          dj_id: string | null
+          id: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          content?: string | null
+          created_at?: string
+          dj_id?: string | null
+          id?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          content?: string | null
+          created_at?: string
+          dj_id?: string | null
+          id?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      media_files: {
+        Row: {
+          category: string | null
+          created_at: string | null
+          dj_id: string
+          file_name: string
+          file_size: number | null
+          file_type: string
+          file_url: string
+          id: string
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string | null
+          dj_id: string
+          file_name: string
+          file_size?: number | null
+          file_type: string
+          file_url: string
+          id?: string
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string | null
+          dj_id?: string
+          file_name?: string
+          file_size?: number | null
+          file_type?: string
+          file_url?: string
+          id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "media_files_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mood_entries: {
+        Row: {
+          created_at: string
+          entry_date: string
+          id: string
+          mood_value: number
+          note: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          entry_date?: string
+          id?: string
+          mood_value: number
+          note?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_date?: string
+          id?: string
+          mood_value?: number
+          note?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      music_projects: {
+        Row: {
+          created_at: string | null
+          deadline: string | null
+          description: string | null
+          id: string
+          is_admin_idea: boolean | null
+          name: string
+          participants: string | null
+          progress: number | null
+          project_type: string | null
+          sent_by_admin_to_user: string | null
+          shared_with_admin: boolean | null
+          status: string | null
+          tracks: Json | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          is_admin_idea?: boolean | null
+          name: string
+          participants?: string | null
+          progress?: number | null
+          project_type?: string | null
+          sent_by_admin_to_user?: string | null
+          shared_with_admin?: boolean | null
+          status?: string | null
+          tracks?: Json | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          deadline?: string | null
+          description?: string | null
+          id?: string
+          is_admin_idea?: boolean | null
+          name?: string
+          participants?: string | null
+          progress?: number | null
+          project_type?: string | null
+          sent_by_admin_to_user?: string | null
+          shared_with_admin?: boolean | null
+          status?: string | null
+          tracks?: Json | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      notas_fiscais: {
+        Row: {
+          aliquota_iss: number | null
+          categoria: string | null
+          cliente_documento: string | null
+          cliente_email: string | null
+          cliente_nome: string
+          cnae: string | null
+          created_at: string
+          data_emissao: string
+          descricao: string | null
+          id: string
+          numero_nota: string
+          status: string
+          updated_at: string
+          user_id: string
+          valor_bruto: number
+        }
+        Insert: {
+          aliquota_iss?: number | null
+          categoria?: string | null
+          cliente_documento?: string | null
+          cliente_email?: string | null
+          cliente_nome: string
+          cnae?: string | null
+          created_at?: string
+          data_emissao?: string
+          descricao?: string | null
+          id?: string
+          numero_nota: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          valor_bruto?: number
+        }
+        Update: {
+          aliquota_iss?: number | null
+          categoria?: string | null
+          cliente_documento?: string | null
+          cliente_email?: string | null
+          cliente_nome?: string
+          cnae?: string | null
+          created_at?: string
+          data_emissao?: string
+          descricao?: string | null
+          id?: string
+          numero_nota?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          valor_bruto?: number
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          actor_avatar: string | null
+          actor_id: string | null
+          actor_name: string | null
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          title: string
+          track_cover: string | null
+          track_id: string | null
+          track_title: string | null
+          type: string
+          user_id: string
+        }
+        Insert: {
+          actor_avatar?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          title: string
+          track_cover?: string | null
+          track_id?: string | null
+          track_title?: string | null
+          type: string
+          user_id: string
+        }
+        Update: {
+          actor_avatar?: string | null
+          actor_id?: string | null
+          actor_name?: string | null
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          title?: string
+          track_cover?: string | null
+          track_id?: string | null
+          track_title?: string | null
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      payment_card_access_log: {
+        Row: {
+          accessed_at: string | null
+          id: string
+          ip_address: unknown
+          payment_card_id: string
+          user_agent: string | null
+        }
+        Insert: {
+          accessed_at?: string | null
+          id?: string
+          ip_address?: unknown
+          payment_card_id: string
+          user_agent?: string | null
+        }
+        Update: {
+          accessed_at?: string | null
+          id?: string
+          ip_address?: unknown
+          payment_card_id?: string
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_card_access_log_payment_card_id_fkey"
+            columns: ["payment_card_id"]
+            isOneToOne: false
+            referencedRelation: "payment_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_cards: {
+        Row: {
+          cache_value: number
+          created_at: string | null
+          created_by: string | null
+          dj_id: string | null
+          dj_name: string
+          event_date: string
+          event_id: string
+          event_name: string
+          expires_at: string | null
+          id: string
+          image_url: string | null
+          pix_code: string
+          pix_key: string
+          producer_id: string | null
+          producer_logo: string | null
+          producer_name: string
+          token: string
+          updated_at: string | null
+        }
+        Insert: {
+          cache_value: number
+          created_at?: string | null
+          created_by?: string | null
+          dj_id?: string | null
+          dj_name: string
+          event_date: string
+          event_id: string
+          event_name: string
+          expires_at?: string | null
+          id?: string
+          image_url?: string | null
+          pix_code: string
+          pix_key: string
+          producer_id?: string | null
+          producer_logo?: string | null
+          producer_name: string
+          token: string
+          updated_at?: string | null
+        }
+        Update: {
+          cache_value?: number
+          created_at?: string | null
+          created_by?: string | null
+          dj_id?: string | null
+          dj_name?: string
+          event_date?: string
+          event_id?: string
+          event_name?: string
+          expires_at?: string | null
+          id?: string
+          image_url?: string | null
+          pix_code?: string
+          pix_key?: string
+          producer_id?: string | null
+          producer_logo?: string | null
+          producer_name?: string
+          token?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      payments: {
+        Row: {
+          amount: number
+          commission_amount: number | null
+          created_at: string
+          description: string | null
+          dj_id: string | null
+          event_id: string | null
+          expense_category: string | null
+          id: string
+          notes: string | null
+          paid_at: string | null
+          payment_method: string | null
+          payment_proof_url: string | null
+          payment_type: string | null
+          status: Database["public"]["Enums"]["payment_status"]
+          updated_at: string
+        }
+        Insert: {
+          amount: number
+          commission_amount?: number | null
+          created_at?: string
+          description?: string | null
+          dj_id?: string | null
+          event_id?: string | null
+          expense_category?: string | null
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_type?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          commission_amount?: number | null
+          created_at?: string
+          description?: string | null
+          dj_id?: string | null
+          event_id?: string | null
+          expense_category?: string | null
+          id?: string
+          notes?: string | null
+          paid_at?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          payment_type?: string | null
+          status?: Database["public"]["Enums"]["payment_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payments_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payments_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "admin_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      pending_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          dj_id: string | null
+          event_id: string | null
+          id: string
+          notes: string | null
+          payment_method: string | null
+          payment_proof_url: string | null
+          producer_id: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          dj_id?: string | null
+          event_id?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          producer_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          dj_id?: string | null
+          event_id?: string | null
+          id?: string
+          notes?: string | null
+          payment_method?: string | null
+          payment_proof_url?: string | null
+          producer_id?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      producers: {
+        Row: {
+          account_number: string | null
+          address: string | null
+          admin_notes: string | null
+          agency: string | null
+          avatar_url: string | null
+          bank_account: string | null
+          bank_name: string | null
+          cep: string | null
+          city: string
+          cnpj: string | null
+          commercial_phone: string | null
+          company_name: string
+          contact_person: string
+          contact_phone: string | null
+          created_at: string | null
+          default_commission_rate: number | null
+          email: string | null
+          fantasy_name: string
+          id: string
+          logo_url: string | null
+          owner_name: string | null
+          profile_id: string
+          rating: number | null
+          state: string
+          unk_pix: string | null
+          updated_at: string | null
+          website: string | null
+        }
+        Insert: {
+          account_number?: string | null
+          address?: string | null
+          admin_notes?: string | null
+          agency?: string | null
+          avatar_url?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          cep?: string | null
+          city: string
+          cnpj?: string | null
+          commercial_phone?: string | null
+          company_name: string
+          contact_person: string
+          contact_phone?: string | null
+          created_at?: string | null
+          default_commission_rate?: number | null
+          email?: string | null
+          fantasy_name: string
+          id?: string
+          logo_url?: string | null
+          owner_name?: string | null
+          profile_id: string
+          rating?: number | null
+          state: string
+          unk_pix?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Update: {
+          account_number?: string | null
+          address?: string | null
+          admin_notes?: string | null
+          agency?: string | null
+          avatar_url?: string | null
+          bank_account?: string | null
+          bank_name?: string | null
+          cep?: string | null
+          city?: string
+          cnpj?: string | null
+          commercial_phone?: string | null
+          company_name?: string
+          contact_person?: string
+          contact_phone?: string | null
+          created_at?: string | null
+          default_commission_rate?: number | null
+          email?: string | null
+          fantasy_name?: string
+          id?: string
+          logo_url?: string | null
+          owner_name?: string | null
+          profile_id?: string
+          rating?: number | null
+          state?: string
+          unk_pix?: string | null
+          updated_at?: string | null
+          website?: string | null
+        }
+        Relationships: []
+      }
+      profile_links: {
+        Row: {
+          created_at: string | null
+          id: string
+          label: string
+          order_index: number
+          platform: string
+          updated_at: string | null
+          url: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          label?: string
+          order_index?: number
+          platform?: string
+          updated_at?: string | null
+          url?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          label?: string
+          order_index?: number
+          platform?: string
+          updated_at?: string | null
+          url?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "profile_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          artist_name: string | null
+          avatar_url: string | null
+          base_price: number | null
+          birth_date: string | null
+          cpf: string | null
+          created_at: string | null
+          email: string
+          full_name: string
+          genre: string | null
+          id: string
+          instagram_url: string | null
+          instagram_url_unk: string | null
+          is_admin: boolean | null
+          location: string | null
+          phone: string | null
+          pix_key: string | null
+          portfolio_url: string | null
+          real_name: string | null
+          rider_requirements: string | null
+          role: string | null
+          soundcloud_url: string | null
+          status: string | null
+          tiktok_url: string | null
+          updated_at: string | null
+          video1_url: string | null
+          whatsapp: string | null
+          youtube_url: string | null
+        }
+        Insert: {
+          artist_name?: string | null
+          avatar_url?: string | null
+          base_price?: number | null
+          birth_date?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          email: string
+          full_name: string
+          genre?: string | null
+          id: string
+          instagram_url?: string | null
+          instagram_url_unk?: string | null
+          is_admin?: boolean | null
+          location?: string | null
+          phone?: string | null
+          pix_key?: string | null
+          portfolio_url?: string | null
+          real_name?: string | null
+          rider_requirements?: string | null
+          role?: string | null
+          soundcloud_url?: string | null
+          status?: string | null
+          tiktok_url?: string | null
+          updated_at?: string | null
+          video1_url?: string | null
+          whatsapp?: string | null
+          youtube_url?: string | null
+        }
+        Update: {
+          artist_name?: string | null
+          avatar_url?: string | null
+          base_price?: number | null
+          birth_date?: string | null
+          cpf?: string | null
+          created_at?: string | null
+          email?: string
+          full_name?: string
+          genre?: string | null
+          id?: string
+          instagram_url?: string | null
+          instagram_url_unk?: string | null
+          is_admin?: boolean | null
+          location?: string | null
+          phone?: string | null
+          pix_key?: string | null
+          portfolio_url?: string | null
+          real_name?: string | null
+          rider_requirements?: string | null
+          role?: string | null
+          soundcloud_url?: string | null
+          status?: string | null
+          tiktok_url?: string | null
+          updated_at?: string | null
+          video1_url?: string | null
+          whatsapp?: string | null
+          youtube_url?: string | null
+        }
+        Relationships: []
+      }
+      project_tasks: {
+        Row: {
+          completed: boolean | null
+          created_at: string
+          id: string
+          project_id: string
+          title: string
+        }
+        Insert: {
+          completed?: boolean | null
+          created_at?: string
+          id?: string
+          project_id: string
+          title: string
+        }
+        Update: {
+          completed?: boolean | null
+          created_at?: string
+          id?: string
+          project_id?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      scheduled_posts: {
+        Row: {
+          cover_url: string | null
+          created_at: string
+          id: string
+          scheduled_at: string
+          status: string
+          track_artist: string | null
+          track_id: string
+          track_title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          scheduled_at: string
+          status?: string
+          track_artist?: string | null
+          track_id: string
+          track_title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string
+          id?: string
+          scheduled_at?: string
+          status?: string
+          track_artist?: string | null
+          track_id?: string
+          track_title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      shared_folders: {
+        Row: {
+          color: string | null
+          created_at: string | null
+          created_by: string
+          dj_id: string
+          id: string
+          name: string
+          updated_at: string | null
+        }
+        Insert: {
+          color?: string | null
+          created_at?: string | null
+          created_by: string
+          dj_id: string
+          id?: string
+          name: string
+          updated_at?: string | null
+        }
+        Update: {
+          color?: string | null
+          created_at?: string | null
+          created_by?: string
+          dj_id?: string
+          id?: string
+          name?: string
+          updated_at?: string | null
+        }
+        Relationships: []
+      }
+      shared_media_links: {
+        Row: {
+          accessed_count: number
+          created_at: string | null
+          days_duration: string | null
+          dj_id: string
+          duration_days: number
+          expires_at: string
+          id: string
+          last_accessed_at: string | null
+          password_hash: string
+          plaintext_password: string | null
+          public_slug: string | null
+          sent_to: string | null
+          share_token: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          accessed_count?: number
+          created_at?: string | null
+          days_duration?: string | null
+          dj_id: string
+          duration_days?: number
+          expires_at: string
+          id?: string
+          last_accessed_at?: string | null
+          password_hash: string
+          plaintext_password?: string | null
+          public_slug?: string | null
+          sent_to?: string | null
+          share_token?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          accessed_count?: number
+          created_at?: string | null
+          days_duration?: string | null
+          dj_id?: string
+          duration_days?: number
+          expires_at?: string
+          id?: string
+          last_accessed_at?: string | null
+          password_hash?: string
+          plaintext_password?: string | null
+          public_slug?: string | null
+          sent_to?: string | null
+          share_token?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      transactions: {
+        Row: {
+          amount: number
+          category: string
+          created_at: string
+          date: string
+          description: string
+          id: string
+          type: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          category?: string
+          created_at?: string
+          date?: string
+          description?: string
+          id?: string
+          type: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          category?: string
+          created_at?: string
+          date?: string
+          description?: string
+          id?: string
+          type?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_projects: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          progress: number
+          shared_with_admin: boolean
+          status: string
+          theme: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          progress?: number
+          shared_with_admin?: boolean
+          status?: string
+          theme?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          progress?: number
+          shared_with_admin?: boolean
+          status?: string
+          theme?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      user_uplayce: {
+        Row: {
+          aniversario: string | null
+          atualizado_em: string | null
+          avatar_url: string | null
+          cidade: string | null
+          criado_em: string | null
+          email: string
+          endereco: string | null
+          genero: string | null
+          id: string
+          nome: string | null
+          nome_completo: string
+          role: string | null
+          status: string | null
+        }
+        Insert: {
+          aniversario?: string | null
+          atualizado_em?: string | null
+          avatar_url?: string | null
+          cidade?: string | null
+          criado_em?: string | null
+          email: string
+          endereco?: string | null
+          genero?: string | null
+          id: string
+          nome?: string | null
+          nome_completo: string
+          role?: string | null
+          status?: string | null
+        }
+        Update: {
+          aniversario?: string | null
+          atualizado_em?: string | null
+          avatar_url?: string | null
+          cidade?: string | null
+          criado_em?: string | null
+          email?: string
+          endereco?: string | null
+          genero?: string | null
+          id?: string
+          nome?: string | null
+          nome_completo?: string
+          role?: string | null
+          status?: string | null
+        }
+        Relationships: []
+      }
+      wellness_goals: {
+        Row: {
+          category: string
+          created_at: string
+          current_value: number | null
+          description: string | null
+          end_date: string | null
+          id: string
+          start_date: string
+          status: string | null
+          target_value: number | null
+          title: string
+          unit: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          current_value?: number | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          start_date?: string
+          status?: string | null
+          target_value?: number | null
+          title: string
+          unit?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          current_value?: number | null
+          description?: string | null
+          end_date?: string | null
+          id?: string
+          start_date?: string
+          status?: string | null
+          target_value?: number | null
+          title?: string
+          unit?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      check_branding_compliance: {
+        Args: { policy_id_param?: string; user_id_param: string }
+        Returns: {
+          compliance_status: string
+          policy_id: string
+          policy_name: string
+          status: string
+        }[]
+      }
+      cleanup_expired_payment_cards: { Args: never; Returns: undefined }
+      create_policy_version: {
+        Args: {
+          change_reason_param: string
+          description_param: string
+          policy_id_param: string
+          rules_param: string
+        }
+        Returns: string
+      }
+      get_active_branding_policies: {
+        Args: { company_id_param: string }
+        Returns: {
+          effective_date: string
+          id: string
+          policy_name: string
+          policy_type: string
+          status: string
+          version: number
+        }[]
+      }
+      get_current_dj: {
+        Args: never
+        Returns: {
+          artist_name: string
+          avatar_url: string
+          email: string
+          full_name: string
+          id: string
+          is_active: boolean
+        }[]
+      }
+      get_current_user_role: { Args: never; Returns: string }
+      get_user_dj_id: { Args: { _user_id: string }; Returns: string }
+      has_role:
+        | {
+            Args: {
+              _role: Database["public"]["Enums"]["app_role"]
+              _user_id: string
+            }
+            Returns: boolean
+          }
+        | { Args: { role_name: string; user_id: string }; Returns: boolean }
+      is_admin:
+        | { Args: never; Returns: boolean }
+        | { Args: { _user_id: string }; Returns: boolean }
+      is_producer: { Args: never; Returns: boolean }
+      is_producer_owner: { Args: { _producer_id: string }; Returns: boolean }
+    }
+    Enums: {
+      agenda_item_category:
+        | "instagram"
+        | "music_project"
+        | "set_release"
+        | "event"
+        | "personal"
+      agenda_item_priority: "low" | "medium" | "high"
+      agenda_item_status: "todo" | "in_progress" | "completed"
+      app_role: "admin" | "producer" | "dj" | "user" | "artist"
+      event_status: "pending" | "confirmed" | "completed" | "cancelled"
+      media_category: "presskit" | "logo" | "backdrop" | "performance" | "other"
+      payment_status:
+        | "pending"
+        | "partial"
+        | "completed"
+        | "overdue"
+        | "pago"
+        | "pendente"
+        | "pagamento_enviado"
+        | "paid"
+      user_role: "admin" | "producer" | "dj"
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
+}
+
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])
+    ? (DefaultSchema["Tables"] &
+        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R
+      }
+      ? R
+      : never
+    : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I
+      }
+      ? I
+      : never
+    : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U
+      }
+      ? U
+      : never
+    : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+    : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+    : never
+
+export const Constants = {
+  public: {
+    Enums: {
+      agenda_item_category: [
+        "instagram",
+        "music_project",
+        "set_release",
+        "event",
+        "personal",
+      ],
+      agenda_item_priority: ["low", "medium", "high"],
+      agenda_item_status: ["todo", "in_progress", "completed"],
+      app_role: ["admin", "producer", "dj", "user", "artist"],
+      event_status: ["pending", "confirmed", "completed", "cancelled"],
+      media_category: ["presskit", "logo", "backdrop", "performance", "other"],
+      payment_status: [
+        "pending",
+        "partial",
+        "completed",
+        "overdue",
+        "pago",
+        "pendente",
+        "pagamento_enviado",
+        "paid",
+      ],
+      user_role: ["admin", "producer", "dj"],
+    },
+  },
+} as const

@@ -1,0 +1,58 @@
+import { lazy, Suspense, useState } from "react";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
+import "./App.css";
+import ArtistsPage from "./pages/ArtistsPage";
+import DashboardPage from "./pages/DashboardPage";
+import DJManagementPage from "./pages/DJManagementPage";
+import ProjectsPage from "./pages/ProjectsPage";
+import PublicPresskitPage from "./pages/PublicPresskitPage";
+import WorkspaceLayout from "./components/layout/WorkspaceLayout";
+import { useAuth } from "./contexts/AuthContext";
+
+const Login = lazy(() => import("./pages/Login"));
+
+function WorkspaceHome() {
+  const [activeNav, setActiveNav] = useState("Visão geral");
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  const page = activeNav === "Projetos"
+    ? <ProjectsPage />
+    : activeNav === "Artistas"
+      ? <ArtistsPage />
+      : activeNav === "DJs"
+        ? <DJManagementPage />
+        : <DashboardPage isPlaying={isPlaying} onTogglePlaying={() => setIsPlaying((playing) => !playing)} onNavigate={setActiveNav} />;
+
+  return <WorkspaceLayout
+    activeNav={activeNav}
+    isPlaying={isPlaying}
+    onNavigate={setActiveNav}
+    onTogglePlaying={() => setIsPlaying((playing) => !playing)}
+  >
+    {page}
+  </WorkspaceLayout>;
+}
+
+function ProtectedWorkspace() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando sessão...</main>;
+  }
+
+  if (!user) return <Navigate to="/login" replace />;
+  return <WorkspaceHome />;
+}
+
+function PublicPresskitRoute() {
+  const { token = "" } = useParams();
+  return <PublicPresskitPage token={token} />;
+}
+
+export default function App() {
+  return <Routes>
+    <Route path="/login" element={<Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando login...</main>}><Login /></Suspense>} />
+    <Route path="/presskit/:token" element={<PublicPresskitRoute />} />
+    <Route path="*" element={<ProtectedWorkspace />} />
+  </Routes>;
+}
