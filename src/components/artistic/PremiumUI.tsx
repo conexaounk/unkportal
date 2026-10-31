@@ -9,7 +9,7 @@ import {
 } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ChevronDown } from "lucide-react";
-import "@/styles/artistic-premium.css";
+import "../../styles/artistic-premium.css";
 
 export function PageHeader({
   title,
@@ -18,15 +18,19 @@ export function PageHeader({
 }: {
   title: string;
   subtitle?: string;
-  back?: string;
+  back?: string | null;
 }) {
   return (
     <header className="ap-header">
       <div className="ap-toolbar">
-        <Link to={back} aria-label="Voltar ao portal">
-          <ArrowLeft size={18} />
-          <span>Portal</span>
-        </Link>
+        {back ? (
+          <Link to={back} aria-label="Voltar ao portal">
+            <ArrowLeft size={18} />
+            <span>Portal</span>
+          </Link>
+        ) : (
+          <span className="ap-toolbar-spacer" />
+        )}
         <span className="ap-wordmark">
           UNK<span>STUDIO</span>
         </span>
@@ -124,24 +128,16 @@ export function LoadingState({ label = "Carregando…" }: { label?: string }) {
   );
 }
 const AreaContext = createContext("Visão geral");
-export function ProjectNavigation({
-  children,
-  initialArea = "Visão geral",
-  hideNavigation = false,
-}: {
-  children: ReactNode;
-  initialArea?: string;
-  hideNavigation?: boolean;
-}) {
-  const [area, setArea] = useState(initialArea);
+export function ProjectNavigation({ children }: { children: ReactNode }) {
+  const [area, setArea] = useState("Visão geral");
   return (
     <AreaContext.Provider value={area}>
-      {!hideNavigation && <Segments
+      <Segments
         items={["Visão geral", "Entregas", "Materiais", "Agenda"]}
         value={area}
         onChange={setArea}
         label="Navegação do projeto"
-      />}
+      />
       <div className="ap-project-content">{children}</div>
     </AreaContext.Provider>
   );
