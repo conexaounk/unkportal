@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 import { Copy, ArrowUpRight, Check } from "lucide-react";
-import { safeWebUrl, type Dossier } from "@/lib/artist-program";
-import "@/styles/artist-program.css";
+import { safeWebUrl, type Dossier } from "../../lib/artist-program";
+import "../../styles/artist-program.css";
 
 export function BrandDossier({ document: d }: { document: Dossier }) {
   const [copied, setCopied] = useState<number | null>(null);

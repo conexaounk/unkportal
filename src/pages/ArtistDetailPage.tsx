@@ -11,7 +11,7 @@ import {
   questions,
   stages,
   type Answers,
-} from "../components/artistic/intake/model";
+} from "../components/artistic/model";
 import {
   emptyDossier,
   normalizeDossier,
