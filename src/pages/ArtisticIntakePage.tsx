@@ -9,14 +9,14 @@ import {
   Fold,
   ReadableContent,
 } from "../components/artistic/PremiumUI";
-import { VisualChoice } from "../components/artistic/intake/VisualChoice";
+import { VisualChoice } from "../components/artistic/VisualChoice";
 import {
   instagramUrl,
   questions,
   questionValid,
   stages,
   type Answers,
-} from "../components/artistic/intake/model";
+} from "../components/artistic/model";
 import "../styles/artistic-intake.css";
 type Intake = {
   id: string;

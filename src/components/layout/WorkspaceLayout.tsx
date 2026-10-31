@@ -41,7 +41,7 @@ export default function WorkspaceLayout({ activeNav, isPlaying, onNavigate, onTo
     <main className="main-content">
       <header className="topbar">
         <div className="breadcrumb"><span>UNK</span><span className="slash">/</span><strong>{activeNav}</strong></div>
-        <div className="top-actions"><div className="search-box"><Search size={17} /><input aria-label="Buscar" placeholder="Buscar no workspace" /></div><button className="icon-button notification-button" aria-label="Notificações" onClick={() => setShowNotification((visible) => !visible)}><Bell size={18} /><span /></button><button className="profile-button"><div className="avatar avatar-admin">M</div><span>Marina</span><ChevronRight size={15} /></button></div>
+        <div className="top-actions"><div className="search-box"><Search size={17} /><input aria-label="Buscar" placeholder="Buscar no workspace" /></div><button className="icon-button notification-button" aria-label="Notificações" onClick={() => setShowNotification((visible) => !visible)}><Bell size={18} /><span /></button><button className="profile-button"><ChevronRight size={15} /></button></div>
         {showNotification && <div className="notification-popover"><strong>Notificações</strong><p>Você tem 4 eventos próximos para revisar.</p><button onClick={() => setShowNotification(false)}>Fechar <X size={13} /></button></div>}
       </header>
       {children}

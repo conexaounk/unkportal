@@ -190,7 +190,7 @@ const labels: Record<string, string> = {
   other_links: "Outros links",
 };
 export const fieldLabel = (key: string) =>
-  labels[key] || key.replaceAll("_", " ");
+  labels[key] || key.replace(/_/g, " ");
 export function ReadableContent({ value }: { value: unknown }) {
   if (value == null || value === "") return null;
   if (Array.isArray(value))

@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
-import type { Dossier } from "../../lib/artist-program";
+import type { Dossier } from "../lib/artist-program";
 
 export function DossierEditor({
   value: d,
