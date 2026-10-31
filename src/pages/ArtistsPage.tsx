@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any -- rodar as migrations e regenerar os tipos do Supabase. */
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { ArrowRight, FileText, Plus, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../integrations/supabase/client";
 import type { Tables } from "../integrations/supabase/types";
+import ArtistDetailPage from "./ArtistDetailPage";
 
 type ArtistIntake = Pick<
   Tables<"artist_intakes">,
@@ -25,12 +27,6 @@ const statusLabels: Record<string, string> = {
   revoked: "Revogado",
 };
 
-function hashToken(token: string) {
-  return crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)).then((digest) =>
-    Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join(""),
-  );
-}
-
 export default function ArtistsPage() {
   const { user } = useAuth();
   const [filter, setFilter] = useState("Todos");
@@ -41,40 +37,37 @@ export default function ArtistsPage() {
   const [actionError, setActionError] = useState("");
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [form, setForm] = useState({ artist_name: "", genre: "" });
+  const [inviteLink, setInviteLink] = useState("");
+  const [copied, setCopied] = useState(false);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    let active = true;
-
-    async function loadIntakes() {
-      if (!user) {
-        setLoadError("Não foi possível identificar a sessão atual.");
-        setIsLoading(false);
-        return;
-      }
-
-      const { data, error } = await supabase
-        .from("artist_intakes")
-        .select("id, artist_name, genre, status, created_at, expires_at, submitted_at, artist_user_id")
-        .eq("created_by", user.id)
-        .order("created_at", { ascending: false });
-
-      if (!active) return;
-      if (error) {
-        console.error("Não foi possível carregar os pré-cadastros de artistas:", error);
-        setLoadError("Não foi possível carregar os pré-cadastros. Tente novamente.");
-        setIsLoading(false);
-        return;
-      }
-
-      setIntakes(data ?? []);
+  const loadIntakes = useCallback(async () => {
+    if (!user) {
+      setLoadError("Não foi possível identificar a sessão atual.");
       setIsLoading(false);
+      return;
     }
 
-    void loadIntakes();
-    return () => {
-      active = false;
-    };
+    const { data, error } = await supabase
+      .from("artist_intakes")
+      .select("id, artist_name, genre, status, created_at, expires_at, submitted_at, artist_user_id")
+      .eq("created_by", user.id)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Não foi possível carregar os pré-cadastros de artistas:", error);
+      setLoadError("Não foi possível carregar os pré-cadastros. Tente novamente.");
+      setIsLoading(false);
+      return;
+    }
+
+    setIntakes(data ?? []);
+    setIsLoading(false);
   }, [user]);
+
+  useEffect(() => {
+    void loadIntakes();
+  }, [loadIntakes]);
 
   async function createIntake(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -83,35 +76,33 @@ export default function ArtistsPage() {
       return;
     }
 
+    // A RPC gera o token e devolve { id, token }. O banco guarda só o hash,
+    // então este é o único momento em que o link pode ser montado.
+    const { data, error } = await (supabase as any).rpc("create_artist_intake", {
+      p_artist_name: form.artist_name.trim(),
+      p_genre: form.genre.trim(),
+    });
+
+    if (error || !data?.token) {
+      console.error("Não foi possível criar o pré-cadastro do artista:", error);
+      setActionError("Não foi possível gerar o link. Verifique os dados e sua permissão.");
+      return;
+    }
+
+    setInviteLink(`${window.location.origin}/direcao/convite/${encodeURIComponent(data.token)}`);
+    setCopied(false);
+    setForm({ artist_name: "", genre: "" });
+    setIsFormOpen(false);
+    setActionError("");
+    await loadIntakes();
+  }
+
+  async function copyInviteLink() {
     try {
-      const token = crypto.randomUUID();
-      const tokenHash = await hashToken(token);
-      const { data, error } = await supabase
-        .from("artist_intakes")
-        .insert({
-          created_by: user.id,
-          artist_name: form.artist_name.trim(),
-          genre: form.genre.trim(),
-          token_hash: tokenHash,
-          status: "draft",
-          answers: {},
-        })
-        .select("id, artist_name, genre, status, created_at, expires_at, submitted_at, artist_user_id")
-        .single();
-
-      if (error) {
-        console.error("Não foi possível criar o pré-cadastro do artista:", error);
-        setActionError("Não foi possível criar o pré-cadastro. Verifique os dados e tente novamente.");
-        return;
-      }
-
-      setIntakes((current) => [data, ...current]);
-      setForm({ artist_name: "", genre: "" });
-      setIsFormOpen(false);
-      setActionError("");
-    } catch (error) {
-      console.error("Não foi possível preparar o token do pré-cadastro:", error);
-      setActionError("Não foi possível criar o pré-cadastro. Tente novamente.");
+      await navigator.clipboard.writeText(inviteLink);
+      setCopied(true);
+    } catch {
+      setActionError("Não foi possível copiar automaticamente. Selecione o link e copie manualmente.");
     }
   }
 
@@ -122,6 +113,14 @@ export default function ArtistsPage() {
   }), [filter, intakes, query]);
   const completedCount = intakes.filter((intake) => intake.status === "completed").length;
   const inProgressCount = intakes.filter((intake) => intake.status === "in_progress").length;
+
+  if (selectedId) {
+    return <ArtistDetailPage
+      key={selectedId}
+      intakeId={selectedId}
+      onBack={() => { setSelectedId(null); void loadIntakes(); }}
+    />;
+  }
 
   if (isLoading) {
     return <div className="management-page"><p role="status">Carregando pré-cadastros de artistas...</p></div>;
@@ -137,6 +136,16 @@ export default function ArtistsPage() {
       <button className="primary-button" onClick={() => { setActionError(""); setIsFormOpen(true); }}><Plus size={17} /> Novo pré-cadastro</button>
     </section>
     {actionError && <p role="alert">{actionError}</p>}
+    {inviteLink && <section className="unk-program" role="status" aria-label="Link do convite">
+      <span className="unk-kicker">CONVITE PRIVADO</span>
+      <h3>Pré-cadastro criado. Copie o link e envie ao artista.</h3>
+      <p>O link só aparece agora. Se fechar sem copiar, gere outro link para este pré-cadastro.</p>
+      <input readOnly value={inviteLink} onFocus={(event) => event.currentTarget.select()} aria-label="Link do convite" />
+      <div className="unk-program-toolbar">
+        <button type="button" className="unk-primary" onClick={() => void copyInviteLink()}>{copied ? "Copiado" : "Copiar link"}</button>
+        <button type="button" onClick={() => setInviteLink("")}>Fechar</button>
+      </div>
+    </section>}
     <section className="artist-management-hero">
       <div><span className="hero-kicker"><span className="live-dot" /> ENTRADA DE ARTISTAS</span><h2>Todo caminho<br /><i>começa com contexto.</i></h2><p>Organize as informações iniciais de cada artista antes de liberar o workspace.</p></div>
       <div className="hero-portrait-stack"><div className="artist-image teal artist-intake-monogram">A</div><div className="artist-image peach artist-intake-monogram">U</div><div className="artist-image coral artist-intake-monogram">N</div></div>
@@ -156,7 +165,15 @@ export default function ArtistsPage() {
       {filteredIntakes.map((intake, index) => {
         const status = statusLabels[intake.status] || intake.status;
         const expired = new Date(intake.expires_at) < new Date();
-        return <div className="artist-management-row" key={intake.id}>
+        return <div
+          className="artist-management-row"
+          key={intake.id}
+          role="button"
+          tabIndex={0}
+          aria-label={`Abrir ${intake.artist_name}`}
+          onClick={() => setSelectedId(intake.id)}
+          onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedId(intake.id); } }}
+        >
           <div className={`artist-image ${["teal", "peach", "coral", "sand"][index % 4]} artist-intake-monogram`}>{intake.artist_name.slice(0, 1).toUpperCase()}</div>
           <div className="artist-row-name"><strong>{intake.artist_name}</strong><span>{intake.genre}</span></div>
           <div className="artist-category"><span className="eyebrow">STATUS</span><strong>{status}</strong></div>
