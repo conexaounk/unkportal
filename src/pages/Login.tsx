@@ -34,13 +34,6 @@ const formatTime = (seconds: number) => {
 function Vinyl({ playing, className = '' }: { playing: boolean; className?: string }) {
   return (
     <div className={`relative aspect-square ${className}`}>
-      {/* brilho */}
-      <div
-        aria-hidden
-        className={`absolute -inset-6 rounded-full bg-gradient-to-tr from-violet-600/40 via-fuchsia-500/20 to-cyan-400/30 blur-3xl transition-opacity duration-700 ${
-          playing ? 'opacity-100' : 'opacity-40'
-        }`}
-      />
       <img
         src={VINYL_URL}
         alt=""
@@ -67,7 +60,7 @@ function Equalizer({ playing, bars = 14 }: { playing: boolean; bars?: number }) 
       {Array.from({ length: bars }).map((_, i) => (
         <motion.span
           key={i}
-          className="w-[3px] rounded-full bg-gradient-to-t from-violet-500 to-cyan-300"
+          className="w-[3px] rounded-full bg-[#473CCF]"
           animate={playing ? { height: ['20%', '100%', '35%', '80%', '20%'] } : { height: '20%' }}
           transition={{
             duration: 1.1 + (i % 4) * 0.2,
@@ -218,8 +211,8 @@ export default function Login() {
         <label htmlFor="login-user" className="text-xs font-medium uppercase tracking-wider text-zinc-400">
           Usuário
         </label>
-        <div className="group flex items-center rounded-xl border border-white/10 bg-white/[0.04] transition focus-within:border-violet-400/70 focus-within:bg-white/[0.07] focus-within:ring-4 focus-within:ring-violet-500/15">
-          <User className="ml-4 h-4 w-4 shrink-0 text-zinc-500 transition group-focus-within:text-violet-300" />
+        <div className="group flex items-center rounded-xl border border-white/10 bg-white/[0.04] transition focus-within:border-[#473CCF] focus-within:bg-white/[0.07]">
+          <User className="ml-4 h-4 w-4 shrink-0 text-zinc-500 transition group-focus-within:text-[#a5a0ff]" />
           <input
             id="login-user"
             type="text"
@@ -241,8 +234,8 @@ export default function Login() {
         <label htmlFor="login-pass" className="text-xs font-medium uppercase tracking-wider text-zinc-400">
           Senha
         </label>
-        <div className="group flex items-center rounded-xl border border-white/10 bg-white/[0.04] transition focus-within:border-violet-400/70 focus-within:bg-white/[0.07] focus-within:ring-4 focus-within:ring-violet-500/15">
-          <Lock className="ml-4 h-4 w-4 shrink-0 text-zinc-500 transition group-focus-within:text-violet-300" />
+        <div className="group flex items-center rounded-xl border border-white/10 bg-white/[0.04] transition focus-within:border-[#473CCF] focus-within:bg-white/[0.07]">
+          <Lock className="ml-4 h-4 w-4 shrink-0 text-zinc-500 transition group-focus-within:text-[#a5a0ff]" />
           <input
             id="login-pass"
             type={showPassword ? 'text' : 'password'}
@@ -275,7 +268,7 @@ export default function Login() {
       <button
         type="submit"
         disabled={isLoading}
-        className="group relative flex h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-[#3b2eadec] text-base font-semibold text-white shadow-none transition-colors hover:bg-[#3327d3ec] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
+        className="group relative flex h-14 w-full items-center justify-center gap-3 overflow-hidden rounded-xl bg-[#473CCF] text-base font-semibold text-white shadow-none transition-colors hover:bg-[#574ce0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white/60 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
       >
         {isLoading ? (
           <Spinner className="h-5 w-5 text-white" />
@@ -290,7 +283,7 @@ export default function Login() {
       <p className="pt-1 text-center text-sm">
         <Link
           to="/estrategia-artistica"
-          className="text-zinc-400 underline-offset-4 transition hover:text-violet-300 hover:underline"
+          className="text-zinc-400 underline-offset-4 transition hover:text-[#a5a0ff] hover:underline"
         >
           Estratégia e Direcionamento Artístico
         </Link>
@@ -324,9 +317,6 @@ export default function Login() {
 
       {/* Fundo */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 -top-40 h-[34rem] w-[34rem] rounded-full bg-violet-700/25 blur-[120px]" />
-        <div className="absolute -bottom-48 -right-32 h-[32rem] w-[32rem] rounded-full bg-cyan-500/15 blur-[120px]" />
-        <div className="absolute left-1/2 top-1/3 h-72 w-72 -translate-x-1/2 rounded-full bg-fuchsia-600/10 blur-[100px]" />
         <div
           className="absolute inset-0 opacity-[0.04]"
           style={{
@@ -347,13 +337,13 @@ export default function Login() {
           aria-label="Player de música"
         >
           <div className="mb-8 flex items-center gap-2 self-start text-xs font-semibold uppercase tracking-[0.3em] text-zinc-400">
-            <span className={`h-2 w-2 rounded-full ${isPlaying ? 'animate-pulse bg-emerald-400' : 'bg-zinc-600'}`} />
+            <span className={`h-2 w-2 rounded-full ${isPlaying ? 'bg-[#473CCF]' : 'bg-zinc-600'}`} />
             Tocando agora
           </div>
 
           <Vinyl playing={isPlaying} className="w-[min(30vw,22rem)]" />
 
-          <div className="mt-10 w-full max-w-md rounded-2xl border border-white/10 bg-white/[0.04] p-5 backdrop-blur-xl">
+          <div className="mt-10 w-full max-w-md rounded-2xl border border-white/10 bg-zinc-900 p-5 ">
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-semibold">{songName}</h2>
@@ -392,7 +382,7 @@ export default function Login() {
                 onClick={togglePlay}
                 disabled={!audioConfig}
                 aria-label={isPlaying ? 'Pausar' : 'Tocar'}
-                className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-black shadow-lg transition hover:scale-105 active:scale-95 disabled:opacity-40"
+                className="flex h-14 w-14 items-center justify-center rounded-full bg-[#473CCF] text-white shadow-none transition hover:brightness-110 active:scale-95 disabled:opacity-40"
               >
                 {isPlaying ? <Pause className="h-6 w-6 fill-current" /> : <Play className="ml-0.5 h-6 w-6 fill-current" />}
               </button>
@@ -420,16 +410,16 @@ export default function Login() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="mx-auto w-full max-w-md"
         >
-          <div className="rounded-3xl border border-white/10 bg-zinc-900/60 p-6 shadow-2xl backdrop-blur-2xl sm:p-8">
+          <div className="rounded-3xl border border-white/10 bg-zinc-900 p-6 shadow-2xl  sm:p-8">
             {/* Mobile / tablet: vinil compacto */}
             <div className="mb-6 flex flex-col items-center lg:hidden">
               <Vinyl playing={isPlaying} className="w-32 sm:w-40" />
             </div>
 
             <div className="mb-6 text-center lg:text-left">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-violet-300">Portal UNK</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#a5a0ff]">Portal UNK</p>
               <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
-                Dê o <span className="bg-gradient-to-r from-violet-400 to-cyan-300 bg-clip-text text-transparent">play</span> na sua conta
+                Dê o <span className="text-[#a5a0ff]">play</span> na sua conta
               </h1>
               <p className="mt-2 text-sm text-zinc-400">Entre para gerenciar DJs, eventos e a sua agenda.</p>
             </div>
@@ -445,8 +435,8 @@ export default function Login() {
 
       {/* ====== Mini player fixo (mobile / tablet) ====== */}
       <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
-        <div className="mx-auto flex max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/85 p-2.5 pr-3 shadow-2xl backdrop-blur-xl">
-          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-violet-600 to-cyan-400">
+        <div className="mx-auto flex max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900 p-2.5 pr-3 shadow-2xl ">
+          <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-[#473CCF]">
             <img src={LOGO_URL} alt="" className="h-full w-full object-contain p-2" />
           </div>
           <div className="min-w-0 flex-1">
@@ -475,7 +465,7 @@ export default function Login() {
             aria-hidden
             className="absolute inset-x-0 bottom-0 h-0.5 bg-white/10"
           >
-            <div className="h-full bg-gradient-to-r from-violet-500 to-cyan-300" style={{ width: `${progress}%` }} />
+            <div className="h-full bg-[#473CCF]" style={{ width: `${progress}%` }} />
           </div>
         </div>
       </div>

@@ -1,10 +1,10 @@
 /* Scoped to the four artistic pages. No font or animation dependency. */
 .ap-app {
-  --ap-bg: #0b0c10;
-  --ap-card: #17191f;
+  --ap-bg: #08090e;
+  --ap-card: #11131b;
   --ap-line: rgba(255, 255, 255, 0.085);
   --ap-muted: #a4a7b3;
-  --ap-accent: #b8caff;
+  --ap-accent: #473CCF;
   color-scheme: dark;
   background: var(--ap-bg);
   color: #f5f5f7;
@@ -109,11 +109,11 @@
   color: var(--ap-accent);
 }
 .ap-app .bg-cyan-200 {
-  background: #bccdff;
-  color: #151b2c;
+  background: #473CCF;
+  color: #fff;
 }
 .ap-app .bg-cyan-200:hover {
-  background: #d0dcff;
+  background: #574ce0;
 }
 .ap-app :is(section, article, form, div).rounded-xl {
   border-radius: 24px;
@@ -168,7 +168,7 @@
   cursor: not-allowed;
 }
 .ap-app :focus-visible {
-  outline: 2px solid #b8caff;
+  outline: 2px solid #a5a0ff;
   outline-offset: 4px;
 }
 .ap-app label {
@@ -193,9 +193,8 @@
   padding: 5px;
   border: 1px solid var(--ap-line);
   border-radius: 17px;
-  background: rgba(30, 32, 40, 0.93);
-  backdrop-filter: blur(24px);
-  position: sticky;
+  background: #171a24;
+    position: sticky;
   top: 8px;
   z-index: 25;
   overflow-x: auto;
@@ -211,7 +210,7 @@
   color: var(--ap-muted);
 }
 .ap-segments button[aria-pressed="true"] {
-  background: #414550;
+  background: #473CCF;
   color: white;
   box-shadow: 0 2px 8px #0003;
 }
@@ -328,13 +327,12 @@
   bottom: 0;
   z-index: 20;
   padding: 16px 0 calc(16px + env(safe-area-inset-bottom));
-  background: rgba(23, 25, 31, 0.96);
-  backdrop-filter: blur(18px);
-}
+  background: #10121a;
+  }
 .ap-investment {
   padding: 28px !important;
-  background: linear-gradient(125deg, #242d43, #17191f 80%) !important;
-  border: 1px solid #b8caff24 !important;
+  background: #11131b !important;
+  border: 1px solid #a5a0ff24 !important;
   border-radius: 26px !important;
   margin: 12px 0 28px;
 }
@@ -350,7 +348,7 @@
   align-items: center;
   padding: 7px 11px;
   border-radius: 30px;
-  background: #b8caff14;
+  background: #a5a0ff14;
   color: var(--ap-accent);
   font-size: 12px;
 }
@@ -389,9 +387,8 @@
   inset: 0;
   z-index: 70;
   overflow-y: auto;
-  background: #000b;
-  backdrop-filter: blur(12px);
-  padding: 24px;
+  background: #08090e;
+    padding: 24px;
 }
 .ap-sheet > form {
   border-radius: 28px !important;
@@ -485,6 +482,5 @@
   bottom: 0;
   background: #17191ff5;
   padding: 18px 0 calc(18px + env(safe-area-inset-bottom));
-  backdrop-filter: blur(16px);
-  z-index: 2;
+    z-index: 2;
 }

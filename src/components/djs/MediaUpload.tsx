@@ -285,13 +285,13 @@ export function MediaUpload({ djId, onUploadComplete, onCancel }: MediaUploadPro
           <p className="text-xs text-gray-400">
             Adicione press kits, logos, backdrops e outros materiais do DJ.
             <br />
-            <span className="text-cyan-400">Vídeos grandes serão automaticamente comprimidos!</span>
+            <span className="text-[#a5a0ff]">Vídeos grandes serão automaticamente comprimidos!</span>
           </p>
 
           <div
             className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition ${isDragOver
-              ? "border-cyan-400 bg-cyan-500/10"
-              : "border-indigo-700/50 bg-black/60 hover:border-cyan-400/80"
+              ? "border-[#473CCF] bg-[#473CCF]/10"
+              : "border-indigo-700/50 bg-black/60 hover:border-[#473CCF]/80"
               }`}
             onClick={() => fileInputRef.current?.click()}
             onDragOver={(e) => {
@@ -305,7 +305,7 @@ export function MediaUpload({ djId, onUploadComplete, onCancel }: MediaUploadPro
               handleFileSelection(e.dataTransfer.files);
             }}
           >
-            <Upload size={28} className="text-cyan-300" />
+            <Upload size={28} className="text-[#a5a0ff]" />
             <p className="text-sm font-medium">Arraste arquivos ou clique</p>
             <p className="text-xs text-gray-400">
               Imagens, vídeos até 500MB (serão comprimidos), documentos
@@ -373,8 +373,8 @@ export function MediaUpload({ djId, onUploadComplete, onCancel }: MediaUploadPro
                       {(file.status === "compressing" || file.status === "uploading") && (
                         <div className="mt-2 space-y-1">
                           <div className="flex items-center gap-2">
-                            <Loader2 className="h-3 w-3 animate-spin text-cyan-400" />
-                            <span className="text-xs text-cyan-400">
+                            <Loader2 className="h-3 w-3 animate-spin text-[#a5a0ff]" />
+                            <span className="text-xs text-[#a5a0ff]">
                               {file.status === "compressing" 
                                 ? file.compressionMessage || "Comprimindo vídeo..."
                                 : "Enviando..."}
@@ -382,7 +382,7 @@ export function MediaUpload({ djId, onUploadComplete, onCancel }: MediaUploadPro
                           </div>
                           <div className="h-1.5 w-full rounded-full bg-gray-700">
                             <div
-                              className="h-full bg-gradient-to-r from-cyan-500 to-indigo-500 transition-all duration-300"
+                              className="h-full bg-[#473CCF] transition-all duration-300"
                               style={{ width: `${file.progress}%` }}
                             />
                           </div>
@@ -443,7 +443,7 @@ export function MediaUpload({ djId, onUploadComplete, onCancel }: MediaUploadPro
           <button
             onClick={handleUploadAll}
             disabled={isUploading || uploadItems.every((f) => f.status !== "pending")}
-            className="rounded-lg bg-gradient-to-r from-cyan-500 to-indigo-600 px-6 py-2 text-sm font-semibold text-white hover:from-cyan-600 hover:to-indigo-700 disabled:opacity-50 transition-all"
+            className="rounded-lg bg-[#473CCF] px-6 py-2 text-sm font-semibold text-white hover:bg-[#574ce0] disabled:opacity-50 transition-all"
           >
             <Upload className="h-4 w-4 inline-block mr-2" />
             Enviar {uploadItems.filter((f) => f.status === "pending").length}
