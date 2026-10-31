@@ -10,6 +10,9 @@ import WorkspaceLayout from "./components/layout/WorkspaceLayout";
 import { useAuth } from "./contexts/AuthContext";
 
 const Login = lazy(() => import("./pages/Login"));
+// Questionário público do artista: o artista não está logado, então esta rota
+// precisa ficar fora do ProtectedWorkspace.
+const ArtisticIntakePage = lazy(() => import("./pages/ArtisticIntakePage"));
 
 function WorkspaceHome() {
   const [activeNav, setActiveNav] = useState("Visão geral");
@@ -53,6 +56,7 @@ export default function App() {
   return <Routes>
     <Route path="/login" element={<Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando login...</main>}><Login /></Suspense>} />
     <Route path="/presskit/:token" element={<PublicPresskitRoute />} />
+    <Route path="/direcao/convite/:token" element={<Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Preparando seu espaço...</main>}><ArtisticIntakePage /></Suspense>} />
     <Route path="*" element={<ProtectedWorkspace />} />
   </Routes>;
 }
