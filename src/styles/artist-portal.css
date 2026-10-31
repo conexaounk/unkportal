@@ -1,0 +1,118 @@
+.unk-artist-portal {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  min-height: calc(100dvh - 5rem);
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+.unk-artist-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  height: 100dvh;
+  padding: 24px 14px;
+  border-right: 1px solid hsl(var(--border));
+  background: hsl(var(--card) / 0.72);
+}
+.unk-artist-brand {
+  display: grid;
+  gap: 7px;
+  padding: 5px 10px 24px;
+}
+.unk-artist-brand span {
+  color: hsl(var(--muted-foreground));
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+}
+.unk-artist-brand strong {
+  overflow: hidden;
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.unk-artist-sidebar nav {
+  display: grid;
+  gap: 4px;
+}
+.unk-artist-sidebar nav button,
+.unk-artist-logout {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 11px;
+  padding: 0 11px;
+  border-radius: 7px;
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+  text-align: left;
+}
+.unk-artist-sidebar nav button[aria-current="page"] {
+  background: hsl(var(--primary) / 0.12);
+  color: hsl(var(--primary));
+}
+.unk-artist-sidebar nav button:hover,
+.unk-artist-logout:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+.unk-artist-logout {
+  margin-top: auto;
+}
+.unk-artist-content {
+  min-width: 0;
+  padding: 20px clamp(16px, 3vw, 40px);
+}
+.unk-artist-content > .ap-app {
+  min-height: 0;
+  padding: 0;
+  background: transparent;
+}
+.unk-artist-content > .ap-app > div {
+  max-width: 1120px;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .unk-artist-portal {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    min-height: calc(100dvh - 5rem);
+  }
+  .unk-artist-sidebar {
+    position: sticky;
+    z-index: 20;
+    top: 0;
+    height: auto;
+    padding: 10px 12px 0;
+    border-right: 0;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+  .unk-artist-brand {
+    display: none;
+  }
+  .unk-artist-sidebar nav {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  .unk-artist-sidebar nav button {
+    min-width: max-content;
+    padding: 0 12px;
+  }
+  .unk-artist-logout {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: 42px;
+    min-width: 42px;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
+  }
+  .unk-artist-content {
+    padding: 16px 12px;
+  }
+}
