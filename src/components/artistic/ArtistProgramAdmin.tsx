@@ -1056,7 +1056,7 @@ function DossierEditor({
         <Add
           label="Adicionar cor"
           onClick={() =>
-            onChange("palette", [...d.palette, { name: "", hex: "#243e2b" }])
+            onChange("palette", [...d.palette, { name: "", hex: "#ff6379" }])
           }
         />
       </div>

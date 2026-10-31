@@ -217,11 +217,11 @@ export default function ArtistDetailPage({
   };
 
   if (loading) {
-    return <div className="management-page"><p role="status">Carregando artista...</p></div>;
+    return <div className="management-page artists-management-page"><p role="status">Carregando artista...</p></div>;
   }
   if (!intake) {
     return (
-      <div className="management-page">
+      <div className="management-page artists-management-page">
         <p role="alert">{error || "Pré-cadastro não encontrado."}</p>
         <button type="button" onClick={onBack}>Voltar</button>
       </div>
@@ -237,7 +237,7 @@ export default function ArtistDetailPage({
   const candidates = opportunities(intake.answers);
 
   return (
-    <div className="management-page">
+    <div className="management-page artists-management-page">
       <section className="unk-program" aria-label="Detalhe do artista">
         <button type="button" onClick={leave}>
           <ArrowLeft size={16} /> Todos os artistas

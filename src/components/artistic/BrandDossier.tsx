@@ -10,7 +10,7 @@ export function BrandDossier({ document: d }: { document: Dossier }) {
   return (
     <article
       className="unk-dossier"
-      style={{ "--dossier-accent": d.palette[0]?.hex || "#cdbfae" } as CSSProperties}
+      style={{ "--dossier-accent": d.palette[0]?.hex || "#ff6379" } as CSSProperties}
     >
       <header className="unk-dossier-cover">
         {cover && <img src={cover} alt="" className="unk-cover-image" />}
