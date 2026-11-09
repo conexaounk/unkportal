@@ -24,7 +24,7 @@ export default function WorkspaceLayout({ activeNav, isPlaying, onNavigate, onTo
 
   return <div className="app-shell">
     <aside className="sidebar">
-      <div className="brand-lockup"><div><strong>UNK</strong><span>gestão de direcionamento</span></div></div>
+      <div className="brand-lockup"><div><strong>UNK</strong></div></div>
       <div className="sidebar-section"><span className="sidebar-label">Workspace</span><nav className="side-nav" aria-label="Navegação principal">{navItems.map(({ label, icon: Icon }) => <button className={`nav-item ${activeNav === label ? 'active' : ''}`} key={label} onClick={() => onNavigate(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav></div>
       <div className="sidebar-section workspace-links"><span className="sidebar-label">Gestão</span><nav className="side-nav">{workspaceItems.map(({ label, icon: Icon }) => <button className={`nav-item ${activeNav === label ? 'active' : ''}`} key={label} onClick={() => onNavigate(label)}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>)}</nav></div>
       <div className="sidebar-spacer" />

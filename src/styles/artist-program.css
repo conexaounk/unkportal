@@ -81,8 +81,8 @@
   cursor: wait;
 }
 .unk-program button.unk-primary {
-  background: var(--unk-accent);
-  color: #17131a;
+  background: #2E40E7;
+  color: #fff;
   border: 0;
   font-weight: 650;
 }
@@ -156,8 +156,8 @@
   margin: 18px 0;
 }
 .unk-program-tabs [aria-selected="true"] {
-  background: var(--unk-accent);
-  color: #17131a;
+  background: #2E40E7;
+  color: #fff;
 }
 .unk-stage-list {
   display: flex;
