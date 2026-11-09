@@ -557,8 +557,6 @@
 /* Editorial proposal treatment: premium, high-contrast, readable on mobile and print. */
 .unk-dossier { --dossier-ink:#0e1015; --dossier-paper:#f0f1f5; --dossier-muted:#b6bdcd; background:var(--dossier-ink); color:var(--dossier-paper); border:1px solid #ffffff18; box-shadow:0 24px 80px #0004; }
 .unk-dossier-cover { min-height:560px; background:radial-gradient(100% 100% at 80% 12%,#23283a 0%,#101217 68%); }
-.unk-dossier-cover:before { content:""; position:absolute; width:min(58vw,440px); aspect-ratio:1; right:-5%; top:50%; transform:translateY(-50%); border:1px solid #ff637950; border-radius:50%; box-shadow:0 0 90px #7d9fff33,inset 0 0 80px #7d9fff22; pointer-events:none; }
-.unk-dossier-cover:after { content:""; position:absolute; width:min(58vw,440px); aspect-ratio:1; right:-5%; top:50%; transform:translateY(-50%) rotate(-32deg); border:2px solid transparent; border-top-color:#ff6379; border-right-color:#9ab8ff; border-radius:50%; pointer-events:none; }
 .unk-cover-content { position:relative; z-index:1; }
 .unk-dossier .unk-kicker { color:#9ab8ff; letter-spacing:.16em; font-size:10px; }
 .unk-dossier h1,.unk-dossier h2,.unk-dossier h3 { color:#f0f1f5; }
@@ -582,8 +580,8 @@
 .unk-dossier-table th,.unk-dossier-table td { text-align:left; vertical-align:top; padding:14px 16px 14px 0; border-bottom:1px solid #ffffff18; color:#b6bdcd; font-size:13px; line-height:1.65; }
 .unk-dossier-table th { color:#f0f1f5; text-transform:uppercase; letter-spacing:.1em; font-size:11px; font-weight:600; }
 .unk-dossier-table td:first-child { color:#f0f1f5; font-weight:600; }
-@media(max-width:640px){.unk-dossier-cover:before,.unk-dossier-cover:after{right:-34%;opacity:.7}.unk-dossier-cover{min-height:430px}}
-@media print{.unk-dossier{background:#0e1015!important;color:#f0f1f5!important}.unk-dossier-cover:before,.unk-dossier-cover:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:640px){.unk-dossier-cover{min-height:430px}}
+@media print{.unk-dossier{background:#0e1015!important;color:#f0f1f5!important}}
 
 .unk-dossier .unk-kicker, .unk-dossier .unk-editorial > .unk-kicker, .unk-dossier .unk-diagnosis-title small, .unk-dossier-footer strong { color:var(--dossier-accent,#ff6379); }
 .unk-dossier .unk-editorial-note { border-left-color:var(--dossier-accent,#ff6379); }
