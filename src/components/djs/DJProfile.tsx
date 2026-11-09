@@ -213,13 +213,12 @@ export default function DJProfile() {
       if (backgroundFile) {
         const filePath = `${djSlug}/background_${Date.now()}.jpg`;
         const { error: uploadError } = await supabase.storage
-          .from("avatars")
+          .from("backgrounds")
           .upload(filePath, backgroundFile);
         if (uploadError) throw uploadError;
         const publicUrl = supabase.storage
-          .from("avatars")
+          .from("backgrounds")
           .getPublicUrl(filePath).data.publicUrl;
-        // Add cache buster to ensure browser fetches latest
         backgroundImageUrl = `${publicUrl}?t=${Date.now()}`;
       }
 
