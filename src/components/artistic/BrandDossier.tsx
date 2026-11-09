@@ -10,15 +10,19 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
   const [fitScale, setFitScale] = useState(1);
   const fitContentRef = useRef<HTMLDivElement>(null);
   const cover = safeWebUrl(d.coverUrl);
-  const pages = [
-    { id: "overview", label: "Resumo", hasContent: Boolean(d.summary || d.story || d.positioning || d.audience || d.promise || d.personality || d.tone) },
-    { id: "strategy", label: "Estratégia", hasContent: d.diagnosis.length > 0 || d.socialAudit.length > 0 },
-    { id: "identity", label: "Identidade", hasContent: Boolean(d.visualDirection || d.avoid || d.palette.length || d.bios.length || d.storyChapters.length) },
-    { id: "content", label: "Conteúdo", hasContent: d.channels.length > 0 || d.contentPlan.length > 0 },
-    { id: "execution", label: "Execução", hasContent: d.actions.length > 0 || d.roadmap.length > 0 || d.metrics.length > 0 || Boolean(d.strategyNotes.management || d.strategyNotes.weeklyRoutine || d.strategyNotes.scopeLimits) },
-    { id: "ecosystem", label: "Canais e links", hasContent: d.links.length > 0 },
-  ].filter((page) => page.hasContent);
-  const dossierPages = pages.length ? pages : [{ id: "overview", label: "Resumo", hasContent: true }];
+  const subtitle = d.subtitle.replace(/\s*[·•|]\s*8 entregas de conteúdo em 90 dias/gi, "").trim();
+  const dossierPages = [
+    { id: "overview", label: "Visão geral", hasContent: Boolean(d.summary || d.story) },
+    { id: "identity", label: "Identidade", hasContent: Boolean(d.positioning || d.audience || d.promise || d.personality || d.tone || d.storyChapters.length) },
+    { id: "visual", label: "Visual", hasContent: Boolean(d.coverUrl || d.visualDirection || d.avoid || d.palette.length) },
+    { id: "diagnosis", label: "Diagnóstico", hasContent: d.diagnosis.length > 0 },
+    { id: "presence", label: "Presença", hasContent: d.channels.length > 0 || d.socialAudit.length > 0 || d.links.length > 0 },
+    { id: "bios", label: "Bios", hasContent: d.bios.length > 0 },
+    { id: "content", label: "Conteúdo", hasContent: d.contentPlan.length > 0 },
+    { id: "action-plan", label: "Plano de ação", hasContent: d.actions.length > 0 || d.roadmap.length > 0 },
+    { id: "metrics", label: "Métricas", hasContent: d.metrics.length > 0 },
+    { id: "management", label: "Gestão", hasContent: Boolean(d.strategyNotes.management || d.strategyNotes.weeklyRoutine || d.strategyNotes.scopeLimits) },
+  ];
   const selectedPage = dossierPages.find((page) => page.id === activePage) ?? dossierPages[0];
 
   useEffect(() => {
@@ -50,7 +54,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           <span className="unk-kicker">UNK</span>
           <p className="unk-edition">DOCUMENTO DE MARCA · EDIÇÃO DO ARTISTA</p>
           <h1>{d.artistName || "Seu projeto artístico"}</h1>
-          <p className="unk-subtitle">{d.subtitle}</p>
+          <p className="unk-subtitle">{subtitle}</p>
           <div className="unk-cover-footer">
             <span>{[d.genre, d.city].filter(Boolean).join(" / ")}</span>
             <span>IDENTIDADE. INTENÇÃO. MOVIMENTO.</span>
@@ -92,15 +96,15 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
         className={compact ? "unk-dossier-fit-content" : undefined}
         style={compact ? { transform: `translateX(-50%) scale(${fitScale})` } : undefined}
       >
-      {selectedPage.id === "overview" && d.summary && (
+      {selectedPage.id === "overview" && (d.summary || d.story) && (
         <section className="unk-editorial">
           <span className="unk-kicker">01 / O PONTO DE PARTIDA</span>
           <h2>Uma direção com intenção.</h2>
-          <p className="unk-lead">{d.summary}</p>
+          {d.summary && <p className="unk-lead">{d.summary}</p>}
           {d.story && <p>{d.story}</p>}
         </section>
       )}
-      {selectedPage.id === "overview" && (d.positioning || d.audience || d.promise || d.personality || d.tone) && (
+      {selectedPage.id === "identity" && (d.positioning || d.audience || d.promise || d.personality || d.tone) && (
         <section className="unk-editorial">
           <span className="unk-kicker">02 / ESSÊNCIA DA MARCA</span>
           <h2>O que sustenta o seu nome.</h2>
@@ -122,7 +126,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           </div>
         </section>
       )}
-      {selectedPage.id === "strategy" && d.diagnosis.length > 0 && (
+      {selectedPage.id === "diagnosis" && d.diagnosis.length > 0 && (
         <section className="unk-editorial">
           <span className="unk-kicker">03 / LEITURA ESTRATÉGICA</span>
           <h2>
@@ -153,11 +157,12 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           </div>
         </section>
       )}
-      {selectedPage.id === "identity" && (d.visualDirection || d.palette.length > 0) && (
+      {selectedPage.id === "visual" && (cover || d.visualDirection || d.avoid || d.palette.length > 0) && (
         <section className="unk-editorial">
           <span className="unk-kicker">04 / UNIVERSO VISUAL</span>
           <h2>Uma presença reconhecível.</h2>
-          <p>{d.visualDirection}</p>
+          {cover && <figure className="unk-visual-cover"><img src={cover} alt={`Capa visual de ${d.artistName || "artista"}`} /></figure>}
+          {d.visualDirection && <p>{d.visualDirection}</p>}
           <div className="unk-swatches">
             {d.palette.map((color, i) => (
               <div key={i}>
@@ -181,7 +186,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           )}
         </section>
       )}
-      {selectedPage.id === "identity" && d.bios.length > 0 && (
+      {selectedPage.id === "bios" && d.bios.length > 0 && (
         <section className="unk-editorial">
           <span className="unk-kicker">05 / A MARCA EM PALAVRAS</span>
           <h2>Seu nome, bem apresentado.</h2>
@@ -216,7 +221,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           {copyError && <p role="status">{copyError}</p>}
         </section>
       )}
-      {selectedPage.id === "execution" && d.actions.length > 0 && (
+      {selectedPage.id === "action-plan" && d.actions.length > 0 && (
         <section className="unk-editorial">
           <span className="unk-kicker">06 / PRÓXIMOS MOVIMENTOS</span>
           <h2>Da intenção à prática.</h2>
@@ -247,7 +252,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           </div>
         </section>
       )}
-      {selectedPage.id === "strategy" && d.socialAudit?.length > 0 && (
+      {selectedPage.id === "presence" && d.socialAudit?.length > 0 && (
         <section className="unk-editorial">
           <span className="unk-kicker">03B / EVIDÊNCIAS & APRENDIZADOS</span>
           <h2>O que o conteúdo já revela.</h2>
@@ -261,7 +266,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           <div className="unk-essence-grid">{d.storyChapters.map((item, i) => <div className="unk-essence" key={i}><span className="unk-kicker">CAPÍTULO {String(i+1).padStart(2,"0")}</span><h3>{item.title}</h3><p><b>O que mostrar</b><br/>{item.show}</p><p><b>O que o público ganha</b><br/>{item.audienceGets}</p></div>)}</div>
         </section>
       )}
-      {selectedPage.id === "content" && d.channels?.length > 0 && (
+      {selectedPage.id === "presence" && d.channels?.length > 0 && (
         <section className="unk-editorial"><span className="unk-kicker">07 / ECOSSISTEMA DIGITAL</span><h2>Cada canal, um papel claro.</h2>
           <div className="unk-dossier-table-wrap"><table className="unk-dossier-table"><thead><tr><th>Canal</th><th>Ajustes recomendados</th><th>Papel na jornada</th></tr></thead><tbody>{d.channels.map((item,i)=><tr key={i}><td>{item.channel}</td><td>{item.changes}</td><td>{item.role}</td></tr>)}</tbody></table></div>
         </section>
@@ -271,14 +276,22 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           <div className="unk-dossier-table-wrap"><table className="unk-dossier-table"><thead><tr><th>Dia / tema</th><th>Formato</th><th>Objetivo e chamada</th></tr></thead><tbody>{d.contentPlan.map((item,i)=><tr key={i}><td>{item.day}<br/>{item.theme}</td><td>{item.format}</td><td>{item.objective}</td></tr>)}</tbody></table></div>
         </section>
       )}
-      {selectedPage.id === "execution" && (d.roadmap?.length > 0 || d.metrics?.length > 0 || d.strategyNotes?.management || d.strategyNotes?.weeklyRoutine || d.strategyNotes?.scopeLimits) && (
-        <section className="unk-editorial"><span className="unk-kicker">09 / EXECUÇÃO & EVOLUÇÃO</span><h2>Da estratégia à rotina.</h2>
-          {d.roadmap?.length > 0 && <div className="unk-action-list">{d.roadmap.map((item,i)=><div key={i}><span className="unk-action-number">{String(i+1).padStart(2,"0")}</span><div><h3>{item.phase}</h3><p>{item.deliverables}</p><small>{item.owners}</small></div></div>)}</div>}
-          {d.metrics?.length > 0 && <div className="unk-dossier-table-wrap"><table className="unk-dossier-table"><thead><tr><th>Indicador</th><th>Como medir</th><th>Meta</th></tr></thead><tbody>{d.metrics.map((item,i)=><tr key={i}><td>{item.name}</td><td>{item.method}</td><td>{item.target}</td></tr>)}</tbody></table></div>}
+      {selectedPage.id === "action-plan" && d.roadmap?.length > 0 && (
+        <section className="unk-editorial"><span className="unk-kicker">09 / EVOLUÇÃO POR FASES</span><h2>Uma trajetória possível.</h2>
+          <div className="unk-action-list">{d.roadmap.map((item,i)=><div key={i}><span className="unk-action-number">{String(i+1).padStart(2,"0")}</span><div><h3>{item.phase}</h3><p>{item.deliverables}</p><small>{item.owners}</small></div></div>)}</div>
+        </section>
+      )}
+      {selectedPage.id === "metrics" && d.metrics?.length > 0 && (
+        <section className="unk-editorial"><span className="unk-kicker">10 / INDICADORES</span><h2>Como acompanhar a evolução.</h2>
+          <div className="unk-dossier-table-wrap"><table className="unk-dossier-table"><thead><tr><th>Indicador</th><th>Como medir</th><th>Meta</th></tr></thead><tbody>{d.metrics.map((item,i)=><tr key={i}><td>{item.name}</td><td>{item.method}</td><td>{item.target}</td></tr>)}</tbody></table></div>
+        </section>
+      )}
+      {selectedPage.id === "management" && (d.strategyNotes?.management || d.strategyNotes?.weeklyRoutine || d.strategyNotes?.scopeLimits) && (
+        <section className="unk-editorial"><span className="unk-kicker">11 / GESTÃO</span><h2>Ritmo de trabalho e limites.</h2>
           <div className="unk-essence-grid">{[["Ritual de gestão",d.strategyNotes?.management],["Rotina semanal",d.strategyNotes?.weeklyRoutine],["Fora do escopo",d.strategyNotes?.scopeLimits]].filter(([,v])=>v).map(([title,text])=><div className="unk-essence" key={title}><h3>{title}</h3><p>{text}</p></div>)}</div>
         </section>
       )}
-      {selectedPage.id === "ecosystem" && d.links.length > 0 && (
+      {selectedPage.id === "presence" && d.links.length > 0 && (
         <section className="unk-editorial">
           <span className="unk-kicker">07 / SEU ECOSSISTEMA</span>
           <h2>Todos os pontos de contato.</h2>
@@ -298,7 +311,7 @@ export function BrandDossier({ document: d, compact = false }: { document: Dossi
           </div>
         </section>
       )}
-      {pages.length === 0 && <section className="unk-editorial"><p>Este dossiê ainda não tem conteúdo para exibir.</p></section>}
+      {!selectedPage.hasContent && <section className="unk-editorial"><p>Esta seção ainda não tem conteúdo para exibir.</p></section>}
       </div>
       </div>
       <footer className="unk-dossier-footer">

@@ -15,12 +15,16 @@ export function DossierEditor({
 }) {
   const [activePage, setActivePage] = useState("overview");
   const pages = [
-    { id: "overview", label: "Resumo" },
-    { id: "strategy", label: "Estratégia" },
+    { id: "overview", label: "Visão geral" },
     { id: "identity", label: "Identidade" },
+    { id: "visual", label: "Visual" },
+    { id: "diagnosis", label: "Diagnóstico" },
+    { id: "presence", label: "Presença" },
+    { id: "bios", label: "Bios" },
     { id: "content", label: "Conteúdo" },
-    { id: "execution", label: "Execução" },
-    { id: "ecosystem", label: "Canais e links" },
+    { id: "action-plan", label: "Plano de ação" },
+    { id: "metrics", label: "Métricas" },
+    { id: "management", label: "Gestão" },
   ];
   const field = (
     key: keyof Pick<
@@ -143,14 +147,9 @@ export function DossierEditor({
         {field("genre", "Universo musical", false)}
         {field("summary", "Síntese estratégica")}
         {field("story", "História e trajetória")}
-        {field("positioning", "Posicionamento")}
-        {field("audience", "Público e conexão")}
-        {field("promise", "Promessa da marca")}
-        {field("personality", "Personalidade e valores")}
-        {field("tone", "Tom de voz")}
       </div>
       </>}
-      {activePage === "identity" && <>
+      {activePage === "visual" && <>
       <div className="unk-program-section">
         <h3>Direção visual</h3>
         <div className="unk-form-grid">
@@ -212,7 +211,7 @@ export function DossierEditor({
         />
       </div>
       </>}
-      {activePage === "strategy" && <>
+      {activePage === "diagnosis" && <>
       <div className="unk-program-section">
         <h3>Diagnóstico e melhorias</h3>
         {d.diagnosis.map((item, i) => (
@@ -307,7 +306,7 @@ export function DossierEditor({
         />
       </div>
       </>}
-      {activePage === "identity" && <>
+      {activePage === "bios" && <>
       <div className="unk-program-section">
         <h3>Bios e textos prontos</h3>
         {d.bios.map((item, i) => (
@@ -360,7 +359,7 @@ export function DossierEditor({
         />
       </div>
       </>}
-      {activePage === "execution" && <>
+      {activePage === "action-plan" && <>
       <div className="unk-program-section">
         <h3>Plano de ação</h3>
         {d.actions.map((item, i) => (
@@ -446,26 +445,42 @@ export function DossierEditor({
         />
       </div>
       </>}
-      {activePage === "strategy" && <>
+      {activePage === "presence" && <>
       {collection("socialAudit", "Auditoria de conteúdo", [{key:"piece",label:"Peça analisada"},{key:"metrics",label:"Números e evidências"},{key:"interpretation",label:"Leitura estratégica"},{key:"test",label:"Próximo teste"}], {piece:"",metrics:"",interpretation:"",test:""})}
       </>}
       {activePage === "identity" && <>
+      <div className="unk-program-section">
+        <h3>Essência da marca</h3>
+        <div className="unk-form-grid">
+          {field("positioning", "Posicionamento")}
+          {field("audience", "Público e conexão")}
+          {field("promise", "Promessa da marca")}
+          {field("personality", "Personalidade e valores")}
+          {field("tone", "Tom de voz")}
+        </div>
+      </div>
       {collection("storyChapters", "Storytelling / capítulos", [{key:"title",label:"Capítulo"},{key:"show",label:"O que mostrar"},{key:"audienceGets",label:"O que o público ganha"}], {title:"",show:"",audienceGets:""})}
       </>}
-      {activePage === "content" && <>
+      {activePage === "presence" && <>
       {collection("channels", "Estratégia por canal", [{key:"channel",label:"Canal"},{key:"changes",label:"Ajustes"},{key:"role",label:"Papel na jornada"}], {channel:"",changes:"",role:""})}
+      </>}
+      {activePage === "content" && <>
       {collection("contentPlan", "Primeiro ciclo de conteúdo", [{key:"day",label:"Dia / data"},{key:"theme",label:"Tema"},{key:"format",label:"Formato e gancho"},{key:"objective",label:"Objetivo e chamada"}], {day:"",theme:"",format:"",objective:""})}
       </>}
-      {activePage === "execution" && <>
+      {activePage === "action-plan" && <>
       {collection("roadmap", "Evolução por fases", [{key:"phase",label:"Fase / período"},{key:"deliverables",label:"Entregas"},{key:"owners",label:"Responsáveis"}], {phase:"",deliverables:"",owners:""})}
+      </>}
+      {activePage === "metrics" && <>
       {collection("metrics", "Metas e indicadores", [{key:"name",label:"Indicador"},{key:"method",label:"Como medir"},{key:"target",label:"Meta"}], {name:"",method:"",target:""})}
+      </>}
+      {activePage === "management" && <>
       <div className="unk-program-section"><h3>Ritmo de trabalho e limites</h3>
         <label>Gestão e acompanhamento<textarea value={d.strategyNotes?.management || ""} onChange={(e) => onChange("strategyNotes", {...d.strategyNotes, management:e.target.value})} /></label>
         <label>Rotina semanal do artista e da equipe<textarea value={d.strategyNotes?.weeklyRoutine || ""} onChange={(e) => onChange("strategyNotes", {...d.strategyNotes, weeklyRoutine:e.target.value})} /></label>
         <label>Fora do escopo / condições<textarea value={d.strategyNotes?.scopeLimits || ""} onChange={(e) => onChange("strategyNotes", {...d.strategyNotes, scopeLimits:e.target.value})} /></label>
       </div>
       </>}
-      {activePage === "ecosystem" && <>
+      {activePage === "presence" && <>
       <div className="unk-program-section">
         <h3>Links & materiais de referência</h3>
         {d.links.map((item, i) => (
