@@ -587,3 +587,11 @@
 
 .unk-dossier .unk-kicker, .unk-dossier .unk-editorial > .unk-kicker, .unk-dossier .unk-diagnosis-title small, .unk-dossier-footer strong { color:var(--dossier-accent,#ff6379); }
 .unk-dossier .unk-editorial-note { border-left-color:var(--dossier-accent,#ff6379); }
+.unk-dossier-tabs { position:sticky; top:0; z-index:5; display:flex; gap:6px; overflow-x:auto; padding:12px clamp(18px,4vw,40px); border-bottom:1px solid #ffffff18; background:rgba(14,16,21,.94); backdrop-filter:blur(14px); scrollbar-width:thin; }
+.unk-dossier .unk-dossier-tabs button { flex:0 0 auto; min-height:40px; gap:9px; padding:0 13px; border:1px solid transparent; border-radius:999px; color:#a5acbe; background:transparent; font-size:11px; transition:color 160ms ease,background 160ms ease,border-color 160ms ease; }
+.unk-dossier .unk-dossier-tabs button span { color:#777f8c; font-size:9px; font-variant-numeric:tabular-nums; }
+.unk-dossier .unk-dossier-tabs button:hover { color:#f0f1f5; background:#20232a; }
+.unk-dossier .unk-dossier-tabs button[aria-selected="true"] { border-color:color-mix(in srgb,var(--dossier-accent,#9b7bff) 42%,transparent); color:#f0f1f5; background:color-mix(in srgb,var(--dossier-accent,#9b7bff) 14%,transparent); }
+.unk-dossier .unk-dossier-tabs button[aria-selected="true"] span { color:var(--dossier-accent,#9b7bff); }
+.unk-dossier .unk-dossier-page { min-height:420px; }
+@media(max-width:640px){.unk-dossier-tabs{top:0;padding:10px 14px}.unk-dossier .unk-dossier-tabs button{min-height:38px;padding:0 11px;font-size:10px}.unk-dossier .unk-dossier-page{min-height:320px}}
