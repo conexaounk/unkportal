@@ -330,8 +330,8 @@ export default function ArtistDetailPage({
               que tenha o módulo Identidade &amp; diagnóstico.
             </p>
             {preview ? (
-              <div className="unk-preview">
-                <BrandDossier document={doc} />
+              <div className="unk-preview unk-preview-fit">
+                <BrandDossier document={doc} compact />
               </div>
             ) : (
               <>

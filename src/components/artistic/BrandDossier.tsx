@@ -1,12 +1,14 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Copy, ArrowUpRight, Check } from "lucide-react";
 import { safeWebUrl, type Dossier } from "../../lib/artist-program";
 import "../../styles/artist-program.css";
 
-export function BrandDossier({ document: d }: { document: Dossier }) {
+export function BrandDossier({ document: d, compact = false }: { document: Dossier; compact?: boolean }) {
   const [copied, setCopied] = useState<number | null>(null);
   const [copyError, setCopyError] = useState("");
   const [activePage, setActivePage] = useState("overview");
+  const [fitScale, setFitScale] = useState(1);
+  const fitContentRef = useRef<HTMLDivElement>(null);
   const cover = safeWebUrl(d.coverUrl);
   const pages = [
     { id: "overview", label: "Resumo", hasContent: Boolean(d.summary || d.story || d.positioning || d.audience || d.promise || d.personality || d.tone) },
@@ -18,6 +20,25 @@ export function BrandDossier({ document: d }: { document: Dossier }) {
   ].filter((page) => page.hasContent);
   const dossierPages = pages.length ? pages : [{ id: "overview", label: "Resumo", hasContent: true }];
   const selectedPage = dossierPages.find((page) => page.id === activePage) ?? dossierPages[0];
+
+  useEffect(() => {
+    if (!compact) return;
+    const content = fitContentRef.current;
+    const viewport = content?.parentElement;
+    if (!content || !viewport) return;
+
+    const updateScale = () => {
+      if (!viewport.clientHeight) return;
+      const nextScale = Math.min(1, viewport.clientHeight / Math.max(content.scrollHeight, 1));
+      setFitScale((current) => Math.abs(current - nextScale) < 0.005 ? current : nextScale);
+    };
+    const observer = new ResizeObserver(updateScale);
+    observer.observe(content);
+    observer.observe(viewport);
+    updateScale();
+    return () => observer.disconnect();
+  }, [activePage, compact, d]);
+
   return (
     <article
       className="unk-dossier"
@@ -65,7 +86,12 @@ export function BrandDossier({ document: d }: { document: Dossier }) {
           </button>
         ))}
       </nav>
-      <div className="unk-dossier-page" id={`dossier-panel-${selectedPage.id}`} role="tabpanel" aria-labelledby={`dossier-tab-${selectedPage.id}`}>
+      <div className={`unk-dossier-page ${compact ? "unk-dossier-page-fit" : ""}`} id={`dossier-panel-${selectedPage.id}`} role="tabpanel" aria-labelledby={`dossier-tab-${selectedPage.id}`}>
+      <div
+        ref={fitContentRef}
+        className={compact ? "unk-dossier-fit-content" : undefined}
+        style={compact ? { transform: `translateX(-50%) scale(${fitScale})` } : undefined}
+      >
       {selectedPage.id === "overview" && d.summary && (
         <section className="unk-editorial">
           <span className="unk-kicker">01 / O PONTO DE PARTIDA</span>
@@ -273,6 +299,7 @@ export function BrandDossier({ document: d }: { document: Dossier }) {
         </section>
       )}
       {pages.length === 0 && <section className="unk-editorial"><p>Este dossiê ainda não tem conteúdo para exibir.</p></section>}
+      </div>
       </div>
       <footer className="unk-dossier-footer">
         <strong>UNK</strong>

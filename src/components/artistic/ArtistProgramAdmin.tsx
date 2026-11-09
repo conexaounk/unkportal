@@ -836,8 +836,8 @@ export default function ArtistProgramAdmin({
             versão para o artista que tenha o módulo Identidade & diagnóstico.
           </p>
           {preview ? (
-            <div className="unk-preview">
-              <BrandDossier document={doc} />
+            <div className="unk-preview unk-preview-fit">
+              <BrandDossier document={doc} compact />
             </div>
           ) : (
             <DossierEditor
