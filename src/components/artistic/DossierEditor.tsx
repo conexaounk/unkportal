@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import type { Dossier } from "../../lib/artist-program";
 
@@ -12,6 +13,15 @@ export function DossierEditor({
   onCoverUpload: (file: File) => Promise<void>;
   coverUploading: boolean;
 }) {
+  const [activePage, setActivePage] = useState("overview");
+  const pages = [
+    { id: "overview", label: "Resumo" },
+    { id: "strategy", label: "Estratégia" },
+    { id: "identity", label: "Identidade" },
+    { id: "content", label: "Conteúdo" },
+    { id: "execution", label: "Execução" },
+    { id: "ecosystem", label: "Canais e links" },
+  ];
   const field = (
     key: keyof Pick<
       Dossier,
@@ -73,7 +83,38 @@ export function DossierEditor({
     );
   };
   return (
-    <div>
+    <div className="unk-dossier-editor">
+      <nav
+        className="unk-dossier-tabs"
+        role="tablist"
+        aria-label="Páginas do formulário do dossiê"
+        onKeyDown={(event) => {
+          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          event.preventDefault();
+          const currentIndex = pages.findIndex((page) => page.id === activePage);
+          const direction = event.key === "ArrowRight" ? 1 : -1;
+          const nextPage = pages[(currentIndex + direction + pages.length) % pages.length];
+          setActivePage(nextPage.id);
+          document.getElementById(`dossier-editor-tab-${nextPage.id}`)?.focus();
+        }}
+      >
+        {pages.map((page, index) => (
+          <button
+            key={page.id}
+            id={`dossier-editor-tab-${page.id}`}
+            type="button"
+            role="tab"
+            aria-selected={activePage === page.id}
+            tabIndex={activePage === page.id ? 0 : -1}
+            aria-controls={`dossier-editor-panel-${page.id}`}
+            onClick={() => setActivePage(page.id)}
+          >
+            <span>{String(index + 1).padStart(2, "0")}</span>{page.label}
+          </button>
+        ))}
+      </nav>
+      <div className="unk-dossier-page" id={`dossier-editor-panel-${activePage}`} role="tabpanel" aria-labelledby={`dossier-editor-tab-${activePage}`}>
+      {activePage === "overview" && <>
       <section className="unk-program-section unk-cover-upload">
         <h3>Capa do documento</h3>
         <p>Envie uma imagem JPG, PNG ou WebP de até 8 MB.</p>
@@ -107,11 +148,15 @@ export function DossierEditor({
         {field("promise", "Promessa da marca")}
         {field("personality", "Personalidade e valores")}
         {field("tone", "Tom de voz")}
-        {field(
-          "visualDirection",
-          "Direção visual: tipografia, fotografia, símbolos e composição",
-        )}
-        {field("avoid", "Limites: o que preservar e o que evitar")}
+      </div>
+      </>}
+      {activePage === "identity" && <>
+      <div className="unk-program-section">
+        <h3>Direção visual</h3>
+        <div className="unk-form-grid">
+          {field("visualDirection", "Direção visual: tipografia, fotografia, símbolos e composição")}
+          {field("avoid", "Limites: o que preservar e o que evitar")}
+        </div>
       </div>
       <div className="unk-program-section">
         <h3>Paleta de cores</h3>
@@ -166,6 +211,8 @@ export function DossierEditor({
           }
         />
       </div>
+      </>}
+      {activePage === "strategy" && <>
       <div className="unk-program-section">
         <h3>Diagnóstico e melhorias</h3>
         {d.diagnosis.map((item, i) => (
@@ -259,6 +306,8 @@ export function DossierEditor({
           }
         />
       </div>
+      </>}
+      {activePage === "identity" && <>
       <div className="unk-program-section">
         <h3>Bios e textos prontos</h3>
         {d.bios.map((item, i) => (
@@ -310,6 +359,8 @@ export function DossierEditor({
           onClick={() => onChange("bios", [...d.bios, { title: "", text: "" }])}
         />
       </div>
+      </>}
+      {activePage === "execution" && <>
       <div className="unk-program-section">
         <h3>Plano de ação</h3>
         {d.actions.map((item, i) => (
@@ -394,10 +445,18 @@ export function DossierEditor({
           }
         />
       </div>
+      </>}
+      {activePage === "strategy" && <>
       {collection("socialAudit", "Auditoria de conteúdo", [{key:"piece",label:"Peça analisada"},{key:"metrics",label:"Números e evidências"},{key:"interpretation",label:"Leitura estratégica"},{key:"test",label:"Próximo teste"}], {piece:"",metrics:"",interpretation:"",test:""})}
+      </>}
+      {activePage === "identity" && <>
       {collection("storyChapters", "Storytelling / capítulos", [{key:"title",label:"Capítulo"},{key:"show",label:"O que mostrar"},{key:"audienceGets",label:"O que o público ganha"}], {title:"",show:"",audienceGets:""})}
+      </>}
+      {activePage === "content" && <>
       {collection("channels", "Estratégia por canal", [{key:"channel",label:"Canal"},{key:"changes",label:"Ajustes"},{key:"role",label:"Papel na jornada"}], {channel:"",changes:"",role:""})}
       {collection("contentPlan", "Primeiro ciclo de conteúdo", [{key:"day",label:"Dia / data"},{key:"theme",label:"Tema"},{key:"format",label:"Formato e gancho"},{key:"objective",label:"Objetivo e chamada"}], {day:"",theme:"",format:"",objective:""})}
+      </>}
+      {activePage === "execution" && <>
       {collection("roadmap", "Evolução por fases", [{key:"phase",label:"Fase / período"},{key:"deliverables",label:"Entregas"},{key:"owners",label:"Responsáveis"}], {phase:"",deliverables:"",owners:""})}
       {collection("metrics", "Metas e indicadores", [{key:"name",label:"Indicador"},{key:"method",label:"Como medir"},{key:"target",label:"Meta"}], {name:"",method:"",target:""})}
       <div className="unk-program-section"><h3>Ritmo de trabalho e limites</h3>
@@ -405,6 +464,8 @@ export function DossierEditor({
         <label>Rotina semanal do artista e da equipe<textarea value={d.strategyNotes?.weeklyRoutine || ""} onChange={(e) => onChange("strategyNotes", {...d.strategyNotes, weeklyRoutine:e.target.value})} /></label>
         <label>Fora do escopo / condições<textarea value={d.strategyNotes?.scopeLimits || ""} onChange={(e) => onChange("strategyNotes", {...d.strategyNotes, scopeLimits:e.target.value})} /></label>
       </div>
+      </>}
+      {activePage === "ecosystem" && <>
       <div className="unk-program-section">
         <h3>Links & materiais de referência</h3>
         {d.links.map((item, i) => (
@@ -469,6 +530,8 @@ export function DossierEditor({
             onChange("links", [...d.links, { label: "", url: "", note: "" }])
           }
         />
+      </div>
+      </>}
       </div>
     </div>
   );
