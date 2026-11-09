@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,6 +11,16 @@ import {
   Settings,
 } from 'lucide-react';
 import { navItems, workspaceItems, images } from '../../data/workspaceData';
+import { useAuth } from '../../contexts/AuthContext';
+import { supabase } from '../../integrations/supabase/client';
+
+type SidebarProfile = {
+  full_name: string;
+  artist_name: string | null;
+  avatar_url: string | null;
+  is_admin: boolean | null;
+  role: string | null;
+};
 
 type WorkspaceLayoutProps = {
   activeNav: string;
@@ -21,6 +31,37 @@ type WorkspaceLayoutProps = {
 };
 
 export default function WorkspaceLayout({ activeNav, isPlaying, onNavigate, onTogglePlaying, children }: WorkspaceLayoutProps) {
+  const { user } = useAuth();
+  const [profile, setProfile] = useState<SidebarProfile | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!user) {
+      setProfile(null);
+      return () => { active = false; };
+    }
+
+    void supabase
+      .from("profiles")
+      .select("full_name, artist_name, avatar_url, is_admin, role")
+      .eq("id", user.id)
+      .maybeSingle()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          console.error("Não foi possível carregar o perfil do usuário:", error);
+          setProfile(null);
+          return;
+        }
+        setProfile(data);
+      });
+
+    return () => { active = false; };
+  }, [user]);
+
+  const accountName = profile?.full_name || String(user?.user_metadata.full_name || "") || user?.email?.split("@")[0] || "Usuário";
+  const accountInitials = accountName.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+  const accountRole = profile?.is_admin ? "Admin UNK" : profile?.role === "dj" ? "DJ UNK" : profile?.role || "Artista";
 
   return <div className="app-shell">
     <aside className="sidebar">
@@ -31,7 +72,7 @@ export default function WorkspaceLayout({ activeNav, isPlaying, onNavigate, onTo
       <div className="sidebar-bottom">
         <button className="nav-item" onClick={() => onNavigate('Ajuda')}><CircleHelp size={18} /><span>Central de ajuda</span></button>
         <button className="nav-item" onClick={() => onNavigate('Configurações')}><Settings size={18} /><span>Configurações</span></button>
-        <div className="account-card"><div className="avatar avatar-admin">M</div><div className="account-copy"><strong>Marina Costa</strong><span>Admin UNK</span></div><MoreHorizontal size={17} className="muted-icon" /></div>
+        <div className="account-card"><div className="avatar avatar-admin">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" /> : accountInitials}</div><div className="account-copy"><strong>{accountName}</strong><span>{accountRole}</span></div><MoreHorizontal size={17} className="muted-icon" /></div>
       </div>
     </aside>
 
