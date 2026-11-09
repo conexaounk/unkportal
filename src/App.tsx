@@ -24,7 +24,7 @@ function WorkspaceHome() {
       ? <ArtistsPage />
       : activeNav === "DJs"
         ? <DJManagementPage />
-        : <DashboardPage isPlaying={isPlaying} onTogglePlaying={() => setIsPlaying((playing) => !playing)} onNavigate={setActiveNav} />;
+        : <DashboardPage onNavigate={setActiveNav} />;
 
   return <Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando espaço de trabalho...</main>}>
     <WorkspaceLayout
