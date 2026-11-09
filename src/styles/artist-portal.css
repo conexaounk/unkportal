@@ -50,13 +50,13 @@
   text-align: left;
 }
 .unk-artist-sidebar nav button[aria-current="page"] {
-  background: hsl(var(--primary) / 0.12);
-  color: hsl(var(--primary));
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--primary);
 }
 .unk-artist-sidebar nav button:hover,
 .unk-artist-logout:hover {
-  background: hsl(var(--accent));
-  color: hsl(var(--accent-foreground));
+  background: var(--accent);
+  color: #fff;
 }
 .unk-artist-logout {
   margin-top: auto;

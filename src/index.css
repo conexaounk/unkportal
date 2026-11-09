@@ -4,16 +4,17 @@
 @tailwind utilities;
 
 :root {
-  font-family: 'DM Sans', sans-serif;
-  color: #f5f7f8;
-  background: #090a0f;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', Inter, sans-serif;
+  color: #f4f1eb;
+  background: #0d0d0f;
+  color-scheme: dark;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-width: 320px; min-height: 100vh; }
+body { margin: 0; min-width: 320px; min-height: 100vh; background: #0d0d0f; color: #f4f1eb; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 2px solid #3b2eadec; outline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 2px solid #9b7bff; outline-offset: 3px; }

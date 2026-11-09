@@ -56,7 +56,7 @@
   min-height: 90px;
 }
 .unk-program input[type="checkbox"] {
-  accent-color: #ff6379;
+  accent-color: var(--primary);
   width: 17px;
   height: 17px;
 }
@@ -81,8 +81,8 @@
   cursor: wait;
 }
 .unk-program button.unk-primary {
-  background: var(--unk-accent);
-  color: #17131a;
+  background: var(--primary);
+  color: #fff;
   border: 0;
   font-weight: 650;
 }
@@ -156,8 +156,8 @@
   margin: 18px 0;
 }
 .unk-program-tabs [aria-selected="true"] {
-  background: var(--unk-accent);
-  color: #17131a;
+  background: var(--primary);
+  color: #fff;
 }
 .unk-stage-list {
   display: flex;
@@ -176,7 +176,7 @@
 }
 .unk-stage-list li[data-done="true"] {
   color: #d4edbd;
-  border-color: #ff637980;
+  border-color: rgba(139,92,246,.5);
   background: #ff63790d;
 }
 .unk-entry {
@@ -246,7 +246,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #10131df2, #111623e8);
+  background: linear-gradient(90deg, rgba(16, 19, 29, 0.55), rgba(17, 22, 35, 0.2));
   z-index: -1;
 }
 .unk-cover-content {
@@ -367,6 +367,18 @@
   gap: 12px;
   flex-wrap: wrap;
   margin-top: 28px;
+}
+.unk-visual-cover {
+  margin: 20px 0 24px;
+}
+.unk-visual-cover img {
+  display: block;
+  width: 100%;
+  max-height: 460px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border: 1px solid #ffffff24;
+  border-radius: 10px;
 }
 .unk-swatches > div {
   flex: 1;
@@ -557,8 +569,6 @@
 /* Editorial proposal treatment: premium, high-contrast, readable on mobile and print. */
 .unk-dossier { --dossier-ink:#0e1015; --dossier-paper:#f0f1f5; --dossier-muted:#b6bdcd; background:var(--dossier-ink); color:var(--dossier-paper); border:1px solid #ffffff18; box-shadow:0 24px 80px #0004; }
 .unk-dossier-cover { min-height:560px; background:radial-gradient(100% 100% at 80% 12%,#23283a 0%,#101217 68%); }
-.unk-dossier-cover:before { content:""; position:absolute; width:min(58vw,440px); aspect-ratio:1; right:-5%; top:50%; transform:translateY(-50%); border:1px solid #ff637950; border-radius:50%; box-shadow:0 0 90px #7d9fff33,inset 0 0 80px #7d9fff22; pointer-events:none; }
-.unk-dossier-cover:after { content:""; position:absolute; width:min(58vw,440px); aspect-ratio:1; right:-5%; top:50%; transform:translateY(-50%) rotate(-32deg); border:2px solid transparent; border-top-color:#ff6379; border-right-color:#9ab8ff; border-radius:50%; pointer-events:none; }
 .unk-cover-content { position:relative; z-index:1; }
 .unk-dossier .unk-kicker { color:#9ab8ff; letter-spacing:.16em; font-size:10px; }
 .unk-dossier h1,.unk-dossier h2,.unk-dossier h3 { color:#f0f1f5; }
@@ -582,8 +592,44 @@
 .unk-dossier-table th,.unk-dossier-table td { text-align:left; vertical-align:top; padding:14px 16px 14px 0; border-bottom:1px solid #ffffff18; color:#b6bdcd; font-size:13px; line-height:1.65; }
 .unk-dossier-table th { color:#f0f1f5; text-transform:uppercase; letter-spacing:.1em; font-size:11px; font-weight:600; }
 .unk-dossier-table td:first-child { color:#f0f1f5; font-weight:600; }
-@media(max-width:640px){.unk-dossier-cover:before,.unk-dossier-cover:after{right:-34%;opacity:.7}.unk-dossier-cover{min-height:430px}}
-@media print{.unk-dossier{background:#0e1015!important;color:#f0f1f5!important}.unk-dossier-cover:before,.unk-dossier-cover:after{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:640px){.unk-dossier-cover{min-height:430px}}
+@media print{.unk-dossier{background:#0e1015!important;color:#f0f1f5!important}}
 
 .unk-dossier .unk-kicker, .unk-dossier .unk-editorial > .unk-kicker, .unk-dossier .unk-diagnosis-title small, .unk-dossier-footer strong { color:var(--dossier-accent,#ff6379); }
 .unk-dossier .unk-editorial-note { border-left-color:var(--dossier-accent,#ff6379); }
+.unk-dossier-tabs { position:sticky; top:0; z-index:5; display:flex; gap:6px; overflow-x:auto; padding:12px clamp(18px,4vw,40px); border-bottom:1px solid #ffffff18; background:rgba(14,16,21,.94); backdrop-filter:blur(14px); scrollbar-width:thin; }
+.unk-dossier .unk-dossier-tabs button,.unk-dossier-editor .unk-dossier-tabs button { flex:0 0 auto; min-height:40px; gap:9px; padding:0 13px; border:1px solid transparent; border-radius:999px; color:#a5acbe; background:transparent; font-size:11px; transition:color 160ms ease,background 160ms ease,border-color 160ms ease; }
+.unk-dossier .unk-dossier-tabs button span,.unk-dossier-editor .unk-dossier-tabs button span { color:#777f8c; font-size:9px; font-variant-numeric:tabular-nums; }
+.unk-dossier .unk-dossier-tabs button:hover,.unk-dossier-editor .unk-dossier-tabs button:hover { color:#f0f1f5; background:#20232a; }
+.unk-dossier .unk-dossier-tabs button[aria-selected="true"],.unk-dossier-editor .unk-dossier-tabs button[aria-selected="true"] { border-color:color-mix(in srgb,var(--dossier-accent,#9b7bff) 42%,transparent); color:#f0f1f5; background:color-mix(in srgb,var(--dossier-accent,#9b7bff) 14%,transparent); }
+.unk-dossier .unk-dossier-tabs button[aria-selected="true"] span,.unk-dossier-editor .unk-dossier-tabs button[aria-selected="true"] span { color:var(--dossier-accent,#9b7bff); }
+.unk-dossier .unk-dossier-page,.unk-dossier-editor .unk-dossier-page { min-height:420px; }
+.unk-preview-fit { height:clamp(300px,calc(100dvh - 320px),620px); overflow:hidden; }
+.unk-preview-fit .unk-dossier { display:flex; height:100%; max-height:100%; flex-direction:column; overflow:hidden; }
+.unk-preview-fit .unk-dossier-cover { min-height:clamp(125px,21vh,180px); flex:0 0 auto; }
+.unk-preview-fit .unk-cover-content { padding:16px clamp(18px,3vw,32px); }
+.unk-preview-fit .unk-cover-content > .unk-kicker { font-size:8px; }
+.unk-preview-fit .unk-edition { margin-top:10px !important; font-size:7px; }
+.unk-preview-fit .unk-dossier h1 { margin-top:8px; font-size:clamp(24px,4vw,48px); }
+.unk-preview-fit .unk-dossier .unk-subtitle { margin-top:6px; font-size:clamp(11px,1.4vw,16px); }
+.unk-preview-fit .unk-cover-footer { margin-top:auto; gap:8px; font-size:7px; }
+.unk-preview-fit .unk-dossier-tabs { position:relative; top:auto; flex:0 0 auto; padding:7px 12px; }
+.unk-preview-fit .unk-dossier .unk-dossier-tabs button { min-height:32px; padding:0 10px; font-size:9px; }
+.unk-preview-fit .unk-dossier-page { position:relative; min-height:0; flex:1 1 auto; overflow:auto; }
+.unk-preview-fit .unk-dossier-fit-content { width:100%; }
+.unk-preview-fit .unk-editorial { padding:clamp(14px,2vw,24px); }
+.unk-preview-fit .unk-dossier h2 { margin:8px 0 12px; font-size:clamp(20px,2.5vw,30px); }
+.unk-preview-fit .unk-dossier p { font-size:clamp(10px,1vw,12px); line-height:1.45; }
+.unk-preview-fit .unk-dossier .unk-lead { margin-bottom:10px; font-size:clamp(13px,1.5vw,17px); line-height:1.4; }
+.unk-preview-fit .unk-essence-grid { gap:10px; }
+.unk-preview-fit .unk-essence,.unk-preview-fit .unk-bios>div { padding:12px; }
+.unk-preview-fit .unk-diagnosis { padding:10px 0; }
+.unk-preview-fit .unk-two-columns { gap:12px; }
+.unk-preview-fit .unk-action-list>div { gap:12px; padding:10px 0; }
+.unk-preview-fit .unk-dossier-table-wrap { margin-top:10px; }
+.unk-preview-fit .unk-dossier-table { min-width:0; }
+.unk-preview-fit .unk-dossier-table th,.unk-preview-fit .unk-dossier-table td { padding:6px 8px 6px 0; font-size:9px; line-height:1.3; }
+.unk-preview-fit .unk-dossier-footer { flex:0 0 auto; padding:8px 16px; }
+.unk-preview-fit .unk-dossier-footer strong { font-size:16px; }
+.unk-preview-fit .unk-dossier-footer span { font-size:8px; }
+@media(max-width:640px){.unk-dossier-tabs{top:0;padding:10px 14px}.unk-dossier .unk-dossier-tabs button,.unk-dossier-editor .unk-dossier-tabs button{min-height:38px;padding:0 11px;font-size:10px}.unk-dossier .unk-dossier-page,.unk-dossier-editor .unk-dossier-page{min-height:320px}.unk-preview-fit{height:clamp(260px,calc(100dvh - 280px),520px)}.unk-preview-fit .unk-dossier-cover{min-height:120px}.unk-preview-fit .unk-cover-content{padding:14px}.unk-preview-fit .unk-dossier h1{font-size:clamp(22px,7vw,34px)}.unk-preview-fit .unk-cover-footer{margin-top:10px}.unk-preview-fit .unk-dossier-page{min-height:0}.unk-preview-fit .unk-essence-grid,.unk-preview-fit .unk-two-columns{grid-template-columns:1fr}.unk-preview-fit .unk-dossier-table th,.unk-preview-fit .unk-dossier-table td{font-size:8px;padding:4px 5px 4px 0}}

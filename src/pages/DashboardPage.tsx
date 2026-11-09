@@ -4,8 +4,6 @@ import {
   CalendarDays,
   ChevronRight,
   MoreHorizontal,
-  Pause,
-  Play,
   Plus,
 } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
@@ -21,8 +19,6 @@ type DashboardEvent = Pick<
 >;
 
 type DashboardPageProps = {
-  isPlaying: boolean;
-  onTogglePlaying: () => void;
   onNavigate: (page: string) => void;
 };
 
@@ -42,7 +38,7 @@ function displayProjectStatus(status: string) {
   return status || "Em andamento";
 }
 
-export default function DashboardPage({ isPlaying, onTogglePlaying, onNavigate }: DashboardPageProps) {
+export default function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { user } = useAuth();
   const [activeCategory, setActiveCategory] = useState("Tudo");
   const [selectedDjId, setSelectedDjId] = useState<string | null>(null);
@@ -121,6 +117,8 @@ export default function DashboardPage({ isPlaying, onTogglePlaying, onNavigate }
     month: "long",
   }).format(new Date()).toUpperCase();
   const greetingName = user?.user_metadata.full_name || user?.email?.split("@")[0] || "bem-vindo";
+  const localHour = new Date().getHours();
+  const greeting = localHour >= 5 && localHour < 12 ? "Bom dia" : localHour < 18 && localHour >= 12 ? "Boa tarde" : "Boa noite";
 
   if (isLoading) {
     return <div className="page-content"><p role="status">Carregando dados do workspace...</p></div>;
@@ -134,24 +132,13 @@ export default function DashboardPage({ isPlaying, onTogglePlaying, onNavigate }
     <section className="welcome-row">
       <div>
         <p className="eyebrow">{todayLabel}</p>
-        <h1>Bom dia, {greetingName} <span>✦</span></h1>
+        <h1>{greeting}, {greetingName}</h1>
         <p className="page-subtitle">Sua cena está em movimento. Aqui está o que pede sua atenção.</p>
       </div>
       <button className="primary-button" onClick={() => onNavigate("Projetos")}><Plus size={17} /> Novo projeto</button>
     </section>
 
     <section className="hero-grid">
-      <div className="hero-card">
-        <img src={images.hero} alt="DJ em apresentação com luzes vermelhas" />
-        <div className="hero-overlay" />
-        <div className="hero-content">
-          <span className="hero-kicker"><span className="live-dot" /> EM DESTAQUE · WORKSPACE</span>
-          <h2>Uma nova frequência<br /><i>para cada projeto.</i></h2>
-          <p>Direção, estratégia e sensibilidade para transformar presença em cultura.</p>
-          <button className="light-button" onClick={onTogglePlaying}>{isPlaying ? <Pause size={16} /> : <Play size={16} fill="currentColor" />} {isPlaying ? "Pausar destaque" : "Ouvir manifesto"}</button>
-        </div>
-        <div className="hero-progress"><span style={{ width: isPlaying ? "62%" : "34%" }} /></div>
-      </div>
       <div className="focus-card">
         <div className="section-heading compact"><span>Próximo evento</span><button className="more-button" aria-label="Mais opções"><MoreHorizontal size={18} /></button></div>
         {selectedEventData ? <>
@@ -165,7 +152,7 @@ export default function DashboardPage({ isPlaying, onTogglePlaying, onNavigate }
     </section>
 
     <section className="section-block">
-      <div className="section-heading"><div><p className="eyebrow">SEU ROSTER</p><h2>DJs em movimento</h2></div><button className="text-button" onClick={() => onNavigate("DJs")}>Ver todos <ArrowRight size={15} /></button></div>
+      <div className="section-heading"><div><h2>DJs em movimento</h2></div><button className="text-button" onClick={() => onNavigate("DJs")}>Ver todos <ArrowRight size={15} /></button></div>
       <div className="artist-row">
         {djs.slice(0, 4).map((dj, index) => <button className={`artist-card ${selectedDjId === dj.id ? "selected" : ""}`} key={dj.id} onClick={() => setSelectedDjId(dj.id)}><div className={`artist-image ${artistColors[index % artistColors.length]}`}><img src={dj.avatar_url || images.djFour} alt={displayDjName(dj)} /></div><strong>{displayDjName(dj)}</strong><span>{dj.genre || "Artista"}</span></button>)}
         <button className="artist-card add-artist" onClick={() => onNavigate("DJs")}><div className="add-circle"><Plus size={22} /></div><strong>Adicionar</strong><span>novo DJ</span></button>

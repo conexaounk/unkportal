@@ -16,7 +16,7 @@ type ArtistIntake = Pick<
   | "expires_at"
   | "submitted_at"
   | "artist_user_id"
->;
+> & { avatar_url: string | null };
 
 const filters = ["Todos", "Rascunhos", "Em andamento", "Concluídos", "Revogados"];
 
@@ -61,7 +61,25 @@ export default function ArtistsPage() {
       return;
     }
 
-    setIntakes(data ?? []);
+    const rows = data ?? [];
+    const profileIds = [...new Set(rows.map((intake) => intake.artist_user_id).filter((id): id is string => Boolean(id)))];
+    let avatarByProfileId = new Map<string, string | null>();
+    if (profileIds.length) {
+      const { data: profiles, error: profileError } = await supabase
+        .from("profiles")
+        .select("id, avatar_url")
+        .in("id", profileIds);
+      if (profileError) {
+        console.error("Não foi possível carregar os avatares dos artistas:", profileError);
+      } else {
+        avatarByProfileId = new Map(profiles.map((profile) => [profile.id, profile.avatar_url]));
+      }
+    }
+
+    setIntakes(rows.map((intake) => ({
+      ...intake,
+      avatar_url: intake.artist_user_id ? avatarByProfileId.get(intake.artist_user_id) ?? null : null,
+    })));
     setIsLoading(false);
   }, [user]);
 
@@ -148,7 +166,7 @@ export default function ArtistsPage() {
     </section>}
     <section className="artist-management-hero">
       <div><span className="hero-kicker"><span className="live-dot" /> ENTRADA DE ARTISTAS</span><h2>Todo caminho<br /><i>começa com contexto.</i></h2><p>Organize as informações iniciais de cada artista antes de liberar o workspace.</p></div>
-      <div className="hero-portrait-stack"><div className="artist-image teal artist-intake-monogram">A</div><div className="artist-image peach artist-intake-monogram">U</div><div className="artist-image coral artist-intake-monogram">N</div></div>
+      <div className="hero-portrait-stack">{intakes.slice(0, 3).map((artist, index) => <div className={`artist-image ${["teal", "peach", "coral"][index]} artist-intake-monogram`} key={artist.id}>{artist.avatar_url ? <img src={artist.avatar_url} alt="" /> : artist.artist_name.slice(0, 1).toUpperCase()}</div>)}</div>
       <div className="hero-roster-stat"><strong>{intakes.length}</strong><span>pré-cadastros<br />de artistas</span></div>
     </section>
     <section className="metric-grid">
@@ -174,7 +192,7 @@ export default function ArtistsPage() {
           onClick={() => setSelectedId(intake.id)}
           onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedId(intake.id); } }}
         >
-          <div className={`artist-image ${["teal", "peach", "coral", "sand"][index % 4]} artist-intake-monogram`}>{intake.artist_name.slice(0, 1).toUpperCase()}</div>
+          <div className={`artist-image ${["teal", "peach", "coral", "sand"][index % 4]} artist-intake-monogram`}>{intake.avatar_url ? <img src={intake.avatar_url} alt="" /> : intake.artist_name.slice(0, 1).toUpperCase()}</div>
           <div className="artist-row-name"><strong>{intake.artist_name}</strong><span>{intake.genre}</span></div>
           <div className="artist-category"><span className="eyebrow">STATUS</span><strong>{status}</strong></div>
           <div className="artist-projects"><span className="eyebrow">CRIADO EM</span><strong>{new Date(intake.created_at).toLocaleDateString("pt-BR")}</strong></div>

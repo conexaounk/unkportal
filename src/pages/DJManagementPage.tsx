@@ -18,16 +18,64 @@ import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../integrations/supabase/client";
+import { getDJSlug } from "../lib/storage-utils";
 
-const emptyDjForm = {
+type DjForm = {
+  artist_name: string;
+  full_name: string;
+  genre: string;
+  email: string;
+  whatsapp: string;
+  location: string;
+  birth_date: string;
+  cpf: string;
+  pix_key: string;
+  portfolio_url: string;
+  instagram_url: string;
+  youtube_url: string;
+  tiktok_url: string;
+  soundcloud_url: string;
+  branding_url: string;
+  base_price: string;
+  is_active: boolean;
+  unkash_enabled: boolean;
+};
+
+const emptyDjForm: DjForm = {
   artist_name: "",
   full_name: "",
   genre: "",
   email: "",
   whatsapp: "",
   location: "",
+  birth_date: "",
+  cpf: "",
+  pix_key: "",
+  portfolio_url: "",
+  instagram_url: "",
+  youtube_url: "",
+  tiktok_url: "",
+  soundcloud_url: "",
+  branding_url: "",
   base_price: "",
+  is_active: true,
+  unkash_enabled: false,
 };
+
+const djSelectFields = "id, artist_name, full_name, genre, email, whatsapp, location, birth_date, cpf, pix_key, portfolio_url, instagram_url, youtube_url, tiktok_url, soundcloud_url, branding_url, base_price, avatar_url, background_image_url, is_active, unkash_enabled, created_at";
+const maxImageSize = 6 * 1024 * 1024;
+const avatarAspectRatio = 1;
+const backgroundAspectRatio = 16 / 9;
+type ImageCrop = { zoom: number; x: number; y: number };
+type ImageDimensions = { width: number; height: number } | null;
+const initialImageCrop: ImageCrop = { zoom: 1, x: 0, y: 0 };
+const imageExtensions = new Map([
+  ["image/jpeg", "jpg"],
+  ["image/png", "png"],
+  ["image/webp", "webp"],
+  ["image/avif", "avif"],
+  ["image/gif", "gif"],
+]);
 
 const emptyEventForm = { event_name: "", event_date: "", location: "", fee: "" };
 
@@ -46,6 +94,67 @@ function getStatusLabel(status: string | null) {
   return labels[status] || status;
 }
 
+function getCropImageStyle(dimensions: ImageDimensions, crop: ImageCrop, aspectRatio: number) {
+  if (!dimensions) return { width: "100%", height: "100%", objectFit: "cover" as const, transform: `scale(${crop.zoom})`, objectPosition: `${50 + crop.x / 2}% ${50 + crop.y / 2}%` };
+
+  const imageAspect = dimensions.width / dimensions.height;
+  const width = Math.max(100, imageAspect / aspectRatio * 100) * crop.zoom;
+  const height = Math.max(100, aspectRatio / imageAspect * 100) * crop.zoom;
+  return {
+    position: "absolute" as const,
+    width: `${width}%`,
+    height: `${height}%`,
+    maxWidth: "none",
+    left: `${50 + ((100 - width) / 2) * crop.x / 100}%`,
+    top: `${50 + ((100 - height) / 2) * crop.y / 100}%`,
+    transform: "translate(-50%, -50%)",
+    objectFit: "fill" as const,
+  };
+}
+
+async function createCroppedImage(file: File, crop: ImageCrop, aspectRatio: number) {
+  const sourceUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = sourceUrl;
+    await image.decode();
+
+    const baseWidth = Math.min(image.naturalWidth, image.naturalHeight * aspectRatio);
+    const baseHeight = baseWidth / aspectRatio;
+    const cropWidth = baseWidth / crop.zoom;
+    const cropHeight = baseHeight / crop.zoom;
+    const sourceX = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 * (1 + crop.x / 100)));
+    const sourceY = Math.max(0, Math.min(image.naturalHeight - cropHeight, (image.naturalHeight - cropHeight) / 2 * (1 + crop.y / 100)));
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = Math.round(canvas.width / aspectRatio);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não foi possível ajustar a imagem.");
+    context.drawImage(image, sourceX, sourceY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Não foi possível preparar a imagem.")), "image/jpeg", 0.92);
+    });
+    return new File([blob], `${file.name.replace(/\\.[^.]+$/, "")}-cortada.jpg`, { type: "image/jpeg" });
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
+async function uploadDjImage(bucket: "avatars" | "backgrounds", file: File, djName: string) {
+  const extension = imageExtensions.get(file.type);
+  if (!extension || file.size > maxImageSize) throw new Error("Imagem inválida.");
+
+  const path = `${getDJSlug(djName)}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage.from(bucket).upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+  });
+  if (error) throw error;
+
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
+}
+
 export default function DJManagementPage() {
   const { user } = useAuth();
   const [djs, setDjs] = useState<DjRecord[]>([]);
@@ -55,6 +164,15 @@ export default function DJManagementPage() {
   const [editingDjId, setEditingDjId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [form, setForm] = useState(emptyDjForm);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [backgroundPreview, setBackgroundPreview] = useState("");
+  const [avatarCrop, setAvatarCrop] = useState<ImageCrop>(initialImageCrop);
+  const [backgroundCrop, setBackgroundCrop] = useState<ImageCrop>(initialImageCrop);
+  const [avatarDimensions, setAvatarDimensions] = useState<ImageDimensions>(null);
+  const [backgroundDimensions, setBackgroundDimensions] = useState<ImageDimensions>(null);
+  const [isSavingDj, setIsSavingDj] = useState(false);
   const [events, setEvents] = useState<DjEvent[]>([]);
   const [media, setMedia] = useState<DjMedia[]>([]);
   const [eventForm, setEventForm] = useState(emptyEventForm);
@@ -63,13 +181,21 @@ export default function DJManagementPage() {
   const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
+  useEffect(() => () => {
+    if (avatarPreview.startsWith("blob:")) URL.revokeObjectURL(avatarPreview);
+  }, [avatarPreview]);
+
+  useEffect(() => () => {
+    if (backgroundPreview.startsWith("blob:")) URL.revokeObjectURL(backgroundPreview);
+  }, [backgroundPreview]);
+
   useEffect(() => {
     let active = true;
 
     async function loadDjs() {
       const { data, error } = await supabase
         .from("djs")
-        .select("id, artist_name, full_name, genre, email, whatsapp, location, base_price, avatar_url, is_active, instagram_url, soundcloud_url, created_at")
+        .select(djSelectFields)
         .order("created_at", { ascending: false });
       if (!active) return;
       if (error) {
@@ -161,6 +287,14 @@ export default function DJManagementPage() {
   function openCreateForm() {
     setEditingDjId(null);
     setForm(emptyDjForm);
+    setAvatarFile(null);
+    setBackgroundFile(null);
+    setAvatarPreview("");
+    setBackgroundPreview("");
+    setAvatarCrop(initialImageCrop);
+    setBackgroundCrop(initialImageCrop);
+    setAvatarDimensions(null);
+    setBackgroundDimensions(null);
     setFeedback(null);
     setIsFormOpen(true);
   }
@@ -175,45 +309,126 @@ export default function DJManagementPage() {
       email: selectedDj.email,
       whatsapp: selectedDj.whatsapp === null ? "" : String(selectedDj.whatsapp),
       location: selectedDj.location ?? "",
+      birth_date: selectedDj.birth_date ?? "",
+      cpf: selectedDj.cpf ?? "",
+      pix_key: selectedDj.pix_key ?? "",
+      portfolio_url: selectedDj.portfolio_url ?? "",
+      instagram_url: selectedDj.instagram_url ?? "",
+      youtube_url: selectedDj.youtube_url ?? "",
+      tiktok_url: selectedDj.tiktok_url ?? "",
+      soundcloud_url: selectedDj.soundcloud_url ?? "",
+      branding_url: selectedDj.branding_url ?? "",
       base_price: selectedDj.base_price === null ? "" : String(selectedDj.base_price),
+      is_active: selectedDj.is_active ?? true,
+      unkash_enabled: selectedDj.unkash_enabled ?? false,
     });
+    setAvatarFile(null);
+    setBackgroundFile(null);
+    setAvatarPreview(selectedDj.avatar_url ?? "");
+    setBackgroundPreview(selectedDj.background_image_url ?? "");
+    setAvatarCrop(initialImageCrop);
+    setBackgroundCrop(initialImageCrop);
+    setAvatarDimensions(null);
+    setBackgroundDimensions(null);
     setFeedback(null);
     setIsFormOpen(true);
   }
 
-  async function saveDj(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const digits = form.whatsapp.replace(/\D/g, "");
-    const payload = {
-      artist_name: form.artist_name.trim() || null,
-      full_name: form.full_name.trim() || form.artist_name.trim(),
-      email: form.email.trim(),
-      genre: form.genre.trim() || null,
-      whatsapp: digits ? Number(digits) : null,
-      location: form.location.trim() || null,
-      base_price: form.base_price ? Number(form.base_price) : null,
-    };
+  function handleDjImageChange(event: ChangeEvent<HTMLInputElement>, target: "avatar" | "background") {
+    const input = event.currentTarget;
+    const file = input.files?.[0];
+    input.value = "";
+    if (!file) return;
 
-    const result = editingDjId
-      ? await supabase.from("djs").update(payload).eq("id", editingDjId).select("id, artist_name, full_name, genre, email, whatsapp, location, base_price, avatar_url, is_active, instagram_url, soundcloud_url, created_at").single()
-      : await supabase.from("djs").insert(payload).select("id, artist_name, full_name, genre, email, whatsapp, location, base_price, avatar_url, is_active, instagram_url, soundcloud_url, created_at").single();
-
-    if (result.error) {
-      console.error("Não foi possível salvar o cadastro do DJ:", result.error);
-      setFeedback({ text: "Não foi possível salvar o cadastro do DJ.", error: true });
+    if (!imageExtensions.has(file.type) || file.size > maxImageSize) {
+      setFeedback({ text: "Use uma imagem JPG, PNG, WEBP, AVIF ou GIF de até 6 MB.", error: true });
       return;
     }
 
-    const savedDj = result.data;
-    setDjs((current) => editingDjId
-      ? current.map((dj) => dj.id === savedDj.id ? savedDj : dj)
-      : [savedDj, ...current]);
-    setSelectedDj(savedDj);
-    setForm(emptyDjForm);
-    setIsFormOpen(false);
-    setTab("overview");
-    setFeedback({ text: editingDjId ? "Cadastro atualizado." : "DJ cadastrado com sucesso.", error: false });
-    setEditingDjId(null);
+    const preview = URL.createObjectURL(file);
+    if (target === "avatar") {
+      setAvatarFile(file);
+      setAvatarPreview(preview);
+      setAvatarCrop(initialImageCrop);
+      setAvatarDimensions(null);
+    } else {
+      setBackgroundFile(file);
+      setBackgroundPreview(preview);
+      setBackgroundCrop(initialImageCrop);
+      setBackgroundDimensions(null);
+    }
+    setFeedback(null);
+  }
+
+  async function saveDj(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setIsSavingDj(true);
+    const digits = form.whatsapp.replace(/\D/g, "");
+
+    try {
+      const djName = form.artist_name.trim() || form.full_name.trim();
+      const [croppedAvatar, croppedBackground] = await Promise.all([
+        avatarFile ? createCroppedImage(avatarFile, avatarCrop, avatarAspectRatio) : null,
+        backgroundFile ? createCroppedImage(backgroundFile, backgroundCrop, backgroundAspectRatio) : null,
+      ]);
+      const [avatarUrl, backgroundImageUrl] = await Promise.all([
+        croppedAvatar
+          ? uploadDjImage("avatars", croppedAvatar, djName)
+          : Promise.resolve(editingDjId ? selectedDj?.avatar_url ?? null : null),
+        croppedBackground
+          ? uploadDjImage("backgrounds", croppedBackground, djName)
+          : Promise.resolve(editingDjId ? selectedDj?.background_image_url ?? null : null),
+      ]);
+      const payload = {
+        artist_name: form.artist_name.trim() || null,
+        full_name: form.full_name.trim(),
+        email: form.email.trim(),
+        genre: form.genre.trim() || null,
+        whatsapp: digits ? Number(digits) : null,
+        location: form.location.trim() || null,
+        birth_date: form.birth_date || null,
+        cpf: form.cpf.trim() || null,
+        pix_key: form.pix_key.trim() || null,
+        portfolio_url: form.portfolio_url.trim() || null,
+        instagram_url: form.instagram_url.trim() || null,
+        youtube_url: form.youtube_url.trim() || null,
+        tiktok_url: form.tiktok_url.trim() || null,
+        soundcloud_url: form.soundcloud_url.trim() || null,
+        branding_url: form.branding_url.trim() || null,
+        base_price: form.base_price ? Number(form.base_price) : null,
+        is_active: form.is_active,
+        unkash_enabled: form.unkash_enabled,
+        avatar_url: avatarUrl,
+        background_image_url: backgroundImageUrl,
+      };
+      const result = editingDjId
+        ? await supabase.from("djs").update(payload).eq("id", editingDjId).select(djSelectFields).single()
+        : await supabase.from("djs").insert(payload).select(djSelectFields).single();
+
+      if (result.error) throw result.error;
+
+      const savedDj = result.data;
+      setDjs((current) => editingDjId
+        ? current.map((dj) => dj.id === savedDj.id ? savedDj : dj)
+        : [savedDj, ...current]);
+      setSelectedDj(savedDj);
+      setForm(emptyDjForm);
+      setAvatarFile(null);
+      setBackgroundFile(null);
+      setAvatarPreview("");
+      setBackgroundPreview("");
+      setAvatarCrop(initialImageCrop);
+      setBackgroundCrop(initialImageCrop);
+      setIsFormOpen(false);
+      setTab("overview");
+      setFeedback({ text: editingDjId ? "Cadastro atualizado." : "DJ cadastrado com sucesso.", error: false });
+      setEditingDjId(null);
+    } catch (error) {
+      console.error("Não foi possível salvar o cadastro do DJ:", error);
+      setFeedback({ text: "Não foi possível salvar. Confira o e-mail e as permissões dos buckets de imagens.", error: true });
+    } finally {
+      setIsSavingDj(false);
+    }
   }
 
   async function addEvent(event: FormEvent<HTMLFormElement>) {
@@ -376,10 +591,85 @@ export default function DJManagementPage() {
         </> : !isLoading && <div className="dj-empty"><ImageIcon size={25} /><strong>Nenhum DJ cadastrado</strong><span>Cadastre um DJ para ver as informações aqui.</span><button className="primary-button" onClick={openCreateForm}><Plus size={15} /> Cadastrar DJ</button></div>}
       </section>
     </div>
-    {isFormOpen && <div className="modal-backdrop"><form className="dj-form-modal" onSubmit={saveDj}>
-      <div className="modal-heading"><div><span className="eyebrow">{editingDjId ? "EDITAR CADASTRO" : "NOVO CADASTRO"}</span><h2>{editingDjId ? "Editar DJ" : "Cadastrar DJ"}</h2></div><button type="button" onClick={() => setIsFormOpen(false)} aria-label="Fechar"><X size={18} /></button></div>
-      <div className="form-grid"><label>Nome artístico<input value={form.artist_name} onChange={(event) => setForm({ ...form, artist_name: event.target.value })} placeholder="Ex.: Luna Salles" /></label><label>Nome completo<input required value={form.full_name} onChange={(event) => setForm({ ...form, full_name: event.target.value })} /></label><label>E-mail<input required type="email" value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label><label>Gênero / estilo<input value={form.genre} onChange={(event) => setForm({ ...form, genre: event.target.value })} /></label><label>WhatsApp<input type="tel" value={form.whatsapp} onChange={(event) => setForm({ ...form, whatsapp: event.target.value })} /></label><label>Localização<input value={form.location} onChange={(event) => setForm({ ...form, location: event.target.value })} /></label><label>Cachê base<input min="0" type="number" value={form.base_price} onChange={(event) => setForm({ ...form, base_price: event.target.value })} /></label></div>
-      <div className="modal-actions"><button type="button" className="profile-secondary" onClick={() => setIsFormOpen(false)}>Cancelar</button><button className="primary-button" type="submit">{editingDjId ? "Salvar alterações" : "Cadastrar DJ"}</button></div>
-    </form></div>}
+    {isFormOpen && <div className="modal-backdrop">
+      <form className="dj-form-modal dj-form-modal-modern" onSubmit={saveDj}>
+        <div className="modal-heading">
+          <div><span className="eyebrow">{editingDjId ? "EDITAR CADASTRO" : "NOVO CADASTRO"}</span><h2>{editingDjId ? "Editar DJ" : "Cadastrar DJ"}</h2><p>Organize o perfil, os contatos e a identidade visual do artista.</p></div>
+          <button type="button" onClick={() => setIsFormOpen(false)} aria-label="Fechar" disabled={isSavingDj}><X size={18} /></button>
+        </div>
+
+        {feedback?.error && <div className="dj-form-error" role="alert">{feedback.text}</div>}
+
+        <section className="dj-form-section">
+          <div className="dj-form-section-title"><span>01</span><div><h3>Perfil e contato</h3><p>Dados principais para identificar e contatar o DJ.</p></div></div>
+          <div className="dj-form-grid">
+            <label>Nome artístico<input value={form.artist_name} onChange={(event) => setForm((current) => ({ ...current, artist_name: event.target.value }))} placeholder="Ex.: Luna Salles" /></label>
+            <label>Nome completo<input required value={form.full_name} onChange={(event) => setForm((current) => ({ ...current, full_name: event.target.value }))} autoComplete="name" /></label>
+            <label>E-mail<input required type="email" value={form.email} onChange={(event) => setForm((current) => ({ ...current, email: event.target.value }))} autoComplete="email" /></label>
+            <label>Gênero / estilo<input value={form.genre} onChange={(event) => setForm((current) => ({ ...current, genre: event.target.value }))} placeholder="Ex.: House, Techno" /></label>
+            <label>WhatsApp<input type="tel" value={form.whatsapp} onChange={(event) => setForm((current) => ({ ...current, whatsapp: event.target.value }))} autoComplete="tel" /></label>
+            <label>Localização<input value={form.location} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} autoComplete="address-level2" /></label>
+            <label>Data de nascimento<input type="date" value={form.birth_date} onChange={(event) => setForm((current) => ({ ...current, birth_date: event.target.value }))} /></label>
+            <label>CPF<input value={form.cpf} onChange={(event) => setForm((current) => ({ ...current, cpf: event.target.value }))} inputMode="numeric" /></label>
+            <label>Cachê base (R$)<input min="0" step="0.01" type="number" value={form.base_price} onChange={(event) => setForm((current) => ({ ...current, base_price: event.target.value }))} /></label>
+            <label>Chave Pix<input value={form.pix_key} onChange={(event) => setForm((current) => ({ ...current, pix_key: event.target.value }))} /></label>
+          </div>
+        </section>
+
+        <section className="dj-form-section">
+          <div className="dj-form-section-title"><span>02</span><div><h3>Links e identidade</h3><p>Portfólio, redes sociais e endereço da identidade visual.</p></div></div>
+          <div className="dj-form-grid">
+            <label>Portfólio<input type="url" value={form.portfolio_url} onChange={(event) => setForm((current) => ({ ...current, portfolio_url: event.target.value }))} placeholder="https://" /></label>
+            <label>Instagram<input type="url" value={form.instagram_url} onChange={(event) => setForm((current) => ({ ...current, instagram_url: event.target.value }))} placeholder="https://instagram.com/" /></label>
+            <label>YouTube<input type="url" value={form.youtube_url} onChange={(event) => setForm((current) => ({ ...current, youtube_url: event.target.value }))} placeholder="https://youtube.com/" /></label>
+            <label>TikTok<input type="url" value={form.tiktok_url} onChange={(event) => setForm((current) => ({ ...current, tiktok_url: event.target.value }))} placeholder="https://tiktok.com/@" /></label>
+            <label>SoundCloud<input type="url" value={form.soundcloud_url} onChange={(event) => setForm((current) => ({ ...current, soundcloud_url: event.target.value }))} placeholder="https://soundcloud.com/" /></label>
+            <label>Identidade visual<input type="url" value={form.branding_url} onChange={(event) => setForm((current) => ({ ...current, branding_url: event.target.value }))} placeholder="https://" /></label>
+          </div>
+        </section>
+
+        <section className="dj-form-section">
+          <div className="dj-form-section-title"><span>03</span><div><h3>Fotos do perfil</h3><p>Imagens JPG, PNG, WEBP, AVIF ou GIF de até 6 MB.</p></div></div>
+          <div className="dj-form-images">
+            <div className="dj-crop-card">
+              <div className="dj-crop-title"><div><strong>Foto de perfil</strong><span>Prévia circular · proporção 1:1</span></div><ImageIcon size={17} /></div>
+              <div className="dj-crop-preview dj-avatar-crop-preview">
+                {avatarPreview ? <img src={avatarPreview} alt="Prévia ajustada da foto de perfil" style={getCropImageStyle(avatarDimensions, avatarCrop, avatarAspectRatio)} onLoad={(event) => setAvatarDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} /> : <ImageIcon size={24} />}
+                <span className="dj-crop-preview-label">Prévia do avatar</span>
+              </div>
+              <label className="dj-image-select"><Upload size={14} />{avatarFile ? "Trocar imagem" : avatarPreview ? "Substituir foto" : "Escolher foto"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => handleDjImageChange(event, "avatar")} /></label>
+              <div className="dj-crop-controls">
+                <label>Zoom <input type="range" min="1" max="3" step="0.01" value={avatarCrop.zoom} onChange={(event) => setAvatarCrop((current) => ({ ...current, zoom: Number(event.target.value) }))} /></label>
+                <label>Horizontal <input type="range" min="-100" max="100" value={avatarCrop.x} onChange={(event) => setAvatarCrop((current) => ({ ...current, x: Number(event.target.value) }))} /></label>
+                <label>Vertical <input type="range" min="-100" max="100" value={avatarCrop.y} onChange={(event) => setAvatarCrop((current) => ({ ...current, y: Number(event.target.value) }))} /></label>
+              </div>
+            </div>
+            <div className="dj-crop-card">
+              <div className="dj-crop-title"><div><strong>Imagem de capa</strong><span>Prévia horizontal · proporção 16:9</span></div><ImageIcon size={17} /></div>
+              <div className="dj-crop-preview dj-background-crop-preview">
+                {backgroundPreview ? <img src={backgroundPreview} alt="Prévia ajustada da imagem de capa" style={getCropImageStyle(backgroundDimensions, backgroundCrop, backgroundAspectRatio)} onLoad={(event) => setBackgroundDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} /> : <ImageIcon size={24} />}
+                <span className="dj-crop-preview-label">Prévia da capa</span>
+              </div>
+              <label className="dj-image-select"><Upload size={14} />{backgroundFile ? "Trocar imagem" : backgroundPreview ? "Substituir capa" : "Escolher capa"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => handleDjImageChange(event, "background")} /></label>
+              <div className="dj-crop-controls">
+                <label>Zoom <input type="range" min="1" max="3" step="0.01" value={backgroundCrop.zoom} onChange={(event) => setBackgroundCrop((current) => ({ ...current, zoom: Number(event.target.value) }))} /></label>
+                <label>Horizontal <input type="range" min="-100" max="100" value={backgroundCrop.x} onChange={(event) => setBackgroundCrop((current) => ({ ...current, x: Number(event.target.value) }))} /></label>
+                <label>Vertical <input type="range" min="-100" max="100" value={backgroundCrop.y} onChange={(event) => setBackgroundCrop((current) => ({ ...current, y: Number(event.target.value) }))} /></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="dj-form-switches">
+          <label><input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} /><span><strong>DJ ativo</strong><small>Exibir como ativo no roster.</small></span></label>
+          <label><input type="checkbox" checked={form.unkash_enabled} onChange={(event) => setForm((current) => ({ ...current, unkash_enabled: event.target.checked }))} /><span><strong>Habilitar Unkash</strong><small>Ativar recursos Unkash para este perfil.</small></span></label>
+        </div>
+
+        <div className="modal-actions dj-form-actions">
+          <button type="button" className="profile-secondary" onClick={() => setIsFormOpen(false)} disabled={isSavingDj}>Cancelar</button>
+          <button className="primary-button" type="submit" disabled={isSavingDj}>{isSavingDj ? "Salvando..." : editingDjId ? "Salvar alterações" : "Cadastrar DJ"}</button>
+        </div>
+      </form>
+    </div>}
   </div>;
 }
