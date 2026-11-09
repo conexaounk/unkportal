@@ -19,7 +19,7 @@ export const images = {
 
 export const navItems = [
   { label: 'Visão geral', icon: Home },
-  { label: 'Agenda', icon: CalendarDays, badge: '4' },
+  { label: 'Agenda', icon: CalendarDays },
   { label: 'DJs', icon: Sparkles },
   { label: 'Artistas', icon: Sparkles },
   { label: 'Produtores', icon: Users },

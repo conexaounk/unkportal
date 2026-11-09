@@ -1,14 +1,14 @@
 import { lazy, Suspense, useState } from "react";
 import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import "./App.css";
-import ArtistsPage from "./pages/ArtistsPage";
-import DashboardPage from "./pages/DashboardPage";
-import DJManagementPage from "./pages/DJManagementPage";
-import ProjectsPage from "./pages/ProjectsPage";
 import PublicPresskitPage from "./pages/PublicPresskitPage";
 import WorkspaceLayout from "./components/layout/WorkspaceLayout";
 import { useAuth } from "./contexts/AuthContext";
 
+const ArtistsPage = lazy(() => import("./pages/ArtistsPage"));
+const DashboardPage = lazy(() => import("./pages/DashboardPage"));
+const DJManagementPage = lazy(() => import("./pages/DJManagementPage"));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
 const Login = lazy(() => import("./pages/Login"));
 // Questionário público do artista: o artista não está logado, então esta rota
 // precisa ficar fora do ProtectedWorkspace.
@@ -26,14 +26,16 @@ function WorkspaceHome() {
         ? <DJManagementPage />
         : <DashboardPage isPlaying={isPlaying} onTogglePlaying={() => setIsPlaying((playing) => !playing)} onNavigate={setActiveNav} />;
 
-  return <WorkspaceLayout
-    activeNav={activeNav}
-    isPlaying={isPlaying}
-    onNavigate={setActiveNav}
-    onTogglePlaying={() => setIsPlaying((playing) => !playing)}
-  >
-    {page}
-  </WorkspaceLayout>;
+  return <Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando espaço de trabalho...</main>}>
+    <WorkspaceLayout
+      activeNav={activeNav}
+      isPlaying={isPlaying}
+      onNavigate={setActiveNav}
+      onTogglePlaying={() => setIsPlaying((playing) => !playing)}
+    >
+      {page}
+    </WorkspaceLayout>
+  </Suspense>;
 }
 
 function ProtectedWorkspace() {

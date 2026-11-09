@@ -121,6 +121,8 @@ export default function DashboardPage({ isPlaying, onTogglePlaying, onNavigate }
     month: "long",
   }).format(new Date()).toUpperCase();
   const greetingName = user?.user_metadata.full_name || user?.email?.split("@")[0] || "bem-vindo";
+  const localHour = new Date().getHours();
+  const greeting = localHour >= 5 && localHour < 12 ? "Bom dia" : localHour < 18 && localHour >= 12 ? "Boa tarde" : "Boa noite";
 
   if (isLoading) {
     return <div className="page-content"><p role="status">Carregando dados do workspace...</p></div>;
@@ -134,7 +136,7 @@ export default function DashboardPage({ isPlaying, onTogglePlaying, onNavigate }
     <section className="welcome-row">
       <div>
         <p className="eyebrow">{todayLabel}</p>
-        <h1>Bom dia, {greetingName} <span>✦</span></h1>
+        <h1>{greeting}, {greetingName} <span>✦</span></h1>
         <p className="page-subtitle">Sua cena está em movimento. Aqui está o que pede sua atenção.</p>
       </div>
       <button className="primary-button" onClick={() => onNavigate("Projetos")}><Plus size={17} /> Novo projeto</button>
