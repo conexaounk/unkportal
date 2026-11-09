@@ -6,7 +6,7 @@
 :root {
   font-family: 'DM Sans', sans-serif;
   color: #f5f7f8;
-  background: rgba(9, 15, 19, 1);
+  background: #08070e;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -16,4 +16,4 @@
 body { margin: 0; min-width: 320px; min-height: 100vh; }
 button, input { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, input:focus-visible { outline: 2px solid #3b2eadec; outline-offset: 3px; }
+button:focus-visible, input:focus-visible { outline: 2px solid #a78bfa; outline-offset: 3px; }

@@ -64,6 +64,11 @@ const emptyDjForm: DjForm = {
 
 const djSelectFields = "id, artist_name, full_name, genre, email, whatsapp, location, birth_date, cpf, pix_key, portfolio_url, instagram_url, youtube_url, tiktok_url, soundcloud_url, branding_url, base_price, avatar_url, background_image_url, is_active, unkash_enabled, created_at";
 const maxImageSize = 6 * 1024 * 1024;
+const avatarAspectRatio = 1;
+const backgroundAspectRatio = 16 / 9;
+type ImageCrop = { zoom: number; x: number; y: number };
+type ImageDimensions = { width: number; height: number } | null;
+const initialImageCrop: ImageCrop = { zoom: 1, x: 0, y: 0 };
 const imageExtensions = new Map([
   ["image/jpeg", "jpg"],
   ["image/png", "png"],
@@ -87,6 +92,53 @@ function getStatusLabel(status: string | null) {
     cancelled: "Cancelado",
   };
   return labels[status] || status;
+}
+
+function getCropImageStyle(dimensions: ImageDimensions, crop: ImageCrop, aspectRatio: number) {
+  if (!dimensions) return { width: "100%", height: "100%", objectFit: "cover" as const, transform: `scale(${crop.zoom})`, objectPosition: `${50 + crop.x / 2}% ${50 + crop.y / 2}%` };
+
+  const imageAspect = dimensions.width / dimensions.height;
+  const width = Math.max(100, imageAspect / aspectRatio * 100) * crop.zoom;
+  const height = Math.max(100, aspectRatio / imageAspect * 100) * crop.zoom;
+  return {
+    position: "absolute" as const,
+    width: `${width}%`,
+    height: `${height}%`,
+    maxWidth: "none",
+    left: `${50 + ((100 - width) / 2) * crop.x / 100}%`,
+    top: `${50 + ((100 - height) / 2) * crop.y / 100}%`,
+    transform: "translate(-50%, -50%)",
+    objectFit: "fill" as const,
+  };
+}
+
+async function createCroppedImage(file: File, crop: ImageCrop, aspectRatio: number) {
+  const sourceUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = sourceUrl;
+    await image.decode();
+
+    const baseWidth = Math.min(image.naturalWidth, image.naturalHeight * aspectRatio);
+    const baseHeight = baseWidth / aspectRatio;
+    const cropWidth = baseWidth / crop.zoom;
+    const cropHeight = baseHeight / crop.zoom;
+    const sourceX = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 * (1 + crop.x / 100)));
+    const sourceY = Math.max(0, Math.min(image.naturalHeight - cropHeight, (image.naturalHeight - cropHeight) / 2 * (1 + crop.y / 100)));
+    const canvas = document.createElement("canvas");
+    canvas.width = 1200;
+    canvas.height = Math.round(canvas.width / aspectRatio);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não foi possível ajustar a imagem.");
+    context.drawImage(image, sourceX, sourceY, cropWidth, cropHeight, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Não foi possível preparar a imagem.")), "image/jpeg", 0.92);
+    });
+    return new File([blob], `${file.name.replace(/\\.[^.]+$/, "")}-cortada.jpg`, { type: "image/jpeg" });
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
 }
 
 async function uploadDjImage(bucket: "avatars" | "backgrounds", file: File, djName: string) {
@@ -116,6 +168,10 @@ export default function DJManagementPage() {
   const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
   const [avatarPreview, setAvatarPreview] = useState("");
   const [backgroundPreview, setBackgroundPreview] = useState("");
+  const [avatarCrop, setAvatarCrop] = useState<ImageCrop>(initialImageCrop);
+  const [backgroundCrop, setBackgroundCrop] = useState<ImageCrop>(initialImageCrop);
+  const [avatarDimensions, setAvatarDimensions] = useState<ImageDimensions>(null);
+  const [backgroundDimensions, setBackgroundDimensions] = useState<ImageDimensions>(null);
   const [isSavingDj, setIsSavingDj] = useState(false);
   const [events, setEvents] = useState<DjEvent[]>([]);
   const [media, setMedia] = useState<DjMedia[]>([]);
@@ -235,6 +291,10 @@ export default function DJManagementPage() {
     setBackgroundFile(null);
     setAvatarPreview("");
     setBackgroundPreview("");
+    setAvatarCrop(initialImageCrop);
+    setBackgroundCrop(initialImageCrop);
+    setAvatarDimensions(null);
+    setBackgroundDimensions(null);
     setFeedback(null);
     setIsFormOpen(true);
   }
@@ -266,6 +326,10 @@ export default function DJManagementPage() {
     setBackgroundFile(null);
     setAvatarPreview(selectedDj.avatar_url ?? "");
     setBackgroundPreview(selectedDj.background_image_url ?? "");
+    setAvatarCrop(initialImageCrop);
+    setBackgroundCrop(initialImageCrop);
+    setAvatarDimensions(null);
+    setBackgroundDimensions(null);
     setFeedback(null);
     setIsFormOpen(true);
   }
@@ -285,9 +349,13 @@ export default function DJManagementPage() {
     if (target === "avatar") {
       setAvatarFile(file);
       setAvatarPreview(preview);
+      setAvatarCrop(initialImageCrop);
+      setAvatarDimensions(null);
     } else {
       setBackgroundFile(file);
       setBackgroundPreview(preview);
+      setBackgroundCrop(initialImageCrop);
+      setBackgroundDimensions(null);
     }
     setFeedback(null);
   }
@@ -299,12 +367,16 @@ export default function DJManagementPage() {
 
     try {
       const djName = form.artist_name.trim() || form.full_name.trim();
+      const [croppedAvatar, croppedBackground] = await Promise.all([
+        avatarFile ? createCroppedImage(avatarFile, avatarCrop, avatarAspectRatio) : null,
+        backgroundFile ? createCroppedImage(backgroundFile, backgroundCrop, backgroundAspectRatio) : null,
+      ]);
       const [avatarUrl, backgroundImageUrl] = await Promise.all([
-        avatarFile
-          ? uploadDjImage("avatars", avatarFile, djName)
+        croppedAvatar
+          ? uploadDjImage("avatars", croppedAvatar, djName)
           : Promise.resolve(editingDjId ? selectedDj?.avatar_url ?? null : null),
-        backgroundFile
-          ? uploadDjImage("backgrounds", backgroundFile, djName)
+        croppedBackground
+          ? uploadDjImage("backgrounds", croppedBackground, djName)
           : Promise.resolve(editingDjId ? selectedDj?.background_image_url ?? null : null),
       ]);
       const payload = {
@@ -345,6 +417,8 @@ export default function DJManagementPage() {
       setBackgroundFile(null);
       setAvatarPreview("");
       setBackgroundPreview("");
+      setAvatarCrop(initialImageCrop);
+      setBackgroundCrop(initialImageCrop);
       setIsFormOpen(false);
       setTab("overview");
       setFeedback({ text: editingDjId ? "Cadastro atualizado." : "DJ cadastrado com sucesso.", error: false });
@@ -557,16 +631,32 @@ export default function DJManagementPage() {
         <section className="dj-form-section">
           <div className="dj-form-section-title"><span>03</span><div><h3>Fotos do perfil</h3><p>Imagens JPG, PNG, WEBP, AVIF ou GIF de até 6 MB.</p></div></div>
           <div className="dj-form-images">
-            <label className="dj-image-picker dj-avatar-picker">
-              <span className="dj-image-preview">{avatarPreview ? <img src={avatarPreview} alt="Prévia da foto de perfil" /> : <ImageIcon size={22} />}</span>
-              <span className="dj-image-copy"><strong>Foto de perfil</strong><span>{avatarFile ? "Imagem pronta para enviar" : "Escolher ou substituir foto"}</span></span>
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => handleDjImageChange(event, "avatar")} />
-            </label>
-            <label className="dj-image-picker dj-cover-picker">
-              <span className="dj-cover-preview">{backgroundPreview ? <img src={backgroundPreview} alt="Prévia da imagem de capa" /> : <ImageIcon size={22} />}</span>
-              <span className="dj-image-copy"><strong>Imagem de capa</strong><span>{backgroundFile ? "Imagem pronta para enviar" : "Escolher ou substituir capa"}</span></span>
-              <input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => handleDjImageChange(event, "background")} />
-            </label>
+            <div className="dj-crop-card">
+              <div className="dj-crop-title"><div><strong>Foto de perfil</strong><span>Prévia circular · proporção 1:1</span></div><ImageIcon size={17} /></div>
+              <div className="dj-crop-preview dj-avatar-crop-preview">
+                {avatarPreview ? <img src={avatarPreview} alt="Prévia ajustada da foto de perfil" style={getCropImageStyle(avatarDimensions, avatarCrop, avatarAspectRatio)} onLoad={(event) => setAvatarDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} /> : <ImageIcon size={24} />}
+                <span className="dj-crop-preview-label">Prévia do avatar</span>
+              </div>
+              <label className="dj-image-select"><Upload size={14} />{avatarFile ? "Trocar imagem" : avatarPreview ? "Substituir foto" : "Escolher foto"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => handleDjImageChange(event, "avatar")} /></label>
+              <div className="dj-crop-controls">
+                <label>Zoom <input type="range" min="1" max="3" step="0.01" value={avatarCrop.zoom} onChange={(event) => setAvatarCrop((current) => ({ ...current, zoom: Number(event.target.value) }))} /></label>
+                <label>Horizontal <input type="range" min="-100" max="100" value={avatarCrop.x} onChange={(event) => setAvatarCrop((current) => ({ ...current, x: Number(event.target.value) }))} /></label>
+                <label>Vertical <input type="range" min="-100" max="100" value={avatarCrop.y} onChange={(event) => setAvatarCrop((current) => ({ ...current, y: Number(event.target.value) }))} /></label>
+              </div>
+            </div>
+            <div className="dj-crop-card">
+              <div className="dj-crop-title"><div><strong>Imagem de capa</strong><span>Prévia horizontal · proporção 16:9</span></div><ImageIcon size={17} /></div>
+              <div className="dj-crop-preview dj-background-crop-preview">
+                {backgroundPreview ? <img src={backgroundPreview} alt="Prévia ajustada da imagem de capa" style={getCropImageStyle(backgroundDimensions, backgroundCrop, backgroundAspectRatio)} onLoad={(event) => setBackgroundDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} /> : <ImageIcon size={24} />}
+                <span className="dj-crop-preview-label">Prévia da capa</span>
+              </div>
+              <label className="dj-image-select"><Upload size={14} />{backgroundFile ? "Trocar imagem" : backgroundPreview ? "Substituir capa" : "Escolher capa"}<input type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={(event) => handleDjImageChange(event, "background")} /></label>
+              <div className="dj-crop-controls">
+                <label>Zoom <input type="range" min="1" max="3" step="0.01" value={backgroundCrop.zoom} onChange={(event) => setBackgroundCrop((current) => ({ ...current, zoom: Number(event.target.value) }))} /></label>
+                <label>Horizontal <input type="range" min="-100" max="100" value={backgroundCrop.x} onChange={(event) => setBackgroundCrop((current) => ({ ...current, x: Number(event.target.value) }))} /></label>
+                <label>Vertical <input type="range" min="-100" max="100" value={backgroundCrop.y} onChange={(event) => setBackgroundCrop((current) => ({ ...current, y: Number(event.target.value) }))} /></label>
+              </div>
+            </div>
           </div>
         </section>
 
