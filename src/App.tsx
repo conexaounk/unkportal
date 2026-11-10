@@ -5,6 +5,7 @@ import PublicPresskitPage from "./pages/PublicPresskitPage";
 import WorkspaceLayout from "./components/layout/WorkspaceLayout";
 import { useAuth } from "./contexts/AuthContext";
 
+const AgendaPage = lazy(() => import("./pages/AgendaPage"));
 const ArtistsPage = lazy(() => import("./pages/ArtistsPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DJManagementPage = lazy(() => import("./pages/DJManagementPage"));
@@ -18,9 +19,11 @@ function WorkspaceHome() {
   const [activeNav, setActiveNav] = useState("Visão geral");
   const [isPlaying, setIsPlaying] = useState(false);
 
-  const page = activeNav === "Projetos"
-    ? <ProjectsPage />
-    : activeNav === "Artistas"
+  const page = activeNav === "Agenda"
+    ? <AgendaPage />
+    : activeNav === "Projetos"
+      ? <ProjectsPage />
+      : activeNav === "Artistas"
       ? <ArtistsPage />
       : activeNav === "DJs"
         ? <DJManagementPage />

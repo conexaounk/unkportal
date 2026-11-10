@@ -95,6 +95,95 @@ export type Database = {
         }
         Relationships: []
       }
+      artistic_service_calendar_items: {
+        Row: {
+          caption: string
+          created_at: string
+          format: string
+          guidance: string
+          id: string
+          objective: string
+          project_id: string
+          suggested_date: string | null
+          theme: string
+          title: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          format?: string
+          guidance?: string
+          id?: string
+          objective?: string
+          project_id: string
+          suggested_date?: string | null
+          theme?: string
+          title: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          format?: string
+          guidance?: string
+          id?: string
+          objective?: string
+          project_id?: string
+          suggested_date?: string | null
+          theme?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_calendar_items_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_projects: {
+        Row: {
+          agreed_total: number
+          artist_user_id: string | null
+          created_at: string
+          id: string
+          proposal_id: string
+          request_id: string
+          scope: Json
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agreed_total?: number
+          artist_user_id?: string | null
+          created_at?: string
+          id?: string
+          proposal_id: string
+          request_id: string
+          scope?: Json
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agreed_total?: number
+          artist_user_id?: string | null
+          created_at?: string
+          id?: string
+          proposal_id?: string
+          request_id?: string
+          scope?: Json
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_media_dj: {
         Row: {
           caption: string | null
