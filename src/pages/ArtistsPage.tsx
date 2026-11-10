@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- rodar as migrations e regenerar os tipos do Supabase. */
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { ArrowRight, FileText, Plus, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { ArrowRight, FileText, Plus, Search, SlidersHorizontal, X } from "lucide-react";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../integrations/supabase/client";
 import type { Tables } from "../integrations/supabase/types";
@@ -130,7 +130,6 @@ export default function ArtistsPage() {
     return matchesQuery && matchesFilter;
   }), [filter, intakes, query]);
   const completedCount = intakes.filter((intake) => intake.status === "completed").length;
-  const inProgressCount = intakes.filter((intake) => intake.status === "in_progress").length;
 
   if (selectedId) {
     return <ArtistDetailPage
@@ -171,9 +170,7 @@ export default function ArtistsPage() {
     </section>
     <section className="metric-grid">
       <div className="metric-card metric-featured"><div className="metric-icon"><FileText size={18} /></div><span>Total de pré-cadastros</span><strong>{intakes.length}</strong><small>na sua conta</small></div>
-      <div className="metric-card"><div className="metric-icon soft-coral"><Sparkles size={18} /></div><span>Em andamento</span><strong>{inProgressCount}</strong><small className="neutral-small">questionários iniciados</small></div>
       <div className="metric-card"><div className="metric-icon soft-peach"><FileText size={18} /></div><span>Concluídos</span><strong>{completedCount}</strong><small className="neutral-small">prontos para análise</small></div>
-      <div className="metric-card"><div className="metric-icon soft-blue"><Plus size={18} /></div><span>Rascunhos</span><strong>{intakes.filter((intake) => intake.status === "draft").length}</strong><small className="neutral-small">aguardando preenchimento</small></div>
     </section>
     <div className="management-toolbar artist-toolbar">
       <div className="filter-tabs">{filters.map((item) => <button key={item} className={filter === item ? "active" : ""} onClick={() => setFilter(item)}>{item}</button>)}</div>
@@ -204,7 +201,6 @@ export default function ArtistsPage() {
       {filteredIntakes.length === 0 && <div className="empty-management"><strong>Nenhum pré-cadastro encontrado</strong><span>Crie um pré-cadastro ou tente outro filtro.</span></div>}
     </div>
     <div className="artist-bottom-grid">
-      <div className="roster-insight"><div className="section-heading compact"><span>Fluxo de artistas</span><Sparkles size={16} /></div><h3>Do pré-cadastro ao workspace.</h3><p>Os artistas são acompanhados por questionários de entrada. DJs e agenda continuam na área de gestão de DJs.</p></div>
       <div className="quick-actions"><div className="section-heading compact"><span>Ações rápidas</span></div><button onClick={() => { setActionError(""); setIsFormOpen(true); }}><Plus size={16} /><span>Criar pré-cadastro</span><ArrowRight size={15} /></button></div>
     </div>
     {isFormOpen && <div className="modal-backdrop"><form className="dj-form-modal" onSubmit={createIntake}>
