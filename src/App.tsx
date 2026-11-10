@@ -10,6 +10,7 @@ const ArtistsPage = lazy(() => import("./pages/ArtistsPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DJManagementPage = lazy(() => import("./pages/DJManagementPage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const ProducersPage = lazy(() => import("./pages/ProducersPage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const Login = lazy(() => import("./pages/Login"));
 // Questionário público do artista: o artista não está logado, então esta rota
@@ -27,6 +28,8 @@ function WorkspaceHome() {
       ? <ProjectsPage />
       : activeNav === "Artistas"
       ? <ArtistsPage />
+      : activeNav === "Produtores"
+      ? <ProducersPage />
       : activeNav === "DJs"
         ? <DJManagementPage />
         : <DashboardPage onNavigate={setActiveNav} />;

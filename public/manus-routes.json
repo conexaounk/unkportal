@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Workspace"},{"path":"/login","title":"Login"},{"path":"/presskit/:token","title":"Presskit público"},{"path":"/direcao/convite/:token","title":"Convite artístico"}]}
