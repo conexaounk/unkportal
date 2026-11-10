@@ -10,6 +10,7 @@ const ArtistsPage = lazy(() => import("./pages/ArtistsPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DJManagementPage = lazy(() => import("./pages/DJManagementPage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const Login = lazy(() => import("./pages/Login"));
 // Questionário público do artista: o artista não está logado, então esta rota
 // precisa ficar fora do ProtectedWorkspace.
@@ -18,9 +19,11 @@ const ArtisticIntakePage = lazy(() => import("./pages/ArtisticIntakePage"));
 function WorkspaceHome() {
   const [activeNav, setActiveNav] = useState("Visão geral");
 
-  const page = activeNav === "Agenda"
-    ? <AgendaPage />
-    : activeNav === "Projetos"
+  const page = activeNav === "Configurações"
+    ? <SettingsPage />
+    : activeNav === "Agenda"
+      ? <AgendaPage />
+      : activeNav === "Projetos"
       ? <ProjectsPage />
       : activeNav === "Artistas"
       ? <ArtistsPage />

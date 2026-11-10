@@ -21,7 +21,15 @@ import { getActiveAudioConfig } from '@/services/audioConfigService';
 const LOGO_URL = '/ua.branco.png';
 const VINYL_URL = '/vinill.png';
 
-type AudioConfig = { song_name: string; composer: string; audio_url: string };
+type AudioConfig = {
+  song_name: string;
+  composer: string;
+  audio_url: string;
+  audio_duration?: number | null;
+  trim_start?: number | null;
+  trim_end?: number | null;
+  volume?: number | null;
+};
 
 const formatTime = (seconds: number) => {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
@@ -29,6 +37,13 @@ const formatTime = (seconds: number) => {
   const s = Math.floor(seconds % 60);
   return `${m}:${String(s).padStart(2, '0')}`;
 };
+
+function audioTrimBounds(duration: number, config: AudioConfig | null) {
+  const startPercent = Math.max(0, Math.min(100, config?.trim_start ?? 0));
+  const endPercent = Math.max(0, Math.min(100, config?.trim_end ?? 100));
+  if (endPercent <= startPercent) return { start: 0, end: duration };
+  return { start: duration * startPercent / 100, end: duration * endPercent / 100 };
+}
 
 /* ---------- Vinil girando (pausa mantendo a posição) ---------- */
 function Vinyl({ playing, className = '' }: { playing: boolean; className?: string }) {
@@ -107,9 +122,18 @@ export default function Login() {
         if (!alive) return;
         setAudioConfig(
           config
-            ? { song_name: config.song_name, composer: config.composer, audio_url: config.audio_url }
+            ? {
+                song_name: config.song_name,
+                composer: config.composer,
+                audio_url: config.audio_url,
+                audio_duration: config.audio_duration,
+                trim_start: config.trim_start,
+                trim_end: config.trim_end,
+                volume: config.volume,
+              }
             : null,
         );
+        if (config?.volume != null) setVolume(Math.round(Math.max(0, Math.min(1, config.volume)) * 100));
       })
       .catch(() => alive && setAudioConfig(null));
     return () => {
@@ -170,8 +194,9 @@ export default function Login() {
 
   const handleSeek = (value: number[]) => {
     const audio = audioRef.current;
-    if (!audio || !duration) return;
-    audio.currentTime = (value[0] / 100) * duration;
+    if (!audio || !duration || !Number.isFinite(audio.duration)) return;
+    const bounds = audioTrimBounds(audio.duration, audioConfig);
+    audio.currentTime = bounds.start + (value[0] / 100) * duration;
   };
 
   const handleUsernameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -311,13 +336,27 @@ export default function Login() {
         <audio
           ref={audioRef}
           src={audioConfig.audio_url}
-          loop
           preload="auto"
           crossOrigin="anonymous"
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
-          onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
-          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onTimeUpdate={(e) => {
+            const audio = e.currentTarget;
+            const bounds = audioTrimBounds(audio.duration, audioConfig);
+            if (audio.currentTime >= bounds.end) {
+              audio.currentTime = bounds.start;
+              void tryPlay();
+              return;
+            }
+            setCurrentTime(Math.max(audio.currentTime - bounds.start, 0));
+          }}
+          onLoadedMetadata={(e) => {
+            const audio = e.currentTarget;
+            const bounds = audioTrimBounds(audio.duration, audioConfig);
+            audio.currentTime = bounds.start;
+            setCurrentTime(0);
+            setDuration(bounds.end - bounds.start);
+          }}
           onError={() => setIsPlaying(false)}
         />
       )}

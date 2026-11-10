@@ -407,6 +407,7 @@ export type Database = {
           created_at: string
           id: string
           is_active: boolean
+          profile_id: string | null
           song_name: string
           trim_end: number | null
           trim_start: number | null
@@ -420,6 +421,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
+          profile_id?: string | null
           song_name?: string
           trim_end?: number | null
           trim_start?: number | null
@@ -433,6 +435,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
+          profile_id?: string | null
           song_name?: string
           trim_end?: number | null
           trim_start?: number | null
@@ -940,6 +943,8 @@ export type Database = {
           state: string | null
           updated_at: string
           website: string | null
+          whatsapp_number: string | null
+          instagram_url: string | null
         }
         Insert: {
           address?: string | null
@@ -958,6 +963,8 @@ export type Database = {
           state?: string | null
           updated_at?: string
           website?: string | null
+          whatsapp_number?: string | null
+          instagram_url?: string | null
         }
         Update: {
           address?: string | null
@@ -976,6 +983,8 @@ export type Database = {
           state?: string | null
           updated_at?: string
           website?: string | null
+          whatsapp_number?: string | null
+          instagram_url?: string | null
         }
         Relationships: []
       }
@@ -2446,6 +2455,9 @@ export type Database = {
         Row: {
           artist_name: string | null
           avatar_url: string | null
+          bio: string | null
+          goals: string | null
+          program_start: string | null
           base_price: number | null
           birth_date: string | null
           cpf: string | null
@@ -2475,6 +2487,9 @@ export type Database = {
         Insert: {
           artist_name?: string | null
           avatar_url?: string | null
+          bio?: string | null
+          goals?: string | null
+          program_start?: string | null
           base_price?: number | null
           birth_date?: string | null
           cpf?: string | null
@@ -2504,6 +2519,9 @@ export type Database = {
         Update: {
           artist_name?: string | null
           avatar_url?: string | null
+          bio?: string | null
+          goals?: string | null
+          program_start?: string | null
           base_price?: number | null
           birth_date?: string | null
           cpf?: string | null
