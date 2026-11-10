@@ -138,27 +138,6 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
       <button className="primary-button" onClick={() => onNavigate("Projetos")}><Plus size={17} /> Novo projeto</button>
     </section>
 
-    <section className="hero-grid">
-      <div className="focus-card">
-        <div className="section-heading compact"><span>Próximo evento</span><button className="more-button" aria-label="Mais opções"><MoreHorizontal size={18} /></button></div>
-        {selectedEventData ? <>
-          <div className="focus-art"><img src={djById.get(selectedEventData.dj_id ?? "")?.avatar_url || images.artist} alt={selectedEventData.event_name} /><span className="focus-status">{selectedEventData.status || "AGENDADO"}</span></div>
-          <p className="focus-type">EVENTO · {new Date(`${selectedEventData.event_date}T12:00:00`).toLocaleDateString("pt-BR")}</p>
-          <h3>{selectedEventData.event_name}</h3>
-          <p className="focus-copy">{selectedEventData.location || "Local a confirmar"}{selectedEventData.dj_id ? ` · ${djById.get(selectedEventData.dj_id) ? displayDjName(djById.get(selectedEventData.dj_id)!) : "DJ"}` : ""}</p>
-          <div className="focus-footer"><span>Próximo da agenda</span><ArrowRight size={16} /></div>
-        </> : <div className="empty-management"><CalendarDays size={22} /><strong>Nenhum evento próximo</strong><span>Os próximos eventos cadastrados aparecerão aqui.</span></div>}
-      </div>
-    </section>
-
-    <section className="section-block">
-      <div className="section-heading"><div><h2>DJs em movimento</h2></div><button className="text-button" onClick={() => onNavigate("DJs")}>Ver todos <ArrowRight size={15} /></button></div>
-      <div className="artist-row">
-        {djs.slice(0, 4).map((dj, index) => <button className={`artist-card ${selectedDjId === dj.id ? "selected" : ""}`} key={dj.id} onClick={() => setSelectedDjId(dj.id)}><div className={`artist-image ${artistColors[index % artistColors.length]}`}><img src={dj.avatar_url || images.djFour} alt={displayDjName(dj)} /></div><strong>{displayDjName(dj)}</strong><span>{dj.genre || "Artista"}</span></button>)}
-        <button className="artist-card add-artist" onClick={() => onNavigate("DJs")}><div className="add-circle"><Plus size={22} /></div><strong>Adicionar</strong><span>novo DJ</span></button>
-      </div>
-    </section>
-
     <section className="lower-grid">
       <div className="section-block projects-block">
         <div className="section-heading"><div><p className="eyebrow">ACOMPANHE DE PERTO</p><h2>Projetos ativos</h2></div><button className="text-button" onClick={() => onNavigate("Projetos")}>Ver todos <ArrowRight size={15} /></button></div>
@@ -181,5 +160,27 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         {events.length === 0 && <div className="empty-management"><strong>Agenda vazia</strong><span>Seus próximos eventos aparecerão aqui.</span></div>}</div>
       </div>
     </section>
+
+    <section className="hero-grid">
+      <div className="focus-card">
+        <div className="section-heading compact"><span>Próximo evento</span><button className="more-button" aria-label="Mais opções"><MoreHorizontal size={18} /></button></div>
+        {selectedEventData ? <>
+          <div className="focus-art"><img src={djById.get(selectedEventData.dj_id ?? "")?.avatar_url || images.artist} alt={selectedEventData.event_name} /><span className="focus-status">{selectedEventData.status || "AGENDADO"}</span></div>
+          <p className="focus-type">EVENTO · {new Date(`${selectedEventData.event_date}T12:00:00`).toLocaleDateString("pt-BR")}</p>
+          <h3>{selectedEventData.event_name}</h3>
+          <p className="focus-copy">{selectedEventData.location || "Local a confirmar"}{selectedEventData.dj_id ? ` · ${djById.get(selectedEventData.dj_id) ? displayDjName(djById.get(selectedEventData.dj_id)!) : "DJ"}` : ""}</p>
+          <div className="focus-footer"><span>Próximo da agenda</span><ArrowRight size={16} /></div>
+        </> : <div className="empty-management"><CalendarDays size={22} /><strong>Nenhum evento próximo</strong><span>Os próximos eventos cadastrados aparecerão aqui.</span></div>}
+      </div>
+    </section>
+
+    <section className="section-block">
+      <div className="section-heading"><div><h2>DJs em movimento</h2></div><button className="text-button" onClick={() => onNavigate("DJs")}>Ver todos <ArrowRight size={15} /></button></div>
+      <div className="artist-row">
+        {djs.slice(0, 4).map((dj, index) => <button className={`artist-card ${selectedDjId === dj.id ? "selected" : ""}`} key={dj.id} onClick={() => setSelectedDjId(dj.id)}><div className={`artist-image ${artistColors[index % artistColors.length]}`}><img src={dj.avatar_url || images.djFour} alt={displayDjName(dj)} /></div><strong>{displayDjName(dj)}</strong><span>{dj.genre || "Artista"}</span></button>)}
+        <button className="artist-card add-artist" onClick={() => onNavigate("DJs")}><div className="add-circle"><Plus size={22} /></div><strong>Adicionar</strong><span>novo DJ</span></button>
+      </div>
+    </section>
+
   </div>;
 }
