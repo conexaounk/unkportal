@@ -1,16 +1,12 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import {
-  ChevronLeft,
   ChevronRight,
   CircleHelp,
-  ListMusic,
   MoreHorizontal,
-  Pause,
-  Play,
   Search,
   Settings,
 } from 'lucide-react';
-import { navItems, workspaceItems, images } from '../../data/workspaceData';
+import { navItems, workspaceItems } from '../../data/workspaceData';
 import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../integrations/supabase/client';
 
@@ -24,13 +20,11 @@ type SidebarProfile = {
 
 type WorkspaceLayoutProps = {
   activeNav: string;
-  isPlaying: boolean;
   onNavigate: (page: string) => void;
-  onTogglePlaying: () => void;
   children: ReactNode;
 };
 
-export default function WorkspaceLayout({ activeNav, isPlaying, onNavigate, onTogglePlaying, children }: WorkspaceLayoutProps) {
+export default function WorkspaceLayout({ activeNav, onNavigate, children }: WorkspaceLayoutProps) {
   const { user } = useAuth();
   const [profile, setProfile] = useState<SidebarProfile | null>(null);
 
@@ -84,12 +78,6 @@ export default function WorkspaceLayout({ activeNav, isPlaying, onNavigate, onTo
       {children}
     </main>
 
-    <footer className="now-playing">
-      <div className="playing-track"><div className="vinyl-mini"><div /></div><div><strong>UNK — Frequência da semana</strong><span>seleção editorial · novembro</span></div></div>
-      <div className="player-controls"><button aria-label="Faixa anterior"><ChevronLeft size={19} /></button><button className="play-control" onClick={onTogglePlaying} aria-label={isPlaying ? 'Pausar' : 'Reproduzir'}>{isPlaying ? <Pause size={17} fill="currentColor" /> : <Play size={17} fill="currentColor" />}</button><button aria-label="Próxima faixa"><ChevronRight size={19} /></button></div>
-      <div className="player-progress"><span>01:24</span><div><span style={{ width: isPlaying ? '58%' : '27%' }} /></div><span>03:42</span></div>
-      <div className="player-context"><ListMusic size={17} /><span>Contexto atual</span><div className="avatar avatar-tiny" style={{ backgroundImage: `url(${images.artist})` }} /></div>
-    </footer>
     <nav className="mobile-nav" aria-label="Navegação móvel">{navItems.slice(0, 4).map(({ label, icon: Icon }) => <button key={label} className={activeNav === label ? 'active' : ''} onClick={() => onNavigate(label)}><Icon size={18} /><span>{label.split(' ')[0]}</span></button>)}</nav>
   </div>;
 }

@@ -17,7 +17,6 @@ const ArtisticIntakePage = lazy(() => import("./pages/ArtisticIntakePage"));
 
 function WorkspaceHome() {
   const [activeNav, setActiveNav] = useState("Visão geral");
-  const [isPlaying, setIsPlaying] = useState(false);
 
   const page = activeNav === "Agenda"
     ? <AgendaPage />
@@ -32,9 +31,7 @@ function WorkspaceHome() {
   return <Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando espaço de trabalho...</main>}>
     <WorkspaceLayout
       activeNav={activeNav}
-      isPlaying={isPlaying}
       onNavigate={setActiveNav}
-      onTogglePlaying={() => setIsPlaying((playing) => !playing)}
     >
       {page}
     </WorkspaceLayout>

@@ -15,7 +15,7 @@ type DashboardDj = Pick<Tables<"djs">, "id" | "artist_name" | "full_name" | "gen
 type DashboardProject = Pick<Tables<"user_projects">, "id" | "title" | "theme" | "progress" | "status">;
 type DashboardEvent = Pick<
   Tables<"admin_events">,
-  "id" | "event_name" | "event_date" | "location" | "dj_id" | "status"
+  "id" | "event_name" | "event_date" | "location" | "dj_id"
 >;
 
 type DashboardPageProps = {
@@ -42,7 +42,6 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
   const { user } = useAuth();
   const [activeCategory, setActiveCategory] = useState("Tudo");
   const [selectedDjId, setSelectedDjId] = useState<string | null>(null);
-  const [selectedEvent, setSelectedEvent] = useState(0);
   const [djs, setDjs] = useState<DashboardDj[]>([]);
   const [projects, setProjects] = useState<DashboardProject[]>([]);
   const [events, setEvents] = useState<DashboardEvent[]>([]);
@@ -63,7 +62,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
       const [djResult, projectResult, eventResult] = await Promise.all([
         supabase.from("djs").select("id, artist_name, full_name, genre, avatar_url").order("artist_name"),
         supabase.from("user_projects").select("id, title, theme, progress, status").eq("user_id", user.id).order("updated_at", { ascending: false }),
-        supabase.from("admin_events").select("id, event_name, event_date, location, dj_id, status").eq("user_id", user.id).gte("event_date", today).order("event_date").limit(3),
+        supabase.from("admin_events").select("id, event_name, event_date, location, dj_id").eq("user_id", user.id).gte("event_date", today).order("event_date").limit(3),
       ]);
 
       if (!active) return;
@@ -108,8 +107,6 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
     };
   }, [user]);
 
-  const selectedEventIndex = events.length ? Math.min(selectedEvent, events.length - 1) : 0;
-  const selectedEventData = events[selectedEventIndex];
   const djById = new Map(djs.map((dj) => [dj.id, dj]));
   const todayLabel = new Intl.DateTimeFormat("pt-BR", {
     weekday: "long",
@@ -155,24 +152,13 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="event-list">{events.map((event, index) => {
           const date = new Date(`${event.event_date}T12:00:00`);
           const dj = event.dj_id ? djById.get(event.dj_id) : null;
-          return <button className={`event-row ${selectedEventIndex === index ? "selected" : ""}`} key={event.id} onClick={() => setSelectedEvent(index)}><div className={`date-tile ${eventTones[index % eventTones.length]}`}><strong>{date.toLocaleDateString("pt-BR", { day: "2-digit" })}</strong><span>{date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase()}</span></div><div className="event-copy"><strong>{event.event_name}</strong><span>{dj ? displayDjName(dj) : "Evento"} · {event.location || "Local a confirmar"}</span></div><img src={dj?.avatar_url || images.djFour} alt="" /><ChevronRight size={15} className="event-arrow" /></button>;
+          return <div className="event-row" key={event.id}><div className={`date-tile ${eventTones[index % eventTones.length]}`}><strong>{date.toLocaleDateString("pt-BR", { day: "2-digit" })}</strong><span>{date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase()}</span></div><div className="event-copy"><strong>{event.event_name}</strong><span>{dj ? displayDjName(dj) : "Evento"} · {event.location || "Local a confirmar"}</span></div><img src={dj?.avatar_url || images.djFour} alt="" /><ChevronRight size={15} className="event-arrow" /></div>;
         })}
         {events.length === 0 && <div className="empty-management"><strong>Agenda vazia</strong><span>Seus próximos eventos aparecerão aqui.</span></div>}</div>
       </div>
     </section>
 
-    <section className="hero-grid">
-      <div className="focus-card">
-        <div className="section-heading compact"><span>Próximo evento</span><button className="more-button" aria-label="Mais opções"><MoreHorizontal size={18} /></button></div>
-        {selectedEventData ? <>
-          <div className="focus-art"><img src={djById.get(selectedEventData.dj_id ?? "")?.avatar_url || images.artist} alt={selectedEventData.event_name} /><span className="focus-status">{selectedEventData.status || "AGENDADO"}</span></div>
-          <p className="focus-type">EVENTO · {new Date(`${selectedEventData.event_date}T12:00:00`).toLocaleDateString("pt-BR")}</p>
-          <h3>{selectedEventData.event_name}</h3>
-          <p className="focus-copy">{selectedEventData.location || "Local a confirmar"}{selectedEventData.dj_id ? ` · ${djById.get(selectedEventData.dj_id) ? displayDjName(djById.get(selectedEventData.dj_id)!) : "DJ"}` : ""}</p>
-          <div className="focus-footer"><span>Próximo da agenda</span><ArrowRight size={16} /></div>
-        </> : <div className="empty-management"><CalendarDays size={22} /><strong>Nenhum evento próximo</strong><span>Os próximos eventos cadastrados aparecerão aqui.</span></div>}
-      </div>
-    </section>
+    <section className="hero-grid" />
 
     <section className="section-block">
       <div className="section-heading"><div><h2>DJs em movimento</h2></div><button className="text-button" onClick={() => onNavigate("DJs")}>Ver todos <ArrowRight size={15} /></button></div>
