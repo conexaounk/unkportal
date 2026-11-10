@@ -115,9 +115,9 @@ export async function saveAudioConfig(config: AudioConfig): Promise<AudioConfig 
           composer: config.composer,
           audio_url: config.audio_url,
           audio_duration: config.audio_duration,
-          trim_start: config.trim_start || 0,
-          trim_end: config.trim_end || 100,
-          volume: config.volume || 0.5,
+          trim_start: config.trim_start ?? 0,
+          trim_end: config.trim_end ?? 100,
+          volume: config.volume ?? 0.5,
           is_active: !!config.is_active,
         })
         .select()

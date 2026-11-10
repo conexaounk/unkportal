@@ -5,10 +5,12 @@ import PublicPresskitPage from "./pages/PublicPresskitPage";
 import WorkspaceLayout from "./components/layout/WorkspaceLayout";
 import { useAuth } from "./contexts/AuthContext";
 
+const AgendaPage = lazy(() => import("./pages/AgendaPage"));
 const ArtistsPage = lazy(() => import("./pages/ArtistsPage"));
 const DashboardPage = lazy(() => import("./pages/DashboardPage"));
 const DJManagementPage = lazy(() => import("./pages/DJManagementPage"));
 const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const Login = lazy(() => import("./pages/Login"));
 // Questionário público do artista: o artista não está logado, então esta rota
 // precisa ficar fora do ProtectedWorkspace.
@@ -16,11 +18,14 @@ const ArtisticIntakePage = lazy(() => import("./pages/ArtisticIntakePage"));
 
 function WorkspaceHome() {
   const [activeNav, setActiveNav] = useState("Visão geral");
-  const [isPlaying, setIsPlaying] = useState(false);
 
-  const page = activeNav === "Projetos"
-    ? <ProjectsPage />
-    : activeNav === "Artistas"
+  const page = activeNav === "Configurações"
+    ? <SettingsPage />
+    : activeNav === "Agenda"
+      ? <AgendaPage />
+      : activeNav === "Projetos"
+      ? <ProjectsPage />
+      : activeNav === "Artistas"
       ? <ArtistsPage />
       : activeNav === "DJs"
         ? <DJManagementPage />
@@ -29,9 +34,7 @@ function WorkspaceHome() {
   return <Suspense fallback={<main className="min-h-screen bg-[#0b0f12] p-8 text-white">Carregando espaço de trabalho...</main>}>
     <WorkspaceLayout
       activeNav={activeNav}
-      isPlaying={isPlaying}
       onNavigate={setActiveNav}
-      onTogglePlaying={() => setIsPlaying((playing) => !playing)}
     >
       {page}
     </WorkspaceLayout>

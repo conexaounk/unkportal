@@ -95,6 +95,95 @@ export type Database = {
         }
         Relationships: []
       }
+      artistic_service_calendar_items: {
+        Row: {
+          caption: string
+          created_at: string
+          format: string
+          guidance: string
+          id: string
+          objective: string
+          project_id: string
+          suggested_date: string | null
+          theme: string
+          title: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          format?: string
+          guidance?: string
+          id?: string
+          objective?: string
+          project_id: string
+          suggested_date?: string | null
+          theme?: string
+          title: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          format?: string
+          guidance?: string
+          id?: string
+          objective?: string
+          project_id?: string
+          suggested_date?: string | null
+          theme?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_calendar_items_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_projects: {
+        Row: {
+          agreed_total: number
+          artist_user_id: string | null
+          created_at: string
+          id: string
+          proposal_id: string
+          request_id: string
+          scope: Json
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agreed_total?: number
+          artist_user_id?: string | null
+          created_at?: string
+          id?: string
+          proposal_id: string
+          request_id: string
+          scope?: Json
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agreed_total?: number
+          artist_user_id?: string | null
+          created_at?: string
+          id?: string
+          proposal_id?: string
+          request_id?: string
+          scope?: Json
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       admin_media_dj: {
         Row: {
           caption: string | null
@@ -318,6 +407,7 @@ export type Database = {
           created_at: string
           id: string
           is_active: boolean
+          profile_id: string | null
           song_name: string
           trim_end: number | null
           trim_start: number | null
@@ -331,6 +421,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
+          profile_id?: string | null
           song_name?: string
           trim_end?: number | null
           trim_start?: number | null
@@ -344,6 +435,7 @@ export type Database = {
           created_at?: string
           id?: string
           is_active?: boolean
+          profile_id?: string | null
           song_name?: string
           trim_end?: number | null
           trim_start?: number | null
@@ -851,6 +943,8 @@ export type Database = {
           state: string | null
           updated_at: string
           website: string | null
+          whatsapp_number: string | null
+          instagram_url: string | null
         }
         Insert: {
           address?: string | null
@@ -869,6 +963,8 @@ export type Database = {
           state?: string | null
           updated_at?: string
           website?: string | null
+          whatsapp_number?: string | null
+          instagram_url?: string | null
         }
         Update: {
           address?: string | null
@@ -887,6 +983,8 @@ export type Database = {
           state?: string | null
           updated_at?: string
           website?: string | null
+          whatsapp_number?: string | null
+          instagram_url?: string | null
         }
         Relationships: []
       }
@@ -2357,6 +2455,9 @@ export type Database = {
         Row: {
           artist_name: string | null
           avatar_url: string | null
+          bio: string | null
+          goals: string | null
+          program_start: string | null
           base_price: number | null
           birth_date: string | null
           cpf: string | null
@@ -2386,6 +2487,9 @@ export type Database = {
         Insert: {
           artist_name?: string | null
           avatar_url?: string | null
+          bio?: string | null
+          goals?: string | null
+          program_start?: string | null
           base_price?: number | null
           birth_date?: string | null
           cpf?: string | null
@@ -2415,6 +2519,9 @@ export type Database = {
         Update: {
           artist_name?: string | null
           avatar_url?: string | null
+          bio?: string | null
+          goals?: string | null
+          program_start?: string | null
           base_price?: number | null
           birth_date?: string | null
           cpf?: string | null

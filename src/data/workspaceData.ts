@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   FolderKanban,
+  Headphones,
   Home,
   Sparkles,
   Users,
@@ -20,7 +21,7 @@ export const images = {
 export const navItems = [
   { label: 'Visão geral', icon: Home },
   { label: 'Agenda', icon: CalendarDays },
-  { label: 'DJs', icon: Sparkles },
+  { label: 'DJs', icon: Headphones },
   { label: 'Artistas', icon: Sparkles },
   { label: 'Produtores', icon: Users },
 ];
