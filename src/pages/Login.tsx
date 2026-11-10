@@ -444,7 +444,7 @@ export default function Login() {
       </main>
 
       {/* ====== Mini player fixo (mobile / tablet) ====== */}
-      <div className="fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
+      <div className="hidden fixed inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:hidden">
         <div className="mx-auto flex max-w-md items-center gap-3 overflow-hidden rounded-2xl border border-white/10 bg-zinc-900/85 p-2.5 pr-3 shadow-2xl backdrop-blur-xl">
           <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-violet-600 to-cyan-400">
             <img src={LOGO_URL} alt="" className="h-full w-full object-contain p-2" />
