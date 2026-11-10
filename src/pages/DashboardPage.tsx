@@ -130,7 +130,6 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
       <div>
         <p className="eyebrow">{todayLabel}</p>
         <h1>{greeting}, {greetingName}</h1>
-        <p className="page-subtitle">Sua cena está em movimento. Aqui está o que pede sua atenção.</p>
       </div>
       <button className="primary-button" onClick={() => onNavigate("Projetos")}><Plus size={17} /> Novo projeto</button>
     </section>
