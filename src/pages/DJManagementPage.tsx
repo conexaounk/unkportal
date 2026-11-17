@@ -1,6 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import {
-  ArrowRight,
   CalendarDays,
   CalendarPlus,
   Check,
@@ -14,7 +13,6 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../integrations/supabase/client";
@@ -62,7 +60,7 @@ const emptyDjForm: DjForm = {
   unkash_enabled: false,
 };
 
-const djSelectFields = "id, artist_name, full_name, genre, email, whatsapp, location, birth_date, cpf, pix_key, portfolio_url, instagram_url, youtube_url, tiktok_url, soundcloud_url, branding_url, base_price, avatar_url, background_image_url, is_active, unkash_enabled, created_at";
+const djSelectFields = "id, artist_name, full_name, genre, email, whatsapp, location, birth_date, cpf, pix_key, portfolio_url, instagram_url, youtube_url, tiktok_url, soundcloud_url, branding_url, base_price, avatar_url, background_image_url, is_active, unkash_enabled, created_at, updated_at, visual_identity";
 const maxImageSize = 6 * 1024 * 1024;
 const avatarAspectRatio = 1;
 const backgroundAspectRatio = 16 / 9;
@@ -78,9 +76,36 @@ const imageExtensions = new Map([
 ]);
 
 const emptyEventForm = { event_name: "", event_date: "", location: "", fee: "" };
+const visualIdentityLabels: Record<string, string> = {
+  logo: "Logo",
+  accent: "Cor de destaque",
+  preset: "Estilo",
+  slogan: "Slogan",
+  surface: "Superfície",
+  version: "Versão",
+  background: "Cor de fundo",
+  typography: "Tipografia",
+  profileBackground: "Fundo do perfil",
+  profileBackgroundColor: "Cor do fundo do perfil",
+  profileBackgroundImage: "Imagem de fundo do perfil",
+};
 
 function getDjName(dj: DjRecord) {
   return dj.artist_name || dj.full_name;
+}
+
+function getExternalUrl(value: string | null | undefined) {
+  if (!value) return undefined;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function ProfileInfoItem({ label, value, href }: { label: string; value: string; href?: string }) {
+  return <div><span>{label}</span><strong>{href ? <a href={href} target="_blank" rel="noreferrer">{value}</a> : value}</strong></div>;
 }
 
 function getStatusLabel(status: string | null) {
@@ -543,26 +568,53 @@ export default function DJManagementPage() {
   }
 
   const visibleDjs = djs.filter((dj) => `${getDjName(dj)} ${dj.genre ?? ""}`.toLowerCase().includes(search.toLowerCase()));
-  const formatMoney = (value: number | null) => value ? `R$ ${value.toLocaleString("pt-BR")}` : "Não informado";
+  const formatMoney = (value: number | null) => value === null ? "Não informado" : `R$ ${value.toLocaleString("pt-BR")}`;
   const formatDate = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+  const visualIdentity = selectedDj?.visual_identity;
+  const visualIdentityDetails = visualIdentity && typeof visualIdentity === "object" && !Array.isArray(visualIdentity)
+    ? Object.entries(visualIdentity).map(([key, value]) => ({
+      label: visualIdentityLabels[key] || key,
+      value: value === null || value === undefined || value === ""
+        ? "Não informado"
+        : typeof value === "string" || typeof value === "number" || typeof value === "boolean"
+          ? String(value)
+          : JSON.stringify(value),
+      href: typeof value === "string" ? getExternalUrl(value) : undefined,
+    }))
+    : [];
 
   return <div className="dj-management-page">
     <section className="management-header">
-      <div><p className="eyebrow">WORKSPACE · ROSTER</p><h1>DJs</h1><p className="page-subtitle">Cadastre talentos, cuide do presskit e mantenha cada show no lugar certo.</p></div>
+      <div><p className="eyebrow">WORKSPACE · </p><h1>DJs</h1><p className="page-subtitle">Cadastre, cuide do presskit e mantenha cada show no lugar certo.</p></div>
       <button className="primary-button" onClick={openCreateForm}><Plus size={17} /> Cadastrar DJ</button>
     </section>
     {feedback && <div className="inline-success" role={feedback.error ? "alert" : "status"} style={feedback.error ? { color: "#ff8b8b" } : undefined}>{feedback.error ? <X size={15} /> : <Check size={15} />} {feedback.text}</div>}
+    <section className="dj-stories" aria-label="Selecionar DJ">
+      <div className="dj-stories-heading">
+        <div><span className="eyebrow"></span><strong>{djs.length} DJs cadastrados</strong></div>
+        <div className="inline-search dj-story-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar DJ" aria-label="Buscar DJ" /></div>
+      </div>
+      {isLoading ? <p className="dj-stories-message" role="status">Carregando DJs...</p> : visibleDjs.length ? <nav className="dj-story-list" aria-label="DJs cadastrados">
+        {visibleDjs.map((dj) => <button
+          type="button"
+          key={dj.id}
+          className={`dj-story-item ${selectedDj?.id === dj.id ? "selected" : ""}`}
+          onClick={() => { setSelectedDj(dj); setTab("overview"); }}
+          aria-label={`Selecionar ${getDjName(dj)}`}
+          aria-pressed={selectedDj?.id === dj.id}
+        >
+          <span className="dj-story-ring"><img src={dj.avatar_url || "/vinill.png"} alt="" /></span>
+          <span className="dj-story-name">{getDjName(dj)}</span>
+        </button>)}
+      </nav> : <p className="dj-stories-message">{djs.length ? "Nenhum DJ encontrado." : "Nenhum DJ cadastrado ainda."}</p>}
+    </section>
     <div className="dj-layout">
-      <aside className="dj-roster-panel">
-        <div className="roster-top"><div><span className="eyebrow">ROSTER UNK</span><strong>{djs.length} talentos</strong></div><button className="icon-button" onClick={openCreateForm} aria-label="Cadastrar DJ"><Plus size={16} /></button></div>
-        <div className="inline-search dj-search"><Search size={15} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar DJ" /></div>
-        {isLoading ? <p role="status">Carregando roster...</p> : <div className="dj-roster-list">{visibleDjs.map((dj) => <button key={dj.id} className={`dj-roster-item ${selectedDj?.id === dj.id ? "selected" : ""}`} onClick={() => { setSelectedDj(dj); setTab("overview"); }}><div className="dj-avatar"><img src={dj.avatar_url || images.djFour} alt={getDjName(dj)} /></div><div><strong>{getDjName(dj)}</strong><span>{dj.genre || "Gênero não informado"}</span></div><span className="roster-status" /></button>)}{visibleDjs.length === 0 && <div className="dj-empty"><strong>Nenhum DJ encontrado</strong></div>}</div>}
-      </aside>
       <section className="dj-detail-panel">
         {selectedDj ? <>
           <div className="dj-profile-hero">
-            <div className="dj-profile-image"><img src={selectedDj.avatar_url || images.djFour} alt={getDjName(selectedDj)} /></div>
-            <div className="dj-profile-copy"><span className="hero-kicker"><span className="live-dot" /> {selectedDj.is_active ? "ATIVO NO ROSTER" : "INATIVO"}</span><h2>{getDjName(selectedDj)}</h2><p>{selectedDj.genre || "Artista UNK"} · {selectedDj.location || "Localização não informada"}</p><div className="dj-profile-actions"><button className="light-button" onClick={() => setTab("share")}><Share2 size={15} /> Compartilhar presskit</button><button className="profile-secondary" onClick={openEditForm}>Editar cadastro</button></div></div>
+            {selectedDj.background_image_url && <img className="dj-profile-background" src={selectedDj.background_image_url} alt="" />}
+            <div className="dj-profile-image"><img src={selectedDj.avatar_url || "/vinill.png"} alt={getDjName(selectedDj)} /></div>
+            <div className="dj-profile-copy"><span className="hero-kicker"><span className="live-dot" /> {selectedDj.is_active ? "ATIVO" : "INATIVO"}</span><h2>{getDjName(selectedDj)}</h2><p>{selectedDj.genre || "Artista UNK"} · {selectedDj.location || "Localização não informada"}</p><div className="dj-profile-actions"><button className="light-button" onClick={() => setTab("share")}><Share2 size={15} /> Compartilhar presskit</button><button className="profile-secondary" onClick={openEditForm}>Editar cadastro</button></div></div>
             <div className="dj-price"><span>cachê base</span><strong>{formatMoney(selectedDj.base_price)}</strong></div>
           </div>
           <div className="dj-tabs">{(["overview", "media", "agenda", "share"] as const).map((value) => {
@@ -570,8 +622,35 @@ export default function DJManagementPage() {
             return <button key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{labels[value]}</button>;
           })}</div>
           {tab === "overview" && <div className="dj-overview-grid">
-            <div className="dj-info-card"><div className="section-heading compact"><span>Informações profissionais</span><FileText size={16} /></div><div className="info-grid"><div><span>Nome completo</span><strong>{selectedDj.full_name || "—"}</strong></div><div><span>Contato</span><strong>{selectedDj.whatsapp ?? selectedDj.email}</strong></div><div><span>E-mail</span><strong>{selectedDj.email}</strong></div><div><span>Base de trabalho</span><strong>{selectedDj.location || "—"}</strong></div></div></div>
-            <div className="dj-next-card"><span className="eyebrow">PRÓXIMA AÇÃO</span><h3>Complete o presskit de {getDjName(selectedDj)}</h3><p>Adicione fotos, logo e backdrop para deixar o material pronto para produtores.</p><button className="text-button" onClick={() => setTab("media")}>Gerenciar mídias <ArrowRight size={15} /></button></div>
+            <div className="dj-info-card">
+              <div className="section-heading compact"><span>Informações do perfil</span><FileText size={16} /></div>
+              <div className="info-grid">
+                <ProfileInfoItem label="Nome artístico" value={selectedDj.artist_name || "Não informado"} />
+                <ProfileInfoItem label="Nome completo" value={selectedDj.full_name || "Não informado"} />
+                <ProfileInfoItem label="Gênero musical" value={selectedDj.genre || "Não informado"} />
+                <ProfileInfoItem label="Localização" value={selectedDj.location || "Não informado"} />
+                <ProfileInfoItem label="Data de nascimento" value={selectedDj.birth_date ? new Date(`${selectedDj.birth_date}T12:00:00`).toLocaleDateString("pt-BR") : "Não informado"} />
+                <ProfileInfoItem label="E-mail" value={selectedDj.email || "Não informado"} />
+                <ProfileInfoItem label="WhatsApp" value={selectedDj.whatsapp === null ? "Não informado" : String(selectedDj.whatsapp)} />
+                <ProfileInfoItem label="CPF" value={selectedDj.cpf || "Não informado"} />
+                <ProfileInfoItem label="Cachê base" value={formatMoney(selectedDj.base_price)} />
+                <ProfileInfoItem label="Chave Pix" value={selectedDj.pix_key || "Não informado"} />
+                <ProfileInfoItem label="Portfólio" value={selectedDj.portfolio_url || "Não informado"} href={getExternalUrl(selectedDj.portfolio_url)} />
+                <ProfileInfoItem label="Instagram" value={selectedDj.instagram_url || "Não informado"} href={getExternalUrl(selectedDj.instagram_url)} />
+                <ProfileInfoItem label="YouTube" value={selectedDj.youtube_url || "Não informado"} href={getExternalUrl(selectedDj.youtube_url)} />
+                <ProfileInfoItem label="TikTok" value={selectedDj.tiktok_url || "Não informado"} href={getExternalUrl(selectedDj.tiktok_url)} />
+                <ProfileInfoItem label="SoundCloud" value={selectedDj.soundcloud_url || "Não informado"} href={getExternalUrl(selectedDj.soundcloud_url)} />
+                <ProfileInfoItem label="Identidade visual" value={selectedDj.branding_url || "Não informado"} href={getExternalUrl(selectedDj.branding_url)} />
+                <ProfileInfoItem label="Status" value={selectedDj.is_active ? "Ativo" : "Inativo"} />
+                <ProfileInfoItem label="Unkash" value={selectedDj.unkash_enabled ? "Habilitado" : "Desabilitado"} />
+                <ProfileInfoItem label="Cadastrado em" value={selectedDj.created_at ? new Date(selectedDj.created_at).toLocaleDateString("pt-BR") : "Não informado"} />
+                <ProfileInfoItem label="Atualizado em" value={selectedDj.updated_at ? new Date(selectedDj.updated_at).toLocaleDateString("pt-BR") : "Não informado"} />
+              </div>
+            </div>
+            {visualIdentityDetails.length > 0 && <div className="dj-info-card">
+              <div className="section-heading compact"><span>Identidade visual</span><ImageIcon size={16} /></div>
+              <div className="info-grid">{visualIdentityDetails.map((item) => <ProfileInfoItem key={item.label} {...item} />)}</div>
+            </div>}
           </div>}
           {tab === "media" && <div className="dj-media-content">
             <div className="media-toolbar"><div><h3>Presskit e materiais</h3><p>{media.length} arquivos cadastrados · imagens, vídeos e documentos</p></div><label className="upload-button"><Upload size={15} /> Enviar mídia<input type="file" accept="image/*,video/*,.pdf,.zip" onChange={uploadMedia} /></label></div>
@@ -588,7 +667,7 @@ export default function DJManagementPage() {
             <button className="primary-button" onClick={() => void createShareLink()}><Share2 size={15} /> Gerar link seguro</button>
             {shareUrl && <div className="share-result"><div><span>Link pronto para compartilhar</span><strong>{shareUrl}</strong></div><button onClick={() => void copyShareLink()}><Copy size={15} /> {copied ? "Copiado" : "Copiar"}</button><a href={shareUrl} target="_blank" rel="noreferrer" aria-label="Abrir presskit"><ExternalLink size={15} /></a></div>}
           </div>}
-        </> : !isLoading && <div className="dj-empty"><ImageIcon size={25} /><strong>Nenhum DJ cadastrado</strong><span>Cadastre um DJ para ver as informações aqui.</span><button className="primary-button" onClick={openCreateForm}><Plus size={15} /> Cadastrar DJ</button></div>}
+        </> : isLoading ? <p className="dj-detail-loading" role="status">Carregando perfil do DJ...</p> : <div className="dj-empty"><ImageIcon size={25} /><strong>Nenhum DJ cadastrado</strong><span>Cadastre um DJ para ver as informações aqui.</span><button className="primary-button" onClick={openCreateForm}><Plus size={15} /> Cadastrar DJ</button></div>}
       </section>
     </div>
     {isFormOpen && <div className="modal-backdrop">
@@ -661,7 +740,7 @@ export default function DJManagementPage() {
         </section>
 
         <div className="dj-form-switches">
-          <label><input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} /><span><strong>DJ ativo</strong><small>Exibir como ativo no roster.</small></span></label>
+          <label><input type="checkbox" checked={form.is_active} onChange={(event) => setForm((current) => ({ ...current, is_active: event.target.checked }))} /><span><strong>DJ ativo</strong><small>Exibir como ativo.</small></span></label>
           <label><input type="checkbox" checked={form.unkash_enabled} onChange={(event) => setForm((current) => ({ ...current, unkash_enabled: event.target.checked }))} /><span><strong>Habilitar Unkash</strong><small>Ativar recursos Unkash para este perfil.</small></span></label>
         </div>
 
