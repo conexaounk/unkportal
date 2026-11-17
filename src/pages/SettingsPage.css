@@ -21,6 +21,17 @@
 .settings-field input[readonly] { opacity:.65; }
 .settings-field textarea { min-height:82px; resize:vertical; }
 .settings-form-grid .settings-field:has(textarea) { grid-column:1 / -1; }
+.settings-avatar-field { align-content:start; }
+.settings-avatar-editor { display:flex; align-items:flex-start; gap:14px; }
+.settings-avatar-preview { position:relative; flex:0 0 96px; width:96px; height:96px; overflow:hidden; border:1px solid var(--border); border-radius:50%; background:rgba(255,255,255,.04); }
+.settings-avatar-preview img { width:100%; height:100%; object-fit:cover; }
+.settings-avatar-controls { display:grid; flex:1; min-width:0; gap:8px; }
+.settings-avatar-upload { position:relative; width:max-content; cursor:pointer; }
+.settings-avatar-file { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; clip-path:inset(50%); }
+.settings-avatar-file:focus-visible + .settings-avatar-hint { outline:2px solid var(--accent); outline-offset:3px; }
+.settings-avatar-hint { color:var(--muted); font-size:9px; }
+.settings-crop-control { display:grid; grid-template-columns:66px minmax(0,1fr); align-items:center; gap:8px; color:var(--muted); font-size:9px; }
+.settings-crop-control input { width:100%; accent-color:var(--accent); }
 .settings-subheading { margin:23px 0 13px; padding-top:18px; border-top:1px solid rgba(255,255,255,.07); font-size:11px; }
 .settings-feedback,.settings-alert { margin:0 0 14px; padding:11px 13px; border:1px solid rgba(155,123,255,.2); border-radius:12px; color:#d5c9ff; background:rgba(155,123,255,.08); font-size:10px; }
 .settings-alert { color:#f0b4b4; border-color:rgba(239,100,100,.24); background:rgba(239,100,100,.08); }
@@ -60,6 +71,7 @@
   .settings-tabs button { flex:1; padding:0 8px; font-size:9px; }
   .settings-form-grid { grid-template-columns:1fr; gap:12px; }
   .settings-form-grid .settings-field:has(textarea) { grid-column:auto; }
+  .settings-avatar-field { grid-column:auto; }
   .settings-card-heading { flex-direction:column; }
   .settings-card-heading .settings-save { align-self:stretch; }
   .audio-config-row { align-items:flex-start; flex-wrap:wrap; }
