@@ -165,7 +165,7 @@ export default function ArtistsPage() {
     </section>}
     <section className="artist-management-hero">
       <div><span className="hero-kicker"><span className="live-dot" /> ENTRADA DE ARTISTAS</span><h2>Todo caminho<br /><i>começa com contexto.</i></h2><p>Organize as informações iniciais de cada artista antes de liberar o workspace.</p></div>
-      <div className="hero-portrait-stack">{intakes.slice(0, 3).map((artist, index) => <div className={`artist-image ${["teal", "peach", "coral"][index]} artist-intake-monogram`} key={artist.id}>{artist.avatar_url ? <img src={artist.avatar_url} alt="" /> : artist.artist_name.slice(0, 1).toUpperCase()}</div>)}</div>
+      <div className="hero-portrait-stack">{intakes.slice(0, 3).map((artist, index) => <div className={`artist-image ${["teal", "peach", "coral"][index]} artist-intake-monogram`} key={artist.id}><img src={artist.avatar_url || "/vinill.png"} alt="" /></div>)}</div>
       <div className="hero-roster-stat"><strong>{intakes.length}</strong><span>pré-cadastros<br />de artistas</span></div>
     </section>
     <section className="metric-grid">
@@ -189,7 +189,7 @@ export default function ArtistsPage() {
           onClick={() => setSelectedId(intake.id)}
           onKeyDown={(event) => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); setSelectedId(intake.id); } }}
         >
-          <div className={`artist-image ${["teal", "peach", "coral", "sand"][index % 4]} artist-intake-monogram`}>{intake.avatar_url ? <img src={intake.avatar_url} alt="" /> : intake.artist_name.slice(0, 1).toUpperCase()}</div>
+          <div className={`artist-image ${["teal", "peach", "coral", "sand"][index % 4]} artist-intake-monogram`}><img src={intake.avatar_url || "/vinill.png"} alt="" /></div>
           <div className="artist-row-name"><strong>{intake.artist_name}</strong><span>{intake.genre}</span></div>
           <div className="artist-category"><span className="eyebrow">STATUS</span><strong>{status}</strong></div>
           <div className="artist-projects"><span className="eyebrow">CRIADO EM</span><strong>{new Date(intake.created_at).toLocaleDateString("pt-BR")}</strong></div>
