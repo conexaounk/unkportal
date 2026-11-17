@@ -101,6 +101,65 @@ function SettingsField({ label, children }: { label: string; children: ReactNode
   return <label className="settings-field"><span>{label}</span>{children}</label>;
 }
 
+type AvatarCrop = { zoom: number; x: number; y: number };
+type ImageDimensions = { width: number; height: number } | null;
+const initialAvatarCrop: AvatarCrop = { zoom: 1, x: 0, y: 0 };
+const maxAvatarSize = 6 * 1024 * 1024;
+const allowedAvatarTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/avif", "image/gif"]);
+
+function getAvatarCropStyle(dimensions: ImageDimensions, crop: AvatarCrop) {
+  if (!dimensions) {
+    return {
+      width: "100%",
+      height: "100%",
+      objectFit: "cover" as const,
+      transform: `scale(${crop.zoom})`,
+      objectPosition: `${50 + crop.x / 2}% ${50 + crop.y / 2}%`,
+    };
+  }
+
+  const imageAspect = dimensions.width / dimensions.height;
+  const width = Math.max(100, imageAspect * 100) * crop.zoom;
+  const height = Math.max(100, (1 / imageAspect) * 100) * crop.zoom;
+  return {
+    position: "absolute" as const,
+    width: `${width}%`,
+    height: `${height}%`,
+    maxWidth: "none",
+    left: `${50 + ((100 - width) / 2) * crop.x / 100}%`,
+    top: `${50 + ((100 - height) / 2) * crop.y / 100}%`,
+    transform: "translate(-50%, -50%)",
+    objectFit: "fill" as const,
+  };
+}
+
+async function createCroppedAvatar(file: File, crop: AvatarCrop) {
+  const sourceUrl = URL.createObjectURL(file);
+  try {
+    const image = new Image();
+    image.src = sourceUrl;
+    await image.decode();
+
+    const baseWidth = Math.min(image.naturalWidth, image.naturalHeight);
+    const cropWidth = baseWidth / crop.zoom;
+    const sourceX = Math.max(0, Math.min(image.naturalWidth - cropWidth, (image.naturalWidth - cropWidth) / 2 * (1 + crop.x / 100)));
+    const sourceY = Math.max(0, Math.min(image.naturalHeight - cropWidth, (image.naturalHeight - cropWidth) / 2 * (1 + crop.y / 100)));
+    const canvas = document.createElement("canvas");
+    canvas.width = 800;
+    canvas.height = 800;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Não foi possível ajustar a imagem.");
+    context.drawImage(image, sourceX, sourceY, cropWidth, cropWidth, 0, 0, canvas.width, canvas.height);
+
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob((result) => result ? resolve(result) : reject(new Error("Não foi possível preparar a imagem.")), "image/jpeg", 0.92);
+    });
+    return new File([blob], "avatar.jpg", { type: "image/jpeg" });
+  } finally {
+    URL.revokeObjectURL(sourceUrl);
+  }
+}
+
 export default function SettingsPage() {
   const { user } = useAuth();
   const [tab, setTab] = useState<SettingsTab>("perfil");
@@ -108,6 +167,10 @@ export default function SettingsPage() {
   const [company, setCompany] = useState<CompanySettings | null>(null);
   const [companyForm, setCompanyForm] = useState<CompanyForm>(emptyCompany);
   const [profileForm, setProfileForm] = useState<Omit<ProfileForm, "id">>(emptyProfile);
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarCrop, setAvatarCrop] = useState<AvatarCrop>(initialAvatarCrop);
+  const [avatarDimensions, setAvatarDimensions] = useState<ImageDimensions>(null);
   const [audioConfigs, setAudioConfigs] = useState<AudioConfig[]>([]);
   const [audioDraft, setAudioDraft] = useState<AudioConfig>(blankAudio);
   const [editingAudioId, setEditingAudioId] = useState<string | null>(null);
@@ -118,6 +181,18 @@ export default function SettingsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreview("");
+      setAvatarDimensions(null);
+      return;
+    }
+
+    const previewUrl = URL.createObjectURL(avatarFile);
+    setAvatarPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [avatarFile]);
 
   useEffect(() => {
     let active = true;
@@ -212,6 +287,20 @@ export default function SettingsPage() {
     setProfileForm((current) => ({ ...current, [key]: value }));
   }
 
+  function chooseAvatar(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = "";
+    if (!file) return;
+    if (!allowedAvatarTypes.has(file.type) || file.size > maxAvatarSize) {
+      setFeedback("Escolha uma imagem JPG, PNG, WebP, AVIF ou GIF de até 6 MB.");
+      return;
+    }
+    setFeedback("");
+    setAvatarFile(file);
+    setAvatarCrop(initialAvatarCrop);
+    setAvatarDimensions(null);
+  }
+
   async function saveCompany(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!isAdmin || !user) return;
@@ -236,40 +325,60 @@ export default function SettingsPage() {
     if (!user) return;
     setIsSaving(true);
     setFeedback("");
-    const payload = {
-      ...profileForm,
-      artist_name: valueOrNull(profileForm.artist_name || ""),
-      location: valueOrNull(profileForm.location || ""),
-      pix_key: valueOrNull(profileForm.pix_key || ""),
-      portfolio_url: valueOrNull(profileForm.portfolio_url || ""),
-      instagram_url: valueOrNull(profileForm.instagram_url || ""),
-      youtube_url: valueOrNull(profileForm.youtube_url || ""),
-      avatar_url: valueOrNull(profileForm.avatar_url || ""),
-      phone: valueOrNull(profileForm.phone || ""),
-      whatsapp: valueOrNull(profileForm.whatsapp || ""),
-      genre: valueOrNull(profileForm.genre || ""),
-      rider_requirements: valueOrNull(profileForm.rider_requirements || ""),
-      goals: valueOrNull(profileForm.goals || ""),
-      bio: valueOrNull(profileForm.bio || ""),
-      birth_date: profileForm.birth_date || null,
-      program_start: profileForm.program_start || null,
-      updated_at: new Date().toISOString(),
-    };
-    const { data, error: saveError } = await supabase
-      .from("profiles")
-      .update(payload)
-      .eq("id", user.id)
-      .select("id, full_name, email, artist_name, location, birth_date, pix_key, portfolio_url, instagram_url, youtube_url, avatar_url, phone, whatsapp, genre, base_price, rider_requirements, goals, program_start, bio, is_admin, role")
-      .maybeSingle();
-    if (saveError || !data) {
-      console.error("Não foi possível salvar o perfil:", saveError);
-      setFeedback("Não foi possível salvar o perfil. Confira as permissões de acesso.");
+    try {
+      let avatarUrl = valueOrNull(profileForm.avatar_url || "");
+      if (avatarFile) {
+        const croppedAvatar = await createCroppedAvatar(avatarFile, avatarCrop);
+        const path = `${user.id}/profile/avatar-${crypto.randomUUID()}.jpg`;
+        const { error: uploadError } = await supabase.storage.from("avatars").upload(path, croppedAvatar, {
+          cacheControl: "3600",
+          contentType: "image/jpeg",
+        });
+        if (uploadError) throw uploadError;
+        avatarUrl = supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+      }
+
+      const payload = {
+        ...profileForm,
+        artist_name: valueOrNull(profileForm.artist_name || ""),
+        location: valueOrNull(profileForm.location || ""),
+        pix_key: valueOrNull(profileForm.pix_key || ""),
+        portfolio_url: valueOrNull(profileForm.portfolio_url || ""),
+        instagram_url: valueOrNull(profileForm.instagram_url || ""),
+        youtube_url: valueOrNull(profileForm.youtube_url || ""),
+        avatar_url: avatarUrl,
+        phone: valueOrNull(profileForm.phone || ""),
+        whatsapp: valueOrNull(profileForm.whatsapp || ""),
+        genre: valueOrNull(profileForm.genre || ""),
+        rider_requirements: valueOrNull(profileForm.rider_requirements || ""),
+        goals: valueOrNull(profileForm.goals || ""),
+        bio: valueOrNull(profileForm.bio || ""),
+        birth_date: profileForm.birth_date || null,
+        program_start: profileForm.program_start || null,
+        updated_at: new Date().toISOString(),
+      };
+      const { data, error: saveError } = await supabase
+        .from("profiles")
+        .update(payload)
+        .eq("id", user.id)
+        .select("id, full_name, email, artist_name, location, birth_date, pix_key, portfolio_url, instagram_url, youtube_url, avatar_url, phone, whatsapp, genre, base_price, rider_requirements, goals, program_start, bio, is_admin, role")
+        .maybeSingle();
+      if (saveError || !data) {
+        console.error("Não foi possível salvar o perfil:", saveError);
+        setFeedback("Não foi possível salvar o perfil. Confira as permissões de acesso.");
+        return;
+      }
+      setProfile(data);
+      setProfileForm((current) => ({ ...current, avatar_url: data.avatar_url }));
+      setAvatarFile(null);
+      setAvatarCrop(initialAvatarCrop);
+      setFeedback("Perfil atualizado.");
+    } catch (saveError) {
+      console.error("Não foi possível salvar o perfil ou enviar o avatar:", saveError);
+      setFeedback("Não foi possível salvar o perfil ou enviar a imagem. Tente novamente.");
+    } finally {
       setIsSaving(false);
-      return;
     }
-    setProfile(data);
-    setFeedback("Perfil atualizado.");
-    setIsSaving(false);
   }
 
   function startAudioEditor(config?: AudioConfig) {
@@ -390,7 +499,29 @@ export default function SettingsPage() {
         <SettingsField label="Instagram"><Input type="url" value={profileForm.instagram_url ?? ""} onChange={(event) => updateProfile("instagram_url", event.target.value)} /></SettingsField>
         <SettingsField label="YouTube"><Input type="url" value={profileForm.youtube_url ?? ""} onChange={(event) => updateProfile("youtube_url", event.target.value)} /></SettingsField>
         <SettingsField label="Portfólio"><Input type="url" value={profileForm.portfolio_url ?? ""} onChange={(event) => updateProfile("portfolio_url", event.target.value)} /></SettingsField>
-        <SettingsField label="Avatar (URL)"><Input type="url" value={profileForm.avatar_url ?? ""} onChange={(event) => updateProfile("avatar_url", event.target.value)} /></SettingsField>
+        <div className="settings-field settings-avatar-field">
+          <span>Foto do perfil</span>
+          <div className="settings-avatar-editor">
+            <div className="settings-avatar-preview">
+              <img
+                src={avatarPreview || profileForm.avatar_url || "/vinill.png"}
+                alt="Prévia da foto do perfil"
+                style={avatarFile ? getAvatarCropStyle(avatarDimensions, avatarCrop) : undefined}
+                onLoad={(event) => avatarFile && setAvatarDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })}
+              />
+            </div>
+            <div className="settings-avatar-controls">
+              <label className="settings-secondary settings-avatar-upload" htmlFor="profile-avatar-file"><Upload size={15} /> Escolher imagem</label>
+              <input id="profile-avatar-file" className="settings-avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/avif,image/gif" onChange={chooseAvatar} />
+              <span className="settings-avatar-hint">JPG, PNG, WebP, AVIF ou GIF · até 6 MB</span>
+              {avatarFile && <>
+                <label className="settings-crop-control">Zoom <input type="range" min="1" max="3" step="0.01" value={avatarCrop.zoom} onChange={(event) => setAvatarCrop((current) => ({ ...current, zoom: Number(event.target.value) }))} /></label>
+                <label className="settings-crop-control">Horizontal <input type="range" min="-100" max="100" value={avatarCrop.x} onChange={(event) => setAvatarCrop((current) => ({ ...current, x: Number(event.target.value) }))} /></label>
+                <label className="settings-crop-control">Vertical <input type="range" min="-100" max="100" value={avatarCrop.y} onChange={(event) => setAvatarCrop((current) => ({ ...current, y: Number(event.target.value) }))} /></label>
+              </>}
+            </div>
+          </div>
+        </div>
         <SettingsField label="Início do programa"><Input type="date" value={profileForm.program_start ?? ""} onChange={(event) => updateProfile("program_start", event.target.value || null)} /></SettingsField>
         <SettingsField label="Objetivos"><Textarea rows={3} value={profileForm.goals ?? ""} onChange={(event) => updateProfile("goals", event.target.value)} /></SettingsField>
         <SettingsField label="Bio"><Textarea rows={3} value={profileForm.bio ?? ""} onChange={(event) => updateProfile("bio", event.target.value)} /></SettingsField>
