@@ -24,6 +24,8 @@ export type DjRecord = Pick<
   | "is_active"
   | "unkash_enabled"
   | "created_at"
+  | "updated_at"
+  | "visual_identity"
 >;
 export type DjMedia = Tables<"dj_media">;
 export type DjEvent = Pick<
