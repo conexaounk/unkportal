@@ -9,7 +9,6 @@ import {
 import { useAuth } from "../contexts/AuthContext";
 import { supabase } from "../integrations/supabase/client";
 import type { Tables } from "../integrations/supabase/types";
-import { images } from "../data/workspaceData";
 
 type DashboardDj = Pick<Tables<"djs">, "id" | "artist_name" | "full_name" | "genre" | "avatar_url">;
 type DashboardProject = Pick<Tables<"user_projects">, "id" | "title" | "theme" | "progress" | "status">;
@@ -151,7 +150,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
         <div className="event-list">{events.map((event, index) => {
           const date = new Date(`${event.event_date}T12:00:00`);
           const dj = event.dj_id ? djById.get(event.dj_id) : null;
-          return <div className="event-row" key={event.id}><div className={`date-tile ${eventTones[index % eventTones.length]}`}><strong>{date.toLocaleDateString("pt-BR", { day: "2-digit" })}</strong><span>{date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase()}</span></div><div className="event-copy"><strong>{event.event_name}</strong><span>{dj ? displayDjName(dj) : "Evento"} · {event.location || "Local a confirmar"}</span></div><img src={dj?.avatar_url || images.djFour} alt="" /><ChevronRight size={15} className="event-arrow" /></div>;
+          return <div className="event-row" key={event.id}><div className={`date-tile ${eventTones[index % eventTones.length]}`}><strong>{date.toLocaleDateString("pt-BR", { day: "2-digit" })}</strong><span>{date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase()}</span></div><div className="event-copy"><strong>{event.event_name}</strong><span>{dj ? displayDjName(dj) : "Evento"} · {event.location || "Local a confirmar"}</span></div><img src={dj?.avatar_url || "/vinill.png"} alt="" /><ChevronRight size={15} className="event-arrow" /></div>;
         })}
         {events.length === 0 && <div className="empty-management"><strong>Agenda vazia</strong><span>Seus próximos eventos aparecerão aqui.</span></div>}</div>
       </div>
@@ -162,7 +161,7 @@ export default function DashboardPage({ onNavigate }: DashboardPageProps) {
     <section className="section-block">
       <div className="section-heading"><div><h2>DJs em movimento</h2></div><button className="text-button" onClick={() => onNavigate("DJs")}>Ver todos <ArrowRight size={15} /></button></div>
       <div className="artist-row">
-        {djs.slice(0, 4).map((dj, index) => <button className={`artist-card ${selectedDjId === dj.id ? "selected" : ""}`} key={dj.id} onClick={() => setSelectedDjId(dj.id)}><div className={`artist-image ${artistColors[index % artistColors.length]}`}><img src={dj.avatar_url || images.djFour} alt={displayDjName(dj)} /></div><strong>{displayDjName(dj)}</strong><span>{dj.genre || "Artista"}</span></button>)}
+        {djs.slice(0, 4).map((dj, index) => <button className={`artist-card ${selectedDjId === dj.id ? "selected" : ""}`} key={dj.id} onClick={() => setSelectedDjId(dj.id)}><div className={`artist-image ${artistColors[index % artistColors.length]}`}><img src={dj.avatar_url || "/vinill.png"} alt={displayDjName(dj)} /></div><strong>{displayDjName(dj)}</strong><span>{dj.genre || "Artista"}</span></button>)}
         <button className="artist-card add-artist" onClick={() => onNavigate("DJs")}><div className="add-circle"><Plus size={22} /></div><strong>Adicionar</strong><span>novo DJ</span></button>
       </div>
     </section>
