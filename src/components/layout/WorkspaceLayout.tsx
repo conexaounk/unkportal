@@ -78,6 +78,6 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
       {children}
     </main>
 
-    <nav className="mobile-nav" aria-label="Navegação móvel">{mobileNavItems.map(({ label, icon: Icon }) => <button key={label} className={activeNav === label ? 'active' : ''} onClick={() => onNavigate(label)}><Icon size={18} /><span>{label === 'Configurações' ? 'Config.' : label.split(' ')[0]}</span></button>)}</nav>
+    <nav className="mobile-nav" aria-label="Navegação móvel">{mobileNavItems.map(({ label, icon: Icon }) => <button key={label} className={activeNav === label ? 'active' : ''} onClick={() => onNavigate(label)} aria-label={label} aria-current={activeNav === label ? 'page' : undefined}><Icon size={18} /><span>{label === 'Configurações' ? 'Config.' : label.split(' ')[0]}</span></button>)}</nav>
   </div>;
 }
