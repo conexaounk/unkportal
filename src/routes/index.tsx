@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import ProtectedWorkspace from "@/components/WorkspaceHome";
+import { WorkspaceDashboard, WorkspacePage } from "@/components/WorkspaceHome";
 
 export const Route = createFileRoute("/")({
   ssr: false,
@@ -22,5 +22,11 @@ export const Route = createFileRoute("/")({
     ],
     links: [{ rel: "canonical", href: "https://sejaunk.app/" }],
   }),
-  component: ProtectedWorkspace,
+  component: function DashboardRoute() {
+    return (
+      <WorkspacePage activeNav="Visão geral">
+        <WorkspaceDashboard />
+      </WorkspacePage>
+    );
+  },
 });

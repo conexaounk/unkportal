@@ -1,6 +1,7 @@
-import { createFileRoute, Navigate, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
 import WorkspaceLayout from "@/components/layout/WorkspaceLayout";
 import { useAuth } from "@/contexts/auth";
+import { useWorkspaceNavigation } from "@/lib/workspace-navigation";
 
 export const Route = createFileRoute("/admin/artistas")({
   ssr: false,
@@ -19,11 +20,15 @@ export const Route = createFileRoute("/admin/artistas")({
 
 function ArtistsLayout() {
   const { user, isLoading } = useAuth();
-  const navigate = useNavigate();
-  if (isLoading) return <main className="min-h-screen bg-background p-8 text-foreground">Carregando sessão...</main>;
+  const { navigateToPage } = useWorkspaceNavigation();
+
+  if (isLoading)
+    return (
+      <main className="min-h-screen bg-background p-8 text-foreground">Carregando sessão...</main>
+    );
   if (!user) return <Navigate to="/login" replace />;
   return (
-    <WorkspaceLayout activeNav="Artistas" onNavigate={(page) => { if (page !== "Artistas") void navigate({ href: `/dashboard?nav=${encodeURIComponent(page)}` }); }}>
+    <WorkspaceLayout activeNav="Artistas" onNavigate={navigateToPage}>
       <Outlet />
     </WorkspaceLayout>
   );

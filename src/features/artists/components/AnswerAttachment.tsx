@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,11 @@ export function AnswerAttachment({ attachment }: { attachment: Attachment }) {
     staleTime: 240000,
     refetchInterval: 240000,
   });
+  useEffect(() => {
+    const url = file.data;
+    if (!url?.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(url);
+  }, [file.data]);
   const image =
     /\.(png|jpe?g|webp|gif|svg)(\?|$)/i.test(attachment.name) ||
     /\.(png|jpe?g|webp|gif)(\?|$)/i.test(attachment.path ?? "");

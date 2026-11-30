@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DossierSection, type DossierTab } from "@/features/artists/routes/DossierSection";
+import { DossierSection, type DossierTab } from "@/features/artists/sections/DossierSection";
 import { dossierQuery } from "@/features/artists/hooks/useDossier";
 import { answersQuery } from "@/features/artists/hooks/useAnswers";
 

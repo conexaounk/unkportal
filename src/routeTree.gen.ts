@@ -11,8 +11,18 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
+import { Route as AgendaRouteImport } from './routes/agenda'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as DashboardRouteImport } from './routes/dashboard'
+import { Route as DjsRouteImport } from './routes/djs'
+import { Route as FinanceiroRouteImport } from './routes/financeiro'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as MarketingRouteImport } from './routes/marketing'
+import { Route as ProdutoresRouteImport } from './routes/produtores'
+import { Route as ProjetosRouteImport } from './routes/projetos'
 import { Route as AdminArtistasRouteImport } from './routes/admin.artistas'
+import { Route as DjsIndexRouteImport } from './routes/djs.index'
+import { Route as DjsDjIdRouteImport } from './routes/djs.$djId'
 import { Route as PresskitTokenRouteImport } from './routes/presskit.$token'
 import { Route as PropostaTokenRouteImport } from './routes/proposta.$token'
 import { Route as AdminArtistasIndexRouteImport } from './routes/admin.artistas.index'
@@ -39,15 +49,65 @@ const SplatRoute = SplatRouteImport.update({
   path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AgendaRoute = AgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DjsRoute = DjsRouteImport.update({
+  id: '/djs',
+  path: '/djs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinanceiroRoute = FinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MarketingRoute = MarketingRouteImport.update({
+  id: '/marketing',
+  path: '/marketing',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProdutoresRoute = ProdutoresRouteImport.update({
+  id: '/produtores',
+  path: '/produtores',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProjetosRoute = ProjetosRouteImport.update({
+  id: '/projetos',
+  path: '/projetos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminArtistasRoute = AdminArtistasRouteImport.update({
   id: '/admin/artistas',
   path: '/admin/artistas',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DjsIndexRoute = DjsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => DjsRoute,
+} as any)
+const DjsDjIdRoute = DjsDjIdRouteImport.update({
+  id: '/$djId',
+  path: '/$djId',
+  getParentRoute: () => DjsRoute,
 } as any)
 const PresskitTokenRoute = PresskitTokenRouteImport.update({
   id: '/presskit/$token',
@@ -137,10 +197,20 @@ const AdminArtistasIntakeIdWorkspaceRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/agenda': typeof AgendaRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/dashboard': typeof DashboardRoute
+  '/djs': typeof DjsRouteWithChildren
+  '/financeiro': typeof FinanceiroRoute
   '/login': typeof LoginRoute
+  '/marketing': typeof MarketingRoute
+  '/produtores': typeof ProdutoresRoute
+  '/projetos': typeof ProjetosRoute
   '/admin/artistas': typeof AdminArtistasRouteWithChildren
+  '/djs/$djId': typeof DjsDjIdRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
+  '/djs/': typeof DjsIndexRoute
   '/admin/artistas/$intakeId': typeof AdminArtistasIntakeIdRouteWithChildren
   '/admin/artistas/novo': typeof AdminArtistasNovoRoute
   '/direcao/convite/$token': typeof DirecaoConviteTokenRoute
@@ -158,9 +228,18 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/agenda': typeof AgendaRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/dashboard': typeof DashboardRoute
+  '/financeiro': typeof FinanceiroRoute
   '/login': typeof LoginRoute
+  '/marketing': typeof MarketingRoute
+  '/produtores': typeof ProdutoresRoute
+  '/projetos': typeof ProjetosRoute
+  '/djs/$djId': typeof DjsDjIdRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
+  '/djs': typeof DjsIndexRoute
   '/admin/artistas/novo': typeof AdminArtistasNovoRoute
   '/direcao/convite/$token': typeof DirecaoConviteTokenRoute
   '/admin/artistas': typeof AdminArtistasIndexRoute
@@ -178,10 +257,20 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
+  '/agenda': typeof AgendaRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/dashboard': typeof DashboardRoute
+  '/djs': typeof DjsRouteWithChildren
+  '/financeiro': typeof FinanceiroRoute
   '/login': typeof LoginRoute
+  '/marketing': typeof MarketingRoute
+  '/produtores': typeof ProdutoresRoute
+  '/projetos': typeof ProjetosRoute
   '/admin/artistas': typeof AdminArtistasRouteWithChildren
+  '/djs/$djId': typeof DjsDjIdRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
+  '/djs/': typeof DjsIndexRoute
   '/admin/artistas/$intakeId': typeof AdminArtistasIntakeIdRouteWithChildren
   '/admin/artistas/novo': typeof AdminArtistasNovoRoute
   '/direcao/convite/$token': typeof DirecaoConviteTokenRoute
@@ -201,10 +290,20 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/$'
+    | '/agenda'
+    | '/configuracoes'
+    | '/dashboard'
+    | '/djs'
+    | '/financeiro'
     | '/login'
+    | '/marketing'
+    | '/produtores'
+    | '/projetos'
     | '/admin/artistas'
+    | '/djs/$djId'
     | '/presskit/$token'
     | '/proposta/$token'
+    | '/djs/'
     | '/admin/artistas/$intakeId'
     | '/admin/artistas/novo'
     | '/direcao/convite/$token'
@@ -222,9 +321,18 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/$'
+    | '/agenda'
+    | '/configuracoes'
+    | '/dashboard'
+    | '/financeiro'
     | '/login'
+    | '/marketing'
+    | '/produtores'
+    | '/projetos'
+    | '/djs/$djId'
     | '/presskit/$token'
     | '/proposta/$token'
+    | '/djs'
     | '/admin/artistas/novo'
     | '/direcao/convite/$token'
     | '/admin/artistas'
@@ -241,10 +349,20 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/$'
+    | '/agenda'
+    | '/configuracoes'
+    | '/dashboard'
+    | '/djs'
+    | '/financeiro'
     | '/login'
+    | '/marketing'
+    | '/produtores'
+    | '/projetos'
     | '/admin/artistas'
+    | '/djs/$djId'
     | '/presskit/$token'
     | '/proposta/$token'
+    | '/djs/'
     | '/admin/artistas/$intakeId'
     | '/admin/artistas/novo'
     | '/direcao/convite/$token'
@@ -263,7 +381,15 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
+  AgendaRoute: typeof AgendaRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
+  DashboardRoute: typeof DashboardRoute
+  DjsRoute: typeof DjsRouteWithChildren
+  FinanceiroRoute: typeof FinanceiroRoute
   LoginRoute: typeof LoginRoute
+  MarketingRoute: typeof MarketingRoute
+  ProdutoresRoute: typeof ProdutoresRoute
+  ProjetosRoute: typeof ProjetosRoute
   AdminArtistasRoute: typeof AdminArtistasRouteWithChildren
   PresskitTokenRoute: typeof PresskitTokenRoute
   PropostaTokenRoute: typeof PropostaTokenRoute
@@ -286,11 +412,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/agenda': {
+      id: '/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AgendaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/djs': {
+      id: '/djs'
+      path: '/djs'
+      fullPath: '/djs'
+      preLoaderRoute: typeof DjsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financeiro': {
+      id: '/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof FinanceiroRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/marketing': {
+      id: '/marketing'
+      path: '/marketing'
+      fullPath: '/marketing'
+      preLoaderRoute: typeof MarketingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/produtores': {
+      id: '/produtores'
+      path: '/produtores'
+      fullPath: '/produtores'
+      preLoaderRoute: typeof ProdutoresRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/projetos': {
+      id: '/projetos'
+      path: '/projetos'
+      fullPath: '/projetos'
+      preLoaderRoute: typeof ProjetosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/artistas': {
@@ -299,6 +481,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/artistas'
       preLoaderRoute: typeof AdminArtistasRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/djs/': {
+      id: '/djs/'
+      path: '/'
+      fullPath: '/djs/'
+      preLoaderRoute: typeof DjsIndexRouteImport
+      parentRoute: typeof DjsRoute
+    }
+    '/djs/$djId': {
+      id: '/djs/$djId'
+      path: '/$djId'
+      fullPath: '/djs/$djId'
+      preLoaderRoute: typeof DjsDjIdRouteImport
+      parentRoute: typeof DjsRoute
     }
     '/presskit/$token': {
       id: '/presskit/$token'
@@ -408,6 +604,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DjsRouteChildren {
+  DjsDjIdRoute: typeof DjsDjIdRoute
+  DjsIndexRoute: typeof DjsIndexRoute
+}
+
+const DjsRouteChildren: DjsRouteChildren = {
+  DjsDjIdRoute: DjsDjIdRoute,
+  DjsIndexRoute: DjsIndexRoute,
+}
+
+const DjsRouteWithChildren = DjsRoute._addFileChildren(DjsRouteChildren)
+
 interface AdminArtistasIntakeIdRouteChildren {
   AdminArtistasIntakeIdCadastroRoute: typeof AdminArtistasIntakeIdCadastroRoute
   AdminArtistasIntakeIdConteudoRoute: typeof AdminArtistasIntakeIdConteudoRoute
@@ -456,7 +664,15 @@ const AdminArtistasRouteWithChildren = AdminArtistasRoute._addFileChildren(
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
+  AgendaRoute: AgendaRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
+  DashboardRoute: DashboardRoute,
+  DjsRoute: DjsRouteWithChildren,
+  FinanceiroRoute: FinanceiroRoute,
   LoginRoute: LoginRoute,
+  MarketingRoute: MarketingRoute,
+  ProdutoresRoute: ProdutoresRoute,
+  ProjetosRoute: ProjetosRoute,
   AdminArtistasRoute: AdminArtistasRouteWithChildren,
   PresskitTokenRoute: PresskitTokenRoute,
   PropostaTokenRoute: PropostaTokenRoute,

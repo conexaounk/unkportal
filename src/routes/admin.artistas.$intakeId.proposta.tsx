@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ProposalSection } from "@/features/artists/routes/ProposalSection";
+import { ProposalSection } from "@/features/artists/sections/ProposalSection";
 import { proposalQuery } from "@/features/artists/hooks/useProposal";
 
 export const Route = createFileRoute("/admin/artistas/$intakeId/proposta")({

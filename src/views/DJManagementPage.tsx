@@ -170,7 +170,7 @@ async function createCroppedImage(file: File, crop: ImageCrop, aspectRatio: numb
         0.92,
       );
     });
-    return new File([blob], `${file.name.replace(/\\.[^.]+$/, "")}-cortada.jpg`, {
+    return new File([blob], `${file.name.replace(/\.[^.]+$/, "")}-cortada.jpg`, {
       type: "image/jpeg",
     });
   } finally {
@@ -639,346 +639,588 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     new Date(`${value}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
 
   return (
-    <div className="dj-management-page">
-      <section className="management-header">
+    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 pb-24 text-zinc-100 sm:px-6 lg:px-8">
+      {/* Cabeçalho da página */}
+      <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="eyebrow">WORKSPACE · ROSTER</p>
-          <h1>DJs</h1>
-          <p className="page-subtitle">
-            Cadastre talentos, cuide do presskit e mantenha cada show no lugar certo.
+          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+            CASTING · ROSTER
           </p>
+          <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+            DJs
+          </h1>
         </div>
-        <button className="primary-button" onClick={openCreateForm}>
-          <Plus size={17} /> Cadastrar DJ
+
+        <button
+          type="button"
+          onClick={openCreateForm}
+          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-white"
+        >
+          <Plus size={16} />
+          <span>Cadastrar DJ</span>
         </button>
-      </section>
+      </header>
+
+      {/* Feedback alinhado */}
       {feedback && (
         <div
-          className="inline-success"
           role={feedback.error ? "alert" : "status"}
-          style={feedback.error ? { color: "#ff8b8b" } : undefined}
+          className={`flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium backdrop-blur-xl ${
+            feedback.error
+              ? "border-rose-400/25 bg-rose-500/10 text-rose-200"
+              : "border-white/15 bg-white/[0.06] text-zinc-100"
+          }`}
         >
-          {feedback.error ? <X size={15} /> : <Check size={15} />} {feedback.text}
+          <div className="flex items-center gap-2">
+            {feedback.error ? <X size={15} /> : <Check size={15} />}
+            <span>{feedback.text}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            aria-label="Fechar aviso"
+            className="rounded-full p-1 text-zinc-400 hover:bg-white/10 hover:text-white"
+          >
+            <X size={14} />
+          </button>
         </div>
       )}
-      <div className="dj-layout">
-        <aside className="dj-roster-panel">
-          <div className="roster-top">
-            <div>
-              <span className="eyebrow">ROSTER UNK</span>
-              <strong>{djs.length} talentos</strong>
-            </div>
-            <button className="icon-button" onClick={openCreateForm} aria-label="Cadastrar DJ">
-              <Plus size={16} />
-            </button>
+
+      {/* Faixa de seleção do roster */}
+      <section className="unk-liquid-glass rounded-[26px] p-4 sm:p-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-2.5">
+            <strong className="text-sm font-bold text-white">{djs.length} talentos</strong>
+            <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
+              {visibleDjs.length} exibidos
+            </span>
           </div>
-          <div className="inline-search dj-search">
-            <Search size={15} />
+
+          <div className="unk-liquid-input flex h-10 w-full items-center gap-2 rounded-xl px-3 sm:w-64">
+            <Search size={15} className="shrink-0 text-zinc-400" />
             <input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Buscar DJ"
+              aria-label="Buscar DJ"
+              className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
             />
           </div>
-          {isLoading ? (
-            <p role="status">Carregando roster...</p>
-          ) : (
-            <div className="dj-roster-list">
-              {visibleDjs.map((dj) => (
+        </div>
+
+        {isLoading ? (
+          <p role="status" className="mt-4 text-xs text-zinc-400">
+            Carregando roster...
+          </p>
+        ) : (
+          <div
+            className="mt-4 flex items-stretch gap-2.5 overflow-x-auto pb-1"
+            role="group"
+            aria-label="Selecionar DJ"
+          >
+            {visibleDjs.map((dj) => {
+              const isSelected = selectedDj?.id === dj.id;
+              return (
                 <button
                   key={dj.id}
-                  className={`dj-roster-item ${selectedDj?.id === dj.id ? "selected" : ""}`}
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => {
                     setSelectedDj(dj);
                     setTab("overview");
                   }}
+                  className={`flex w-[98px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border px-2.5 py-3 text-center transition ${
+                    isSelected
+                      ? "border-white/30 bg-white/[0.12] text-white shadow-md"
+                      : "border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:bg-white/[0.06] hover:text-zinc-100"
+                  }`}
                 >
-                  <div className="dj-avatar">
-                    <img src={dj.avatar_url || images.djFour} alt={getDjName(dj)} />
-                  </div>
-                  <div>
-                    <strong>{getDjName(dj)}</strong>
-                    <span>{dj.genre || "Gênero não informado"}</span>
-                  </div>
-                  <span className="roster-status" />
-                </button>
-              ))}
-              {visibleDjs.length === 0 && (
-                <div className="dj-empty">
-                  <strong>Nenhum DJ encontrado</strong>
-                </div>
-              )}
-            </div>
-          )}
-        </aside>
-        <section className="dj-detail-panel">
-          {selectedDj ? (
-            <>
-              <div className="dj-profile-hero">
-                <div className="dj-profile-image">
-                  <img src={selectedDj.avatar_url || images.djFour} alt={getDjName(selectedDj)} />
-                </div>
-                <div className="dj-profile-copy">
-                  <span className="hero-kicker">
-                    <span className="live-dot" />{" "}
-                    {selectedDj.is_active ? "ATIVO NO ROSTER" : "INATIVO"}
+                  <span
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 ${
+                      isSelected ? "border-white" : "border-white/15"
+                    }`}
+                  >
+                    <img
+                      src={dj.avatar_url || images.djFour}
+                      alt={getDjName(dj)}
+                      className="h-full w-full object-cover"
+                    />
                   </span>
-                  <h2>{getDjName(selectedDj)}</h2>
-                  <p>
+                  <span className="w-full truncate text-xs font-semibold leading-tight">
+                    {getDjName(dj)}
+                  </span>
+                </button>
+              );
+            })}
+
+            {visibleDjs.length === 0 && (
+              <div className="flex w-full items-center justify-center rounded-2xl border border-dashed border-white/15 py-6 text-xs text-zinc-400">
+                Nenhum DJ encontrado
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Painel de detalhes do DJ selecionado */}
+      <section className="unk-liquid-glass overflow-hidden rounded-[28px]">
+        {selectedDj ? (
+          <>
+            {/* Cabeçalho do perfil compacto, proporcional e alinhado */}
+            <div className="relative flex flex-col gap-5 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+              {selectedDj.background_image_url && (
+                <div
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 opacity-20"
+                  style={{
+                    backgroundImage: `url(${selectedDj.background_image_url})`,
+                    backgroundSize: "cover",
+                    backgroundPosition: "center",
+                    maskImage: "linear-gradient(to right, transparent, black 40%, transparent)",
+                    WebkitMaskImage:
+                      "linear-gradient(to right, transparent, black 40%, transparent)",
+                  }}
+                />
+              )}
+
+              <div className="relative z-10 flex min-w-0 items-center gap-4 sm:gap-5">
+                <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20 bg-zinc-900 shadow-lg sm:h-24 sm:w-24">
+                  <img
+                    src={selectedDj.avatar_url || images.djFour}
+                    alt={getDjName(selectedDj)}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+
+                <div className="min-w-0 space-y-1.5">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        selectedDj.is_active ? "bg-emerald-400" : "bg-zinc-500"
+                      }`}
+                    />
+                    {selectedDj.is_active ? "Ativo no roster" : "Inativo"}
+                  </span>
+
+                  <h2 className="truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
+                    {getDjName(selectedDj)}
+                  </h2>
+
+                  <p className="truncate text-sm text-zinc-300">
                     {selectedDj.genre || "Artista UNK"} ·{" "}
                     {selectedDj.location || "Localização não informada"}
                   </p>
-                  <div className="dj-profile-actions">
-                    <button className="light-button" onClick={() => setTab("share")}>
-                      <Share2 size={15} /> Compartilhar presskit
-                    </button>
-                    <button className="profile-secondary" onClick={openEditForm}>
-                      Editar cadastro
-                    </button>
-                  </div>
-                </div>
-                <div className="dj-price">
-                  <span>cachê base</span>
-                  <strong>{formatMoney(selectedDj.base_price)}</strong>
                 </div>
               </div>
-              <div className="dj-tabs">
-                {(["overview", "media", "agenda", "share"] as const).map((value) => {
-                  const labels = {
-                    overview: "Visão geral",
-                    media: "Mídias",
-                    agenda: "Agenda",
-                    share: "Link público",
-                  };
-                  return (
-                    <button
-                      key={value}
-                      className={tab === value ? "active" : ""}
-                      onClick={() => setTab(value)}
-                    >
-                      {labels[value]}
-                    </button>
-                  );
-                })}
-              </div>
-              {tab === "overview" && (
-                <div className="dj-overview-grid">
-                  <div className="dj-info-card">
-                    <div className="section-heading compact">
-                      <span>Informações profissionais</span>
-                      <FileText size={16} />
-                    </div>
-                    <div className="info-grid">
-                      <div>
-                        <span>Nome completo</span>
-                        <strong>{selectedDj.full_name || "—"}</strong>
-                      </div>
-                      <div>
-                        <span>Contato</span>
-                        <strong>{selectedDj.whatsapp ?? selectedDj.email}</strong>
-                      </div>
-                      <div>
-                        <span>E-mail</span>
-                        <strong>{selectedDj.email}</strong>
-                      </div>
-                      <div>
-                        <span>Base de trabalho</span>
-                        <strong>{selectedDj.location || "—"}</strong>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="dj-next-card">
-                    <span className="eyebrow">PRÓXIMA AÇÃO</span>
-                    <h3>Complete o presskit de {getDjName(selectedDj)}</h3>
-                    <p>
-                      Adicione fotos, logo e backdrop para deixar o material pronto para produtores.
-                    </p>
-                    <button className="text-button" onClick={() => setTab("media")}>
-                      Gerenciar mídias <ArrowRight size={15} />
-                    </button>
-                  </div>
+
+              <div className="relative z-10 flex shrink-0 flex-col items-start gap-3 sm:items-end">
+                <div className="sm:text-right">
+                  <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-400">
+                    Cachê base
+                  </span>
+                  <strong className="mt-0.5 block text-lg font-extrabold text-white">
+                    {formatMoney(selectedDj.base_price)}
+                  </strong>
                 </div>
-              )}
-              {tab === "media" && (
-                <div className="dj-media-content">
-                  <div className="media-toolbar">
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => setTab("share")}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-100 px-4 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-white"
+                  >
+                    <Share2 size={15} />
+                    <span>Compartilhar presskit</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={openEditForm}
+                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-zinc-100 transition hover:bg-white/[0.12]"
+                  >
+                    <span>Editar cadastro</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Abas alinhadas */}
+            <div className="flex items-center gap-2 overflow-x-auto border-b border-white/10 px-5 sm:px-6">
+              {(["overview", "media", "agenda", "share"] as const).map((value) => {
+                const labels = {
+                  overview: "Visão geral",
+                  media: "Mídias",
+                  agenda: "Agenda",
+                  share: "Link público",
+                };
+                const isActive = tab === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setTab(value)}
+                    className={`inline-flex h-12 shrink-0 items-center border-b-2 px-3 text-xs font-semibold transition ${
+                      isActive
+                        ? "border-white text-white"
+                        : "border-transparent text-zinc-400 hover:text-zinc-200"
+                    }`}
+                  >
+                    {labels[value]}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Aba: Visão geral */}
+            {tab === "overview" && (
+              <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 lg:grid-cols-3">
+                <div className="unk-liquid-tile rounded-2xl p-5 lg:col-span-2">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-3">
+                    <span className="text-sm font-semibold text-white">
+                      Informações profissionais
+                    </span>
+                    <FileText size={16} className="text-zinc-400" />
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2">
                     <div>
-                      <h3>Presskit e materiais</h3>
-                      <p>{media.length} arquivos cadastrados · imagens, vídeos e documentos</p>
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        Nome completo
+                      </span>
+                      <strong className="mt-1 block text-sm font-medium text-white">
+                        {selectedDj.full_name || "—"}
+                      </strong>
                     </div>
-                    <label className="upload-button">
-                      <Upload size={15} /> Enviar mídia
+                    <div>
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        Contato
+                      </span>
+                      <strong className="mt-1 block text-sm font-medium text-white">
+                        {selectedDj.whatsapp ?? selectedDj.email}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        E-mail
+                      </span>
+                      <strong className="mt-1 block break-all text-sm font-medium text-white">
+                        {selectedDj.email}
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="block font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                        Base de trabalho
+                      </span>
+                      <strong className="mt-1 block text-sm font-medium text-white">
+                        {selectedDj.location || "—"}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="unk-liquid-tile flex flex-col justify-between rounded-2xl p-5">
+                  <div>
+                    <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                      PRÓXIMA AÇÃO
+                    </span>
+                    <h3 className="mt-2 text-base font-bold text-white">
+                      Complete o presskit de {getDjName(selectedDj)}
+                    </h3>
+                    <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
+                      Adicione fotos, logo e backdrop para deixar o material pronto para
+                      produtores.
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setTab("media")}
+                    className="mt-5 inline-flex h-10 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.12]"
+                  >
+                    <span>Gerenciar mídias</span>
+                    <ArrowRight size={14} />
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {/* Aba: Mídias */}
+            {tab === "media" && (
+              <div className="p-5 sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-bold text-white">Presskit e materiais</h3>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      {media.length} arquivos cadastrados · imagens, vídeos e documentos
+                    </p>
+                  </div>
+
+                  <label className="inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full bg-zinc-100 px-4 text-xs font-bold text-zinc-950 transition hover:bg-white">
+                    <Upload size={15} />
+                    <span>Enviar mídia</span>
+                    <input
+                      type="file"
+                      accept="image/*,video/*,.pdf,.zip"
+                      className="hidden"
+                      onChange={uploadMedia}
+                    />
+                  </label>
+                </div>
+
+                {media.length ? (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+                    {media.map((item) => (
+                      <div
+                        key={item.id}
+                        className="unk-liquid-tile overflow-hidden rounded-2xl"
+                      >
+                        {item.file_type === "image" ? (
+                          <img
+                            src={item.file_url}
+                            alt={item.file_name}
+                            className="h-32 w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-32 w-full items-center justify-center bg-white/[0.04] text-zinc-300">
+                            <FileText size={26} />
+                          </div>
+                        )}
+                        <div className="p-3">
+                          <strong className="block truncate text-xs font-semibold text-white">
+                            {item.file_name}
+                          </strong>
+                          <span className="mt-0.5 block text-[11px] capitalize text-zinc-400">
+                            {item.category}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="flex min-h-[200px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center">
+                    <ImageIcon size={26} className="text-zinc-400" />
+                    <strong className="text-sm font-semibold text-white">
+                      Seu presskit começa aqui
+                    </strong>
+                    <span className="text-xs text-zinc-400">
+                      Envie fotos, logos, vídeos e materiais do DJ.
+                    </span>
+                    <label className="mt-2 inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.12]">
+                      <span>Escolher primeiro arquivo</span>
+                      <Upload size={14} />
                       <input
                         type="file"
                         accept="image/*,video/*,.pdf,.zip"
+                        className="hidden"
                         onChange={uploadMedia}
                       />
                     </label>
                   </div>
-                  {media.length ? (
-                    <div className="dj-media-grid">
-                      {media.map((item) => (
-                        <div className="dj-media-card" key={item.id}>
-                          {item.file_type === "image" ? (
-                            <img src={item.file_url} alt={item.file_name} />
-                          ) : (
-                            <div className="media-file-icon">
-                              <FileText size={24} />
-                            </div>
-                          )}
-                          <div>
-                            <strong>{item.file_name}</strong>
-                            <span>{item.category}</span>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="dj-empty">
-                      <ImageIcon size={25} />
-                      <strong>Seu presskit começa aqui</strong>
-                      <span>Envie fotos, logos, vídeos e materiais do DJ.</span>
-                      <label className="text-button">
-                        Escolher primeiro arquivo <Upload size={14} />
-                        <input
-                          type="file"
-                          accept="image/*,video/*,.pdf,.zip"
-                          onChange={uploadMedia}
-                        />
-                      </label>
-                    </div>
-                  )}
-                </div>
-              )}
-              {tab === "agenda" && (
-                <div className="dj-agenda-content">
-                  <div className="media-toolbar">
-                    <div>
-                      <h3>Agenda de {getDjName(selectedDj)}</h3>
-                      <p>Shows cadastrados no workspace.</p>
-                    </div>
-                    <CalendarPlus size={21} className="accent-icon" />
-                  </div>
-                  <form className="event-form" onSubmit={addEvent}>
-                    <input
-                      required
-                      placeholder="Nome do evento"
-                      value={eventForm.event_name}
-                      onChange={(event) =>
-                        setEventForm({ ...eventForm, event_name: event.target.value })
-                      }
-                    />
-                    <input
-                      required
-                      type="date"
-                      value={eventForm.event_date}
-                      onChange={(event) =>
-                        setEventForm({ ...eventForm, event_date: event.target.value })
-                      }
-                    />
-                    <input
-                      placeholder="Local"
-                      value={eventForm.location}
-                      onChange={(event) =>
-                        setEventForm({ ...eventForm, location: event.target.value })
-                      }
-                    />
-                    <input
-                      type="number"
-                      min="0"
-                      placeholder="Cachê"
-                      value={eventForm.fee}
-                      onChange={(event) => setEventForm({ ...eventForm, fee: event.target.value })}
-                    />
-                    <button className="primary-button" type="submit">
-                      <Plus size={15} /> Adicionar
-                    </button>
-                  </form>
-                  <div className="dj-event-list">
-                    {events.length ? (
-                      events.map((item) => (
-                        <div className="dj-event-item" key={item.id}>
-                          <div className="event-date-large">
-                            <strong>{formatDate(item.event_date).split(" ")[0]}</strong>
-                            <span>{formatDate(item.event_date).split(" ")[1]}</span>
-                          </div>
-                          <div>
-                            <strong>{item.event_name}</strong>
-                            <span>{item.location || "Local a confirmar"}</span>
-                          </div>
-                          <div className="event-fee">
-                            {formatMoney(item.cache_value)}
-                            <small>{getStatusLabel(item.status)}</small>
-                          </div>
-                        </div>
-                      ))
-                    ) : (
-                      <div className="dj-empty">
-                        <CalendarDays size={25} />
-                        <strong>Agenda ainda vazia</strong>
-                        <span>Cadastre o primeiro evento deste DJ.</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-              {tab === "share" && (
-                <div className="share-panel">
-                  <div className="share-icon">
-                    <Share2 size={22} />
-                  </div>
-                  <h3>Presskit público</h3>
-                  <p>
-                    Crie um link temporário para produtores acessarem o material de{" "}
-                    {getDjName(selectedDj)}.
-                  </p>
-                  <div className="share-options">
-                    <span>
-                      <Check size={14} /> Fotos e presskit
-                    </span>
-                    <span>
-                      <Check size={14} /> Link com validade de 7 dias
-                    </span>
-                  </div>
-                  <button className="primary-button" onClick={() => void createShareLink()}>
-                    <Share2 size={15} /> Gerar link seguro
-                  </button>
-                  {shareUrl && (
-                    <div className="share-result">
-                      <div>
-                        <span>Link pronto para compartilhar</span>
-                        <strong>{shareUrl}</strong>
-                      </div>
-                      <button onClick={() => void copyShareLink()}>
-                        <Copy size={15} /> {copied ? "Copiado" : "Copiar"}
-                      </button>
-                      <a
-                        href={shareUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        aria-label="Abrir presskit"
-                      >
-                        <ExternalLink size={15} />
-                      </a>
-                    </div>
-                  )}
-                </div>
-              )}
-            </>
-          ) : (
-            !isLoading && (
-              <div className="dj-empty">
-                <ImageIcon size={25} />
-                <strong>Nenhum DJ cadastrado</strong>
-                <span>Cadastre um DJ para ver as informações aqui.</span>
-                <button className="primary-button" onClick={openCreateForm}>
-                  <Plus size={15} /> Cadastrar DJ
-                </button>
+                )}
               </div>
-            )
-          )}
-        </section>
-      </div>
+            )}
+
+            {/* Aba: Agenda */}
+            {tab === "agenda" && (
+              <div className="p-5 sm:p-6">
+                <div className="mb-5 flex items-center justify-between gap-3">
+                  <div>
+                    <h3 className="text-base font-bold text-white">
+                      Agenda de {getDjName(selectedDj)}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-zinc-400">
+                      Shows cadastrados no workspace.
+                    </p>
+                  </div>
+                  <CalendarPlus size={20} className="text-zinc-300" />
+                </div>
+
+                <form
+                  className="mb-5 grid grid-cols-1 items-center gap-2.5 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_0.8fr_auto]"
+                  onSubmit={addEvent}
+                >
+                  <input
+                    required
+                    placeholder="Nome do evento"
+                    value={eventForm.event_name}
+                    onChange={(event) =>
+                      setEventForm({ ...eventForm, event_name: event.target.value })
+                    }
+                    className="unk-liquid-input h-10 rounded-xl px-3 text-xs"
+                  />
+                  <input
+                    required
+                    type="date"
+                    value={eventForm.event_date}
+                    onChange={(event) =>
+                      setEventForm({ ...eventForm, event_date: event.target.value })
+                    }
+                    className="unk-liquid-input h-10 rounded-xl px-3 text-xs"
+                  />
+                  <input
+                    placeholder="Local"
+                    value={eventForm.location}
+                    onChange={(event) =>
+                      setEventForm({ ...eventForm, location: event.target.value })
+                    }
+                    className="unk-liquid-input h-10 rounded-xl px-3 text-xs"
+                  />
+                  <input
+                    type="number"
+                    min="0"
+                    placeholder="Cachê"
+                    value={eventForm.fee}
+                    onChange={(event) => setEventForm({ ...eventForm, fee: event.target.value })}
+                    className="unk-liquid-input h-10 rounded-xl px-3 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 transition hover:bg-white sm:col-span-2 lg:col-span-1"
+                  >
+                    <Plus size={15} />
+                    <span>Adicionar</span>
+                  </button>
+                </form>
+
+                <div className="space-y-2">
+                  {events.length ? (
+                    events.map((item) => {
+                      const [day, month] = formatDate(item.event_date).split(" ");
+                      return (
+                        <div
+                          key={item.id}
+                          className="unk-liquid-tile flex items-center justify-between gap-3 rounded-2xl p-3"
+                        >
+                          <div className="flex min-w-0 items-center gap-3.5">
+                            <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-zinc-100 text-zinc-950">
+                              <strong className="text-sm font-extrabold leading-none">{day}</strong>
+                              <span className="mt-0.5 text-[9px] font-bold uppercase">
+                                {month}
+                              </span>
+                            </div>
+                            <div className="min-w-0">
+                              <strong className="block truncate text-sm font-semibold text-white">
+                                {item.event_name}
+                              </strong>
+                              <span className="block truncate text-xs text-zinc-400">
+                                {item.location || "Local a confirmar"}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="shrink-0 text-right">
+                            <span className="block text-sm font-bold text-white">
+                              {formatMoney(item.cache_value)}
+                            </span>
+                            <small className="block text-[11px] text-zinc-400">
+                              {getStatusLabel(item.status)}
+                            </small>
+                          </div>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <div className="flex min-h-[180px] flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] p-6 text-center">
+                      <CalendarDays size={25} className="text-zinc-400" />
+                      <strong className="text-sm font-semibold text-white">
+                        Agenda ainda vazia
+                      </strong>
+                      <span className="text-xs text-zinc-400">
+                        Cadastre o primeiro evento deste DJ.
+                      </span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* Aba: Link público */}
+            {tab === "share" && (
+              <div className="mx-auto flex max-w-xl flex-col items-center p-6 text-center sm:p-8">
+                <div className="unk-liquid-tile flex h-12 w-12 items-center justify-center rounded-2xl text-zinc-100">
+                  <Share2 size={20} />
+                </div>
+                <h3 className="mt-4 text-xl font-bold text-white">Presskit público</h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                  Crie um link temporário para produtores acessarem o material de{" "}
+                  {getDjName(selectedDj)}.
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-xs text-zinc-300">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check size={14} className="text-emerald-400" />
+                    Fotos e presskit
+                  </span>
+                  <span className="inline-flex items-center gap-1.5">
+                    <Check size={14} className="text-emerald-400" />
+                    Link com validade de 7 dias
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => void createShareLink()}
+                  className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 transition hover:bg-white"
+                >
+                  <Share2 size={15} />
+                  <span>Gerar link seguro</span>
+                </button>
+
+                {shareUrl && (
+                  <div className="unk-liquid-tile mt-6 flex w-full items-center gap-3 rounded-2xl p-3 text-left">
+                    <div className="min-w-0 flex-1">
+                      <span className="block font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                        Link pronto para compartilhar
+                      </span>
+                      <strong className="mt-0.5 block truncate text-xs font-semibold text-white">
+                        {shareUrl}
+                      </strong>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => void copyShareLink()}
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3 text-xs font-semibold text-white transition hover:bg-white/[0.12]"
+                    >
+                      <Copy size={14} />
+                      <span>{copied ? "Copiado" : "Copiar"}</span>
+                    </button>
+
+                    <a
+                      href={shareUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Abrir presskit"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-white transition hover:bg-white/[0.12]"
+                    >
+                      <ExternalLink size={14} />
+                    </a>
+                  </div>
+                )}
+              </div>
+            )}
+          </>
+        ) : (
+          !isLoading && (
+            <div className="flex min-h-[260px] flex-col items-center justify-center gap-2 p-8 text-center">
+              <ImageIcon size={28} className="text-zinc-400" />
+              <strong className="text-base font-semibold text-white">Nenhum DJ cadastrado</strong>
+              <span className="text-xs text-zinc-400">
+                Cadastre um DJ para ver as informações aqui.
+              </span>
+              <button
+                type="button"
+                onClick={openCreateForm}
+                className="mt-3 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 transition hover:bg-white"
+              >
+                <Plus size={15} />
+                <span>Cadastrar DJ</span>
+              </button>
+            </div>
+          )
+        )}
+      </section>
+
+      {/* Modal de cadastro / edição */}
       {isFormOpen && (
         <div className="modal-backdrop">
           <form className="dj-form-modal dj-form-modal-modern" onSubmit={saveDj}>

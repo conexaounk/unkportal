@@ -5,11 +5,16 @@ import {
   CalendarDays,
   CheckCircle2,
   Clock3,
+  Disc3,
+  Headphones,
   Loader2,
   LogOut,
   MapPin,
+  Plus,
   Send,
   Sparkles,
+  Wallet,
+  X,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -98,7 +103,7 @@ function getEventDateParts(value: string) {
   const date = new Date(`${value.slice(0, 10)}T12:00:00`);
   return {
     day: date.toLocaleDateString("pt-BR", { day: "2-digit" }),
-    month: date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", ""),
+    month: date.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "").toUpperCase(),
   };
 }
 
@@ -124,31 +129,70 @@ function formatCurrency(value: number) {
   }).format(value);
 }
 
+function buildMonthCalendar(reference: Date) {
+  const year = reference.getFullYear();
+  const month = reference.getMonth();
+  const firstDayOfMonth = new Date(year, month, 1);
+  const lastDayOfMonth = new Date(year, month + 1, 0);
+  const startWeekday = firstDayOfMonth.getDay();
+  const totalDays = lastDayOfMonth.getDate();
+  const todayKey = localDateKey(reference);
+
+  const cells: Array<{
+    key: string;
+    day: number | null;
+    dateKey: string | null;
+    isToday: boolean;
+  }> = [];
+
+  for (let i = 0; i < startWeekday; i += 1) {
+    cells.push({ key: `empty-start-${i}`, day: null, dateKey: null, isToday: false });
+  }
+
+  for (let day = 1; day <= totalDays; day += 1) {
+    const cellDate = new Date(year, month, day);
+    const dateKey = localDateKey(cellDate);
+    cells.push({
+      key: dateKey,
+      day,
+      dateKey,
+      isToday: dateKey === todayKey,
+    });
+  }
+
+  const trailing = (7 - (cells.length % 7)) % 7;
+  for (let i = 0; i < trailing; i += 1) {
+    cells.push({ key: `empty-end-${i}`, day: null, dateKey: null, isToday: false });
+  }
+
+  const monthLabel = new Intl.DateTimeFormat("pt-BR", {
+    month: "long",
+    year: "numeric",
+  }).format(reference);
+
+  return { monthLabel, cells };
+}
+
 function ProfileAvatarButton({
   member,
   onClick,
-  large = false,
-  darkBorder = false,
+  size = "md",
 }: {
   member: DashboardMember;
   onClick: (id: string) => void;
-  large?: boolean;
-  darkBorder?: boolean;
+  size?: "sm" | "md";
 }) {
+  const dimensions = size === "sm" ? "h-8 w-8 text-[10px]" : "h-10 w-10 text-xs";
   return (
     <button
       type="button"
       title={`Abrir perfil de ${member.name}`}
       aria-label={`Abrir perfil de ${member.name}`}
       onClick={() => onClick(member.id)}
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border font-bold transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
-        darkBorder
-          ? "border-zinc-900/20 bg-zinc-900 text-white hover:border-zinc-900/50"
-          : "border-white/25 bg-zinc-800 text-white hover:border-white/60"
-      } ${large ? "h-11 w-11 text-sm" : "h-9 w-9 text-xs"}`}
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-zinc-950 bg-zinc-800 font-bold text-white shadow-md transition hover:z-20 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${dimensions}`}
     >
       {member.avatarUrl ? (
-        <img src={member.avatarUrl} alt="" className="h-full w-full object-cover" />
+        <img src={member.avatarUrl} alt={member.name} className="h-full w-full object-cover" />
       ) : (
         initials(member.name)
       )}
@@ -175,7 +219,7 @@ function useElementSize() {
 }
 
 /**
- * Recorte simples no canto inferior direito (usado nos 3 cards superiores)
+ * Recorte inferior direito dos 3 cards superiores
  */
 function bottomRightNotchPath(
   width: number,
@@ -204,9 +248,9 @@ function bottomRightNotchPath(
 }
 
 /**
- * Recorte duplo na base (formato de "T" invertido / degrau):
- * - Recorte inferior esquerdo para o card do Assistente UNK
- * - Recorte inferior direito para a pílula vertical de envio
+ * Recorte duplo na base do card maior em destaque:
+ * - Recorte inferior esquerdo: Chat com a IA (Assistente UNK)
+ * - Recorte inferior direito: Pílula vertical com ações de envio/agenda
  */
 function steppedAgendaPath(
   width: number,
@@ -240,53 +284,60 @@ function steppedAgendaPath(
   ].join(" ");
 }
 
-/**
- * Card com recorte inferior direito. No wireframe a pílula ocupa ~metade da
- * largura do card, então a largura do recorte é proporcional (com mínimo/máximo).
- */
 function NotchCard({
   children,
   className = "",
+  gradientId,
   notch,
-  notchRadius = 14,
-  notchWidthRatio = 0.52,
+  notchRadius = 16,
+  notchWidthRatio = 0.36,
   notchContent,
 }: {
   children: ReactNode;
   className?: string;
+  gradientId: string;
   notch: { width: number; height: number };
   notchRadius?: number;
   notchWidthRatio?: number;
   notchContent: ReactNode;
 }) {
   const [ref, { width, height }] = useElementSize();
-  const notchWidth = Math.round(Math.min(Math.max(notch.width, width * notchWidthRatio), 280));
+  const notchWidth = Math.round(Math.min(Math.max(notch.width, width * notchWidthRatio), 165));
   const path =
     width > 0 && height > 0
-      ? bottomRightNotchPath(width, height, 24, notchWidth, notch.height, notchRadius)
+      ? bottomRightNotchPath(width, height, 28, notchWidth, notch.height, notchRadius)
       : "";
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
+    <div ref={ref} className={`group relative ${className}`}>
       {path && (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 backdrop-blur-xl"
-          style={{ clipPath: `path('${path}')` }}
+          className="pointer-events-none absolute inset-0 backdrop-blur-[28px] backdrop-saturate-[140%]"
+          style={{
+            clipPath: `path('${path}')`,
+            filter: "drop-shadow(0 18px 34px rgba(0, 0, 0, 0.55))",
+          }}
         >
           <svg width={width} height={height} className="absolute inset-0">
+            <defs>
+              <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1d1d20" />
+                <stop offset="100%" stopColor="#0f0f11" />
+              </linearGradient>
+            </defs>
             <path
               d={path}
-              fill="rgba(255,255,255,0.10)"
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth={1.75}
+              fill={`url(#${gradientId})`}
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth={1.25}
             />
           </svg>
         </div>
       )}
-      <div className="relative z-10 h-full overflow-hidden rounded-[24px]">{children}</div>
+      <div className="relative z-10 h-full overflow-hidden rounded-[28px]">{children}</div>
       <div
-        className="absolute bottom-0 right-0 z-10 pt-1.5 pl-1.5"
+        className="absolute bottom-0 right-0 z-10 pl-2 pt-2"
         style={{ width: notchWidth, height: notch.height }}
       >
         {notchContent}
@@ -295,147 +346,145 @@ function NotchCard({
   );
 }
 
-function SummaryCard({
-  label,
-  count,
+function TopSummaryCard({
+  gradientId,
+  icon,
+  badgeText,
+  eyebrow,
+  title,
+  subtitle,
   actionLabel,
-  onClick,
-  members = [],
+  onAction,
+  members,
   onMemberClick,
   paymentItems,
-  avatarOnly = false,
-  hideSummary = false,
+  showAllPayments,
 }: {
-  label: string;
-  count: number;
+  gradientId: string;
+  icon: ReactNode;
+  badgeText: string;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
   actionLabel: string;
-  onClick?: () => void;
+  onAction: () => void;
   members?: DashboardMember[];
   onMemberClick?: (id: string) => void;
   paymentItems?: DashboardPayment[];
-  avatarOnly?: boolean;
-  hideSummary?: boolean;
+  showAllPayments?: boolean;
 }) {
-  const [showAllPayments, setShowAllPayments] = useState(false);
-  const handleActionClick = paymentItems
-    ? () => setShowAllPayments((showAll) => !showAll)
-    : onClick;
-
   return (
     <NotchCard
-      notch={{ width: 136, height: 44 }}
-      className="dashboard-card-lift h-[180px] lg:h-[clamp(180px,26vh,260px)]"
+      gradientId={gradientId}
+      notch={{ width: 118, height: 44 }}
+      className="h-[205px] transition-transform duration-200 hover:-translate-y-0.5 lg:h-[220px]"
       notchContent={
-        handleActionClick ? (
-          <button
-            type="button"
-            onClick={handleActionClick}
-            aria-expanded={paymentItems ? showAllPayments : undefined}
-            className="flex h-full w-full items-center justify-center rounded-full bg-zinc-200 px-3 text-[11px] font-bold text-zinc-900 shadow-sm transition hover:bg-white"
-          >
-            {actionLabel}
-          </button>
-        ) : (
-          <span className="flex h-full w-full items-center justify-center rounded-full bg-zinc-200 px-3 text-[11px] font-bold text-zinc-900">
-            {actionLabel}
-          </span>
-        )
+        <button
+          type="button"
+          onClick={onAction}
+          className="flex h-full w-full items-center justify-center gap-1 rounded-full bg-zinc-100 px-3 text-[11px] font-bold text-zinc-950 shadow-md transition hover:bg-white"
+        >
+          <span>{actionLabel}</span>
+          <ArrowUpRight className="h-3.5 w-3.5" />
+        </button>
       }
     >
-      {avatarOnly ? (
-        onMemberClick && (
-          <div className="flex h-full w-full items-center justify-center p-4 pb-12">
-            <div className="flex max-h-full flex-wrap items-center justify-center gap-1 overflow-y-auto py-1">
-              {members.map((member) => (
-                <ProfileAvatarButton
-                  key={member.id}
-                  member={member}
-                  onClick={onMemberClick}
-                  large
-                />
-              ))}
-            </div>
-          </div>
-        )
-      ) : (
-        <div className="relative flex h-full flex-col justify-between p-4 pb-12">
-          {!hideSummary && (
-            <div className="flex items-center justify-between">
-              <span className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-300">
-                {label}
-              </span>
-              <strong className="font-mono text-lg tabular-nums text-white">{count}</strong>
-            </div>
-          )}
+      <div className="relative flex h-full flex-col justify-between p-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="unk-liquid-tile flex h-9 w-9 items-center justify-center rounded-xl text-zinc-100">
+            {icon}
+          </span>
+          <span className="inline-flex items-center rounded-full border border-white/10 bg-white/[0.05] px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-200">
+            {badgeText}
+          </span>
+        </div>
 
-          {paymentItems && (
-            <div className="mt-1 w-full space-y-0.5 text-left">
+        {members && onMemberClick ? (
+          <div className="my-1 flex items-center gap-1.5 overflow-x-auto py-0.5">
+            {members.length > 0 ? (
+              <div className="flex items-center -space-x-2">
+                {members.slice(0, 7).map((member) => (
+                  <ProfileAvatarButton key={member.id} member={member} onClick={onMemberClick} />
+                ))}
+                {members.length > 7 && (
+                  <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-zinc-950 bg-zinc-800 text-[11px] font-bold text-zinc-200">
+                    +{members.length - 7}
+                  </span>
+                )}
+              </div>
+            ) : (
+              <span className="text-xs text-zinc-400">Nenhum registro ainda</span>
+            )}
+          </div>
+        ) : (
+          paymentItems && (
+            <div className="my-1 space-y-1.5 overflow-y-auto pr-1">
               {paymentItems.slice(0, showAllPayments ? paymentItems.length : 2).map((payment) => (
                 <div
                   key={payment.id}
-                  className="flex min-h-4 items-center justify-between gap-1.5 rounded-lg bg-zinc-950/45 px-2 py-0.5 text-[9px] leading-tight"
+                  className="unk-liquid-tile flex items-center justify-between gap-2 rounded-xl px-2.5 py-1 text-[10px]"
                 >
                   <span className="min-w-0 truncate font-medium text-zinc-100">
                     {payment.event_name}
                   </span>
-                  <span className="shrink-0 whitespace-nowrap text-[9px] text-zinc-300">
+                  <span className="shrink-0 whitespace-nowrap text-zinc-300">
                     {getPaymentStatus(payment.payment_status)} ·{" "}
-                    <strong className="font-semibold text-amber-200">
+                    <strong className="font-semibold text-amber-300">
                       {payment.cache_value !== null ? formatCurrency(payment.cache_value) : "—"}
                     </strong>
                   </span>
                 </div>
               ))}
               {paymentItems.length === 0 && (
-                <p className="py-3 text-center text-[11px] text-zinc-300">
-                  Nenhum pagamento pendente
-                </p>
+                <p className="text-xs text-zinc-400">Nenhum pagamento pendente</p>
               )}
             </div>
-          )}
+          )
+        )}
+
+        <div className="max-w-[65%]">
+          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+            {eyebrow}
+          </p>
+          <h2 className="mt-0.5 truncate text-base font-bold tracking-tight text-white">{title}</h2>
+          <p className="mt-0.5 truncate text-[11px] text-zinc-400">{subtitle}</p>
         </div>
-      )}
+      </div>
     </NotchCard>
   );
 }
 
 /**
- * Container composto da seção inferior esquerda (ocupa 2 das 3 colunas):
- * - Card principal com recorte duplo na base ("Agenda do dia")
- * - Card do "Assistente UNK" quase na largura toda, no recorte inferior esquerdo
- * - Pílula vertical ALTA e estreita no recorte inferior direito (botão Send)
- * - Entre os dois recortes sobra só uma "perna" fina do card principal (como no wireframe)
- *
- * O modo desktop depende só da largura medida do container (não de breakpoint de
- * viewport), para o fundo recortado e o posicionamento absoluto nunca divergirem.
+ * Card maior em destaque (Agenda & Pendências de compromissos):
+ * - Recorte inferior esquerdo: Chat com a IA (Assistente UNK)
+ * - Recorte inferior direito: Pílula vertical com envio para IA + atalho da agenda
  */
-function AgendaCompositeSection({
+function AgendaFeaturedCompositeCard({
   mainContent,
-  assistantContent,
-  onSendClick,
+  aiChatContent,
+  rightVerticalPill,
   className = "",
 }: {
   mainContent: ReactNode;
-  assistantContent: ReactNode;
-  onSendClick: () => void;
+  aiChatContent: ReactNode;
+  rightVerticalPill: ReactNode;
   className?: string;
 }) {
   const [ref, { width, height }] = useElementSize();
-  const isDesktop = width >= 420;
+  const isDesktop = width >= 440;
 
-  const notchRadius = 12;
-  const rightPillWidth = 66;
-  const legWidth = notchRadius * 2 + 8; // perna fina entre o assistente e a pílula
-  const rightPillHeight = Math.min(240, Math.max(120, height * 0.42)); // ~45% do card no wireframe
-  const leftBoxHeight = Math.min(136, Math.max(100, height * 0.24)); // ~24% do card no wireframe
-  const leftBoxWidth = Math.max(240, width - rightPillWidth - legWidth);
+  const notchRadius = 16;
+  const rightPillWidth = 58;
+  const rightPillHeight = Math.min(200, Math.max(146, height * 0.44));
+  const leftBoxHeight = Math.min(134, Math.max(112, height * 0.29));
+  const leftBoxWidth = Math.max(250, width - rightPillWidth - 36);
 
   const path =
     isDesktop && width > 0 && height > 0
       ? steppedAgendaPath(
           width,
           height,
-          24,
+          28,
           leftBoxWidth,
           leftBoxHeight,
           rightPillWidth,
@@ -447,44 +496,56 @@ function AgendaCompositeSection({
   return (
     <div
       ref={ref}
-      className={`dashboard-card-lift dashboard-agenda relative min-h-[540px] lg:min-h-[clamp(500px,56vh,660px)] ${
+      className={`relative min-h-[430px] lg:min-h-[450px] ${
         isDesktop ? "block" : "flex flex-col gap-3"
       } ${className}`}
     >
-      {/* Fundo recortado do card principal ("Agenda do dia") */}
       {path ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 backdrop-blur-xl"
-          style={{ clipPath: `path('${path}')` }}
+          className="pointer-events-none absolute inset-0 backdrop-blur-[28px] backdrop-saturate-[140%]"
+          style={{
+            clipPath: `path('${path}')`,
+            filter: "drop-shadow(0 22px 40px rgba(0, 0, 0, 0.6))",
+          }}
         >
           <svg width={width} height={height} className="absolute inset-0">
+            <defs>
+              <linearGradient id="agenda-liquid-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1d1d20" />
+                <stop offset="100%" stopColor="#0f0f11" />
+              </linearGradient>
+            </defs>
             <path
               d={path}
-              fill="rgba(255,255,255,0.10)"
-              stroke="rgba(255,255,255,0.22)"
-              strokeWidth={1.75}
+              fill="url(#agenda-liquid-grad)"
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth={1.25}
             />
           </svg>
         </div>
       ) : (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 rounded-[24px] border border-white/20 bg-white/[0.10] backdrop-blur-xl"
+          className="unk-liquid-glass pointer-events-none absolute inset-0 rounded-[28px]"
         />
       )}
 
-      {/* Conteúdo principal ("Agenda do dia") */}
+      {/* Conteúdo da Agenda & Pendências de compromissos */}
       <div
-        className="dashboard-agenda-content relative z-10 p-5 sm:p-6"
-        style={isDesktop ? { paddingBottom: leftBoxHeight + 16 } : undefined}
+        className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6"
+        style={
+          isDesktop
+            ? { paddingBottom: leftBoxHeight + 20, paddingRight: rightPillWidth + 18 }
+            : undefined
+        }
       >
         {mainContent}
       </div>
 
-      {/* Assistente UNK: encaixado no recorte inferior esquerdo */}
+      {/* Recorte inferior esquerdo: Chat com a IA (estilo liquid claro como na referência) */}
       <div
-        className={`relative z-10 rounded-[22px] border border-white/20 bg-white/[0.12] p-3.5 backdrop-blur-xl ${
+        className={`relative z-10 flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
           isDesktop ? "absolute bottom-0 left-0" : "mx-3"
         }`}
         style={
@@ -496,12 +557,12 @@ function AgendaCompositeSection({
             : undefined
         }
       >
-        {assistantContent}
+        {aiChatContent}
       </div>
 
-      {/* Pílula vertical alta encaixada no recorte inferior direito */}
+      {/* Recorte inferior direito: Pílula vertical */}
       <div
-        className={`z-10 ${isDesktop ? "absolute bottom-0 right-0 pl-2 pt-2" : "relative mx-3 mb-3 h-12"}`}
+        className={`z-10 ${isDesktop ? "absolute bottom-0 right-0 pl-2 pt-2" : "mx-3 mb-3"}`}
         style={
           isDesktop
             ? {
@@ -511,14 +572,9 @@ function AgendaCompositeSection({
             : undefined
         }
       >
-        <button
-          type="button"
-          onClick={onSendClick}
-          aria-label="Consultar dados do workspace"
-          className="flex h-full w-full items-center justify-center rounded-full bg-zinc-200 text-zinc-900 shadow-md transition hover:bg-white"
-        >
-          <Send className="h-5 w-5" />
-        </button>
+        <div className="flex h-full w-full flex-row items-center justify-around rounded-full border border-white/40 bg-zinc-100/95 py-2 text-zinc-900 shadow-2xl backdrop-blur-xl sm:flex-col">
+          {rightVerticalPill}
+        </div>
       </div>
     </div>
   );
@@ -534,6 +590,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
   const [payments, setPayments] = useState<DashboardPayment[]>([]);
   const [paymentCount, setPaymentCount] = useState(0);
   const [eventCount, setEventCount] = useState(0);
+  const [now, setNow] = useState(() => new Date());
   const [phraseDateKey, setPhraseDateKey] = useState(() => localDateKey(new Date()));
   const [welcomePhrase, setWelcomePhrase] = useState<string | null>(null);
   const [welcomePhraseError, setWelcomePhraseError] = useState("");
@@ -542,16 +599,18 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
   const [loadError, setLoadError] = useState("");
   const [assistantPrompt, setAssistantPrompt] = useState("");
   const [assistantAnswer, setAssistantAnswer] = useState("");
+  const [showAllPayments, setShowAllPayments] = useState(false);
 
+  // Atualiza data e hora do tophead em tempo real
   useEffect(() => {
-    const now = new Date();
-    const nextDay = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-    const timeout = window.setTimeout(
-      () => setPhraseDateKey(localDateKey(new Date())),
-      Math.max(1000, nextDay.getTime() - now.getTime() + 100),
-    );
-    return () => window.clearTimeout(timeout);
-  }, [phraseDateKey]);
+    const interval = window.setInterval(() => {
+      const current = new Date();
+      setNow(current);
+      const nextKey = localDateKey(current);
+      setPhraseDateKey((prev) => (prev === nextKey ? prev : nextKey));
+    }, 15_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -640,7 +699,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
           .eq("user_id", user.id)
           .gte("event_date", today)
           .order("event_date")
-          .limit(3),
+          .limit(12),
         supabase
           .from("admin_events")
           .select("id, event_name, event_date, cache_value, payment_status", {
@@ -754,7 +813,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
   ).trim();
   const greetingName =
     rawGreetingName.charAt(0).toLocaleUpperCase("pt-BR") + rawGreetingName.slice(1);
-  const localHour = new Date().getHours();
+  const localHour = now.getHours();
   const greeting =
     localHour >= 5 && localHour < 12 ? "Bom dia" : localHour < 18 ? "Boa tarde" : "Boa noite";
   const dateLabel = new Intl.DateTimeFormat("pt-BR", {
@@ -762,12 +821,27 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
     day: "2-digit",
     month: "short",
   })
-    .format(new Date())
+    .format(now)
     .replace(".", "");
-  const todayKey = localDateKey(new Date());
+  const timeLabel = now.toLocaleTimeString("pt-BR", {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  const todayKey = localDateKey(now);
   const tasksDueToday = tasks.filter((task) => localDateKey(new Date(task.date)) === todayKey);
   const overdueTasks = tasks.filter((task) => localDateKey(new Date(task.date)) < todayKey);
   const futureTasks = tasks.filter((task) => localDateKey(new Date(task.date)) > todayKey);
+  const pendingCommitments = [...overdueTasks, ...futureTasks];
+
+  const { monthLabel, cells: calendarCells } = buildMonthCalendar(now);
+  const eventsByDate = new Map<string, DashboardEvent[]>();
+  for (const ev of events) {
+    const key = ev.event_date.slice(0, 10);
+    const list = eventsByDate.get(key) ?? [];
+    list.push(ev);
+    eventsByDate.set(key, list);
+  }
 
   async function handleSignOut() {
     if (isSigningOut) return;
@@ -793,7 +867,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
     if (normalized.includes("atras")) {
       setAssistantAnswer(
         overdueTasks.length
-          ? `Tarefas atrasadas: ${overdueTasks.map((task) => task.title).join("; ")}.`
+          ? `Compromissos atrasados: ${overdueTasks.map((task) => task.title).join("; ")}.`
           : "Não há tarefas atrasadas entre os itens carregados da agenda.",
       );
     } else if (normalized.includes("prior")) {
@@ -803,17 +877,17 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
       ].slice(0, 5);
       setAssistantAnswer(
         priorities.length
-          ? `Prioridades encontradas nos seus registros: ${priorities.join("; ")}.`
-          : "Não encontrei tarefas para hoje ou atrasos nos dados carregados.",
+          ? `Prioridades encontradas: ${priorities.join("; ")}.`
+          : "Não encontrei compromissos para hoje ou atrasos nos dados carregados.",
       );
     } else if (
       normalized.includes("resum") ||
       normalized.includes("dia") ||
       normalized.includes("agenda")
     ) {
-      const nextEventNames = events.map((event) => event.event_name);
+      const nextEventNames = events.slice(0, 3).map((event) => event.event_name);
       setAssistantAnswer(
-        `Hoje há ${tasksDueToday.length} tarefa(s) na agenda${
+        `Hoje há ${tasksDueToday.length} compromisso(s) na agenda${
           nextEventNames.length ? ` e os próximos eventos são ${nextEventNames.join(", ")}` : ""
         }.`,
       );
@@ -828,7 +902,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
       );
     } else {
       setAssistantAnswer(
-        "Posso consultar o resumo do dia, tarefas atrasadas ou prioridades da agenda. Use uma das sugestões.",
+        "Posso consultar o resumo do dia, compromissos atrasados ou prioridades da agenda.",
       );
     }
     setAssistantPrompt("");
@@ -841,7 +915,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
           role="status"
           className="unk-liquid-glass flex min-h-24 items-center gap-3 rounded-[28px] p-6"
         >
-          <Loader2 className="h-5 w-5 animate-spin text-sky-400" />
+          <Loader2 className="h-5 w-5 animate-spin text-zinc-200" />
           <span className="text-sm text-zinc-300">Carregando dados do workspace...</span>
         </div>
       </div>
@@ -863,82 +937,100 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
   }
 
   return (
-    <div className="dashboard-page relative min-h-full overflow-x-hidden bg-transparent p-3 text-zinc-100 sm:p-5 lg:p-6">
-      <div className="dashboard-content mx-auto flex max-w-[1440px] flex-col gap-3">
-        {/* Topo: pílula de saudação à esquerda + cápsula [ pílula ] ( o ) ( o ) à direita */}
-        <header className="dashboard-header flex flex-col justify-between gap-3 lg:flex-row lg:items-center">
-          <div className="flex min-w-0 flex-1 items-center gap-3 px-1 py-1">
-            <h1 className="inline-flex h-9 min-w-0 max-w-full shrink items-center rounded-full bg-zinc-200 px-5 text-sm font-bold tracking-tight text-zinc-900">
-              <span className="truncate">
+    <div className="relative min-h-full overflow-x-hidden bg-transparent p-3 text-zinc-100">
+      <div className="mx-auto flex min-h-[calc(100vh-24px)] max-w-[1440px] flex-col gap-3 rounded-[32px] border border-white/[0.05] bg-[#0a0a0b] p-3">
+        {/* TOPBAR: Saudação à esquerda + Data/Hora do dia e botões circulares à direita */}
+        <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+              VISÃO GERAL · {dateLabel.toUpperCase()}
+            </p>
+            <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <h1 className="text-2xl font-extrabold tracking-tight text-white">
                 {greeting}, {greetingName}
-              </span>
-            </h1>
-            {welcomePhrase ? (
-              <p
-                className="line-clamp-1 min-w-0 text-xs text-zinc-300 sm:text-sm"
-                style={{ fontFamily: "'Segoe Script', 'Brush Script MT', cursive" }}
-              >
-                {welcomePhrase}
-              </p>
-            ) : (
-              welcomePhraseError && (
-                <p role="status" className="text-xs text-rose-300">
-                  {welcomePhraseError}
-                </p>
-              )
-            )}
+              </h1>
+              {welcomePhrase ? (
+                <span className="line-clamp-1 text-xs text-zinc-400">{welcomePhrase}</span>
+              ) : (
+                welcomePhraseError && (
+                  <span role="status" className="text-xs text-rose-300">
+                    {welcomePhraseError}
+                  </span>
+                )
+              )}
+            </div>
           </div>
 
-          <div className="flex items-center justify-between gap-2 rounded-full border border-white/20 bg-zinc-900/90 p-1.5 sm:justify-start">
-            <div className="flex h-10 flex-1 items-center justify-center gap-2 rounded-full bg-zinc-200 px-5 text-xs font-bold text-zinc-900 sm:flex-none">
-              <CalendarDays className="h-4 w-4 text-zinc-800" />
+          <div className="flex flex-wrap items-center gap-2.5">
+            {/* Data e hora do dia (no lugar do antigo campo da IA) */}
+            <div className="flex h-11 items-center gap-2.5 rounded-full border border-white/[0.05] bg-black/40 px-4 text-xs font-semibold text-zinc-100">
+              <CalendarDays className="h-4 w-4 text-zinc-300" />
               <span className="capitalize">{dateLabel}</span>
+              <span className="text-zinc-500">·</span>
+              <Clock3 className="h-3.5 w-3.5 text-zinc-400" />
+              <span className="font-mono tabular-nums text-white">{timeLabel}</span>
             </div>
+
             <button
               type="button"
               title="Abrir agenda"
               aria-label="Abrir agenda"
               onClick={() => onNavigate("Agenda")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-900 transition hover:bg-white"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-zinc-950 shadow-sm transition hover:bg-amber-50"
             >
               <Bell className="h-4 w-4" />
             </button>
+
             <button
               type="button"
               title={isSigningOut ? "Saindo..." : "Sair"}
               aria-label={isSigningOut ? "Saindo..." : "Sair"}
               disabled={isSigningOut}
               onClick={() => void handleSignOut()}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-900 transition hover:bg-white disabled:opacity-50"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-200 text-zinc-950 shadow-sm transition hover:bg-rose-100 disabled:opacity-50"
             >
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        {/* Linha 1: 3 colunas iguais, cada card com recorte inferior direito (pílula ~metade da largura) */}
-        <section
-          aria-label="Resumo do workspace"
-          className="dashboard-summary grid grid-cols-1 gap-3 md:grid-cols-3"
-        >
-          <SummaryCard
-            label="DJs no casting"
-            count={djs.length}
-            actionLabel="Ver DJs"
-            avatarOnly
+        {/* LINHA 1: 3 cards superiores Liquid Glass com recorte inferior direito */}
+        <section aria-label="Resumo do workspace" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <TopSummaryCard
+            gradientId="liquid-card-djs"
+            icon={<Headphones className="h-4 w-4 text-zinc-100" />}
+            badgeText={`${djs.length} DJS`}
+            eyebrow="CASTING ATIVO"
+            title="DJs no casting"
+            subtitle={
+              djs.length ? djs.slice(0, 2).map(getDjName).join(" · ") : "Nenhum DJ cadastrado"
+            }
+            actionLabel="Detalhes"
+            onAction={() => onNavigate("DJs")}
             members={djs.map((dj) => ({
               id: dj.id,
               name: getDjName(dj),
               avatarUrl: dj.avatar_url,
             }))}
             onMemberClick={onOpenDj}
-            onClick={() => onNavigate("DJs")}
           />
-          <SummaryCard
-            label="Artistas acompanhados"
-            count={artists.length}
-            actionLabel="Ver artistas"
-            avatarOnly
+
+          <TopSummaryCard
+            gradientId="liquid-card-artists"
+            icon={<Disc3 className="h-4 w-4 text-zinc-100" />}
+            badgeText={`${artists.length} ARTISTAS`}
+            eyebrow="DESENVOLVIMENTO"
+            title="Artistas acompanhados"
+            subtitle={
+              artists.length
+                ? artists
+                    .slice(0, 2)
+                    .map((artist) => artist.artist_name)
+                    .join(" · ")
+                : "Nenhum artista acompanhado"
+            }
+            actionLabel="Detalhes"
+            onAction={() => onNavigate("Artistas")}
             members={artists.map((artist) => ({
               id: artist.id,
               name: artist.artist_name,
@@ -950,41 +1042,47 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                 params: { intakeId: id },
               })
             }
-            onClick={() => onNavigate("Artistas")}
           />
-          <SummaryCard
-            label="Pendências financeiras"
-            count={paymentCount}
-            actionLabel="Ver pendências"
-            hideSummary
+
+          <TopSummaryCard
+            gradientId="liquid-card-payments"
+            icon={<Wallet className="h-4 w-4 text-zinc-100" />}
+            badgeText={`${paymentCount} PENDÊNCIAS`}
+            eyebrow="FINANCEIRO"
+            title="Pendências financeiras"
+            subtitle={
+              paymentCount > 0
+                ? `${paymentCount} evento(s) aguardando quitação`
+                : "Tudo em dia no financeiro"
+            }
+            actionLabel={showAllPayments ? "Resumir" : "Detalhes"}
+            onAction={() => setShowAllPayments((prev) => !prev)}
             paymentItems={payments}
+            showAllPayments={showAllPayments}
           />
         </section>
 
-        {/*
-          Linha 2: MESMO grid de 3 colunas da linha 1 (mesmo gap), então:
-          - Agenda ocupa exatamente as colunas 1-2 (alinha com o fim do 2º card)
-          - Eventos ocupa exatamente a coluna 3 (alinha com o 3º card)
-        */}
-        <main className="dashboard-lower-grid grid grid-cols-1 gap-3 lg:grid-cols-3">
-          <AgendaCompositeSection
+        {/* LINHA 2: 2/3 Agenda & Pendências de compromissos + 1/3 Calendário de eventos */}
+        <main className="grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {/* Card maior em destaque: Minha Agenda & Pendências de tarefas/compromissos */}
+          <AgendaFeaturedCompositeCard
             className="lg:col-span-2"
-            onSendClick={() => answerAssistant(assistantPrompt)}
             mainContent={
-              <div className="dashboard-agenda-main flex flex-col gap-4">
+              <div className="flex h-full flex-col gap-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-300">
-                      Produção &amp; logística
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
+                      COMPROMISSOS &amp; TAREFAS
                     </p>
-                    <h2 className="mt-1 text-xl font-bold tracking-tight text-white">
-                      Agenda do dia
+                    <h2 className="mt-1 text-xl font-bold tracking-tight text-white sm:text-2xl">
+                      Minha agenda &amp; pendências
                     </h2>
                   </div>
+
                   <button
                     type="button"
                     onClick={() => onNavigate("Agenda")}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-zinc-200 px-3.5 py-1.5 text-xs font-bold text-zinc-900 transition hover:bg-white"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-zinc-100 backdrop-blur-md transition hover:bg-white/[0.12]"
                   >
                     Abrir agenda
                     <ArrowUpRight className="h-3.5 w-3.5" />
@@ -992,65 +1090,83 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {/* Coluna 1: Compromissos de hoje */}
                   <div className="space-y-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-zinc-300">
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
                       Hoje · {tasksDueToday.length}
                     </p>
                     {tasksDueToday.slice(0, 4).map((task) => (
                       <div
                         key={task.id}
-                        className="dashboard-task-row flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/15 bg-zinc-950/45 p-3"
+                        className="unk-liquid-tile flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5"
                       >
-                        <div className="flex min-w-0 items-start gap-2.5">
-                          <Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-sky-300" />
-                          <span className="text-sm font-medium text-white">{task.title}</span>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <Clock3 className="h-4 w-4 shrink-0 text-sky-300" />
+                          <span className="truncate text-xs font-medium text-white">
+                            {task.title}
+                          </span>
                         </div>
-                        <span className="ml-6 shrink-0 rounded-md bg-zinc-900 px-2 py-1 text-[11px] font-bold text-zinc-300 sm:ml-0">
+                        <span className="shrink-0 rounded-lg border border-white/10 bg-black/30 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
                           {formatTaskDate(task.date)}
                         </span>
                       </div>
                     ))}
                     {tasksDueToday.length === 0 && (
-                      <div className="flex min-h-32 flex-col items-center justify-center rounded-2xl border border-dashed border-white/20 bg-zinc-950/25 px-4 text-center">
-                        <CheckCircle2 className="mb-2 h-6 w-6 text-emerald-400" />
-                        <strong className="text-sm font-semibold text-white">Dia livre</strong>
-                        <span className="mt-1 text-xs text-zinc-300">
-                          Nenhuma tarefa vence hoje.
+                      <div className="unk-liquid-tile flex min-h-[126px] flex-col items-center justify-center rounded-2xl border-dashed px-4 text-center">
+                        <CheckCircle2 className="mb-2 h-5 w-5 text-emerald-400" />
+                        <strong className="text-xs font-semibold text-white">Dia livre</strong>
+                        <span className="mt-1 text-[11px] text-zinc-400">
+                          Nenhum compromisso vence hoje.
                         </span>
                       </div>
                     )}
                   </div>
 
+                  {/* Coluna 2: Pendências (atrasadas e próximos compromissos a fazer) */}
                   <div className="space-y-2">
-                    <p className="text-[11px] font-bold uppercase tracking-wide text-zinc-300">
-                      Pendências
+                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                      Pendências a fazer · {pendingCommitments.length}
                     </p>
-                    {[...overdueTasks, ...futureTasks].slice(0, 3).map((task) => (
-                      <div
-                        key={task.id}
-                        className="dashboard-task-row flex items-center justify-between gap-2 rounded-2xl border border-white/15 bg-zinc-950/35 px-3 py-2.5"
-                      >
-                        <span className="min-w-0 truncate text-sm text-zinc-100">{task.title}</span>
-                        <span className="shrink-0 text-[11px] font-bold text-zinc-300">
-                          {formatTaskDate(task.date)}
-                        </span>
+                    {pendingCommitments.slice(0, 4).map((task) => {
+                      const isOverdue = localDateKey(new Date(task.date)) < todayKey;
+                      return (
+                        <div
+                          key={task.id}
+                          className="unk-liquid-tile flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5"
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <span
+                              className={`h-2 w-2 shrink-0 rounded-full ${
+                                isOverdue ? "bg-rose-400" : "bg-amber-300"
+                              }`}
+                            />
+                            <span className="truncate text-xs text-zinc-100">{task.title}</span>
+                          </div>
+                          <span
+                            className={`shrink-0 text-[10px] font-semibold ${
+                              isOverdue ? "text-rose-300" : "text-zinc-400"
+                            }`}
+                          >
+                            {formatTaskDate(task.date)}
+                          </span>
+                        </div>
+                      );
+                    })}
+                    {pendingCommitments.length === 0 && (
+                      <div className="unk-liquid-tile flex min-h-[126px] items-center justify-center rounded-2xl border-dashed px-4 text-center text-xs text-zinc-400">
+                        Nenhuma pendência de compromisso registrada.
                       </div>
-                    ))}
-                    {overdueTasks.length === 0 && futureTasks.length === 0 && (
-                      <p className="rounded-2xl border border-dashed border-white/20 bg-zinc-950/25 px-4 py-10 text-center text-sm text-zinc-300">
-                        Nenhuma pendência registrada.
-                      </p>
                     )}
                   </div>
                 </div>
               </div>
             }
-            assistantContent={
-              <div className="flex h-full flex-col justify-between gap-1.5">
+            aiChatContent={
+              <>
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-zinc-900 px-3 py-1 text-[11px] font-bold text-white">
-                      <Sparkles className="h-3.5 w-3.5 text-violet-300" />
+                  <div className="flex min-w-0 items-center gap-1.5">
+                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1 text-[10px] font-bold text-white">
+                      <Sparkles className="h-3 w-3 text-lime-300" />
                       Assistente UNK
                     </span>
                     <div className="hidden flex-wrap gap-1 xl:flex">
@@ -1059,25 +1175,33 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                           key={suggestion}
                           type="button"
                           onClick={() => answerAssistant(suggestion)}
-                          className="rounded-full bg-zinc-950/50 px-2.5 py-0.5 text-[10px] font-medium text-zinc-200 transition hover:bg-zinc-900 hover:text-white"
+                          className="rounded-full bg-zinc-900/10 px-2.5 py-0.5 text-[10px] font-semibold text-zinc-700 transition hover:bg-zinc-900 hover:text-white"
                         >
                           {suggestion}
                         </button>
                       ))}
                     </div>
                   </div>
-                  <span className="shrink-0 text-[10px] font-medium text-zinc-300">
-                    {tasks.length} tarefas
+                  <span className="shrink-0 font-mono text-[10px] font-bold text-zinc-600">
+                    {tasks.length} abertas
                   </span>
                 </div>
 
                 {assistantAnswer ? (
-                  <p
+                  <div
                     role="status"
-                    className="line-clamp-2 rounded-xl bg-zinc-950/60 px-2.5 py-1.5 text-[11px] leading-snug text-zinc-100"
+                    className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900/10 px-3 py-1.5 text-[11px] font-medium leading-snug text-zinc-900"
                   >
-                    {assistantAnswer}
-                  </p>
+                    <p className="line-clamp-2">{assistantAnswer}</p>
+                    <button
+                      type="button"
+                      aria-label="Nova pergunta"
+                      onClick={() => setAssistantAnswer("")}
+                      className="shrink-0 rounded-full p-1 text-zinc-600 hover:bg-zinc-900/15 hover:text-zinc-950"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 ) : (
                   <input
                     value={assistantPrompt}
@@ -1088,132 +1212,194 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                         answerAssistant(assistantPrompt);
                       }
                     }}
-                    aria-label="Pergunte sobre sua agenda"
-                    placeholder="Pergunte sobre agenda, eventos ou pendências..."
-                    className="w-full rounded-xl border border-white/15 bg-zinc-950/55 px-3 py-1.5 text-xs text-white placeholder:text-zinc-400 focus:outline-none focus:ring-1 focus:ring-white/40"
+                    aria-label="Pergunte à IA sobre sua agenda"
+                    placeholder="Pergunte sobre seus compromissos, pendências ou eventos..."
+                    className="w-full rounded-xl border border-zinc-900/15 bg-white/80 px-3 py-1.5 text-xs text-zinc-950 placeholder:text-zinc-500 focus:border-zinc-900/40 focus:outline-none"
                   />
                 )}
-              </div>
+              </>
+            }
+            rightVerticalPill={
+              <>
+                <button
+                  type="button"
+                  title="Enviar pergunta para a IA"
+                  aria-label="Enviar pergunta para a IA"
+                  onClick={() => answerAssistant(assistantPrompt || "Resuma meu dia")}
+                  className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white shadow-sm transition hover:scale-105"
+                >
+                  <Send className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  title="Ver prioridades"
+                  aria-label="Ver prioridades"
+                  onClick={() => answerAssistant("Prioridades")}
+                  className="text-zinc-700 transition hover:scale-110 hover:text-zinc-950"
+                >
+                  <Sparkles className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  title="Abrir agenda completa"
+                  aria-label="Abrir agenda completa"
+                  onClick={() => onNavigate("Agenda")}
+                  className="text-zinc-700 transition hover:scale-110 hover:text-zinc-950"
+                >
+                  <ArrowUpRight className="h-4 w-4" />
+                </button>
+              </>
             }
           />
 
-          {/* Card inferior direito (coluna 3): sem recorte + título/subtítulo + botão redondo + leque de 3 cards */}
-          <section className="dashboard-card-lift dashboard-events relative flex min-h-[540px] flex-col overflow-hidden rounded-[24px] border border-white/20 bg-zinc-900/90 p-5 sm:p-6 lg:col-span-1 lg:min-h-[clamp(500px,56vh,660px)]">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-white">Próximos eventos</h2>
-                <p className="mt-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                  Agenda · {eventCount} {eventCount === 1 ? "futuro" : "futuros"}
+          {/* Card direito: Agenda de eventos + Calendário */}
+          <section className="relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] p-5 lg:col-span-1 lg:min-h-[450px]">
+            {/* Botão circular + no canto superior direito */}
+            <button
+              type="button"
+              title="Abrir agenda de eventos"
+              aria-label="Abrir agenda de eventos"
+              onClick={() => onNavigate("Agenda")}
+              className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-950 shadow-lg transition hover:scale-105 hover:bg-white"
+            >
+              <Plus className="h-5 w-5" strokeWidth={2.4} />
+            </button>
+
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
+                CALENDÁRIO · {monthLabel.toUpperCase()}
+              </p>
+              <h2 className="mt-1 pr-12 text-lg font-extrabold tracking-tight text-white">
+                Agenda de eventos
+              </h2>
+              <p className="mt-0.5 text-xs text-zinc-400">
+                {eventCount} {eventCount === 1 ? "evento futuro" : "eventos futuros"}
+              </p>
+
+              {/* Grade compacta de calendário mensal */}
+              <div className="unk-liquid-tile mt-4 rounded-2xl p-3">
+                <div className="grid grid-cols-7 gap-1 text-center font-mono text-[9px] font-bold uppercase text-zinc-500">
+                  {["D", "S", "T", "Q", "Q", "S", "S"].map((weekday, idx) => (
+                    <span key={`${weekday}-${idx}`}>{weekday}</span>
+                  ))}
+                </div>
+                <div className="mt-1.5 grid grid-cols-7 gap-1 text-center">
+                  {calendarCells.map((cell) => {
+                    if (!cell.day || !cell.dateKey) {
+                      return <span key={cell.key} className="h-7" />;
+                    }
+                    const dayEvents = eventsByDate.get(cell.dateKey) ?? [];
+                    const hasEvents = dayEvents.length > 0;
+                    const tooltip = hasEvents
+                      ? dayEvents.map((ev) => ev.event_name).join(" · ")
+                      : undefined;
+
+                    return (
+                      <button
+                        key={cell.key}
+                        type="button"
+                        onClick={() => onNavigate("Agenda")}
+                        title={tooltip}
+                        className={`relative flex h-7 items-center justify-center rounded-lg text-[11px] font-medium transition ${
+                          cell.isToday
+                            ? "bg-zinc-100 font-bold text-zinc-950 shadow-sm"
+                            : hasEvents
+                              ? "border border-white/20 bg-white/[0.10] font-semibold text-white hover:bg-white/[0.18]"
+                              : "text-zinc-300 hover:bg-white/[0.06]"
+                        }`}
+                      >
+                        {cell.day}
+                        {hasEvents && (
+                          <span
+                            className={`absolute bottom-0.5 h-1 w-1 rounded-full ${
+                              cell.isToday ? "bg-zinc-950" : "bg-amber-300"
+                            }`}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            {/* Rodapé: Próximos eventos + leque de 3 mini-cards */}
+            <div className="relative mt-4 flex items-end justify-between pt-2">
+              <div className="min-w-0 pr-2">
+                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400">
+                  PRÓXIMOS EVENTOS
                 </p>
+                <p className="mt-1 truncate text-xs font-bold text-white">
+                  {events[0]?.event_name || "Sem eventos próximos"}
+                </p>
+                {events[0]?.location && (
+                  <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-zinc-400">
+                    <MapPin className="h-3 w-3 shrink-0 text-zinc-400" />
+                    <span className="truncate">{events[0].location}</span>
+                  </p>
+                )}
+                <div className="mt-2 flex items-center -space-x-2">
+                  {djs.slice(0, 3).map((dj) => (
+                    <ProfileAvatarButton
+                      key={dj.id}
+                      size="sm"
+                      member={{
+                        id: dj.id,
+                        name: getDjName(dj),
+                        avatarUrl: dj.avatar_url,
+                      }}
+                      onClick={onOpenDj}
+                    />
+                  ))}
+                </div>
               </div>
 
               <button
                 type="button"
-                title="Ver agenda completa"
-                aria-label="Ver agenda completa"
                 onClick={() => onNavigate("Agenda")}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-zinc-900 shadow-sm transition hover:bg-white"
+                aria-label="Abrir agenda completa de eventos"
+                className="relative h-24 w-36 shrink-0 text-left transition hover:scale-105"
               >
-                <ArrowUpRight className="h-5 w-5" />
+                {(events.length > 0
+                  ? events
+                  : [
+                      {
+                        id: "placeholder-1",
+                        event_name: "Agenda vazia",
+                        event_date: todayKey,
+                        event_time: null,
+                        location: "Cadastrar evento",
+                        dj_id: null,
+                      },
+                    ]
+                )
+                  .slice(0, 3)
+                  .map((ev, index, arr) => {
+                    const slot = 3 - arr.length + index;
+                    const rotations = [-18, -9, 2];
+                    const offsets = ["bottom-2 right-10", "bottom-1 right-5", "-bottom-1 right-0"];
+                    return (
+                      <div
+                        key={ev.id}
+                        style={{ transform: `rotate(${rotations[slot]}deg)`, zIndex: index + 1 }}
+                        className={`unk-liquid-glass absolute ${offsets[slot]} flex h-24 w-24 flex-col justify-between rounded-2xl p-2.5`}
+                      >
+                        <CalendarDays className="h-3.5 w-3.5 text-zinc-200" />
+                        <div>
+                          <p className="line-clamp-2 text-[10px] font-bold leading-tight text-white">
+                            {ev.event_name}
+                          </p>
+                          <p className="mt-0.5 truncate text-[9px] text-zinc-400">
+                            {getEventDateParts(ev.event_date).day}{" "}
+                            {getEventDateParts(ev.event_date).month}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
               </button>
-            </div>
-
-            <div className="dashboard-event-deck relative mt-auto h-[370px]">
-              {events.length === 0 && (
-                <div className="absolute inset-x-0 bottom-10 text-center">
-                  <CalendarDays className="mx-auto mb-2 h-6 w-6 text-amber-400" />
-                  <strong className="text-sm font-semibold text-white">Nenhum evento futuro</strong>
-                  <span className="mt-1 block text-xs text-zinc-400">
-                    Os eventos cadastrados aparecerão aqui.
-                  </span>
-                </div>
-              )}
-
-              {events.map((event, index) => {
-                const slot = 3 - events.length + index; // 0 = fundo, 1 = meio, 2 = frente
-                const rotation = [-24, -12, 0][slot];
-                const cardTone =
-                  slot === 2
-                    ? "bg-zinc-200 text-zinc-900 border-white shadow-2xl"
-                    : slot === 1
-                      ? "bg-zinc-600 text-white border-white/25 shadow-xl"
-                      : "bg-zinc-800 text-zinc-100 border-white/15 shadow-lg";
-
-                const dj = event.dj_id ? djs.find((entry) => entry.id === event.dj_id) : null;
-                const dateParts = getEventDateParts(event.event_date);
-                const eventDetails = [event.event_time?.slice(0, 5), dj ? getDjName(dj) : null]
-                  .filter(Boolean)
-                  .join(" · ");
-
-                return (
-                  <div
-                    key={event.id}
-                    className={`dashboard-event-card absolute -bottom-6 -right-2 flex h-[335px] w-[225px] max-w-[88%] origin-bottom-right flex-col gap-3 rounded-[26px] border p-5 transition-transform ${cardTone}`}
-                    style={{
-                      transform: `rotate(${rotation}deg)`,
-                      zIndex: index + 1,
-                    }}
-                  >
-                    <span
-                      className={`flex h-14 w-14 flex-col items-center justify-center rounded-2xl text-center ${
-                        slot === 2 ? "bg-zinc-900/10 text-zinc-900" : "bg-white/15 text-white"
-                      }`}
-                    >
-                      <span
-                        className={`text-[9px] font-bold uppercase tracking-wide ${
-                          slot === 2 ? "text-zinc-600" : "text-zinc-300"
-                        }`}
-                      >
-                        {dateParts.month}
-                      </span>
-                      <strong className="text-xl font-extrabold leading-none">
-                        {dateParts.day}
-                      </strong>
-                    </span>
-
-                    <strong className="line-clamp-2 text-base font-bold leading-snug">
-                      {event.event_name}
-                    </strong>
-
-                    <span
-                      className={`flex items-center gap-1 truncate text-xs ${
-                        slot === 2 ? "text-zinc-700" : "text-zinc-300"
-                      }`}
-                    >
-                      <MapPin
-                        className={`h-3.5 w-3.5 shrink-0 ${
-                          slot === 2 ? "text-rose-600" : "text-rose-300"
-                        }`}
-                      />
-                      {event.location || "Local não informado"}
-                    </span>
-
-                    {eventDetails && (
-                      <span
-                        className={`text-[11px] font-medium ${
-                          slot === 2 ? "text-zinc-600" : "text-zinc-400"
-                        }`}
-                      >
-                        {eventDetails}
-                      </span>
-                    )}
-
-                    {dj && (
-                      <span className="mt-auto">
-                        <ProfileAvatarButton
-                          member={{
-                            id: dj.id,
-                            name: getDjName(dj),
-                            avatarUrl: dj.avatar_url,
-                          }}
-                          onClick={onOpenDj}
-                          darkBorder={slot === 2}
-                        />
-                      </span>
-                    )}
-                  </div>
-                );
-              })}
             </div>
           </section>
         </main>

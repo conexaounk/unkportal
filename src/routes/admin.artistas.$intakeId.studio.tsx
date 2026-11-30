@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { StudioSection } from "@/features/artists/routes/StudioSection";
+import { StudioSection } from "@/features/artists/sections/StudioSection";
 import { studioQuery } from "@/features/artists/hooks/useStudio";
 import { Button } from "@/components/ui/button";
 

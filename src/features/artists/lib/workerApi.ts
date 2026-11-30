@@ -1,0 +1,56 @@
+import { supabase } from "@/integrations/supabase/client";
+
+export class ArtistWorkerError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "ArtistWorkerError";
+  }
+}
+
+export async function artistWorkerHeaders(): Promise<Headers> {
+  const { data, error } = await supabase.auth.getSession();
+  if (error) throw new Error("Não foi possível validar sua sessão.");
+  const headers = new Headers();
+  if (data.session?.access_token) {
+    headers.set("authorization", `Bearer ${data.session.access_token}`);
+  }
+  return headers;
+}
+
+export async function artistWorkerRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = await artistWorkerHeaders();
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+  if (init.body && !(init.body instanceof FormData) && !headers.has("content-type")) {
+    headers.set("content-type", "application/json");
+  }
+  const response = await fetch(path, { ...init, headers });
+  let payload: unknown;
+  try {
+    payload = await response.json();
+  } catch {
+    if (!response.ok) {
+      throw new ArtistWorkerError("A solicitação não foi concluída.", response.status);
+    }
+    throw new ArtistWorkerError(
+      `O endpoint ${path} não retornou JSON. Verifique se as Cloudflare Pages Functions estão ativas neste ambiente.`,
+      response.status,
+    );
+  }
+  if (!response.ok) {
+    const message =
+      payload &&
+      typeof payload === "object" &&
+      "error" in payload &&
+      typeof payload.error === "string"
+        ? payload.error
+        : "A solicitação não foi concluída.";
+    throw new ArtistWorkerError(message, response.status);
+  }
+  if (payload === null) {
+    throw new ArtistWorkerError(`O endpoint ${path} retornou uma resposta vazia.`, response.status);
+  }
+  return payload as T;
+}

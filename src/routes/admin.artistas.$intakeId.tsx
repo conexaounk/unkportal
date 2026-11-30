@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { artistsQuery } from "@/features/artists/hooks/useArtists";
-import { ArtistShell } from "@/features/artists/routes/ArtistShell";
+import { ArtistShell } from "@/features/artists/sections/ArtistShell";
 
 export const Route = createFileRoute("/admin/artistas/$intakeId")({
   head: () => ({ meta: [{"title": "UNK Portal — Perfil do artista"}, {"name": "description", "content": "Perfil e acompanhamento da jornada do artista na UNK Music."}, {"property": "og:title", "content": "UNK Portal — Perfil do artista"}, {"property": "og:description", "content": "Perfil e acompanhamento da jornada do artista na UNK Music."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),

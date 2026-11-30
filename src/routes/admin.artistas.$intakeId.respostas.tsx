@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AnswersSection } from "@/features/artists/routes/AnswersSection";
+import { AnswersSection } from "@/features/artists/sections/AnswersSection";
 import { answersQuery } from "@/features/artists/hooks/useAnswers";
 
 export const Route = createFileRoute("/admin/artistas/$intakeId/respostas")({

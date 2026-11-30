@@ -3,12 +3,25 @@
   "name": "unkportal",
   "compatibility_date": "2026-11-30",
   "pages_build_output_dir": ".output/public",
+  "vars": {
+    "SUPABASE_URL": "https://ezbbifzmnghlzdcxrbqj.supabase.co"
+  },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "unk-music",
       "database_id": "62cffaf9-a902-4b6e-a0a2-082d0473a0e8",
-      "migrations_dir": "worker/migrations"
-    }
-  ]
+      "migrations_dir": "worker/migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "ARTIST_FILES",
+      "bucket_name": "unk-music",
+    },
+    {
+      "binding": "DJ_PRESSKIT",
+      "bucket_name": "dj-presskit",
+    },
+  ],
 }

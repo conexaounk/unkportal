@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import ArtisticIntakePage from "@/features/artists/routes/DirectionInvite";
+import ArtisticIntakePage from "@/features/artists/sections/DirectionInvite";
 
 export const Route = createFileRoute("/direcao/convite/$token")({
   ssr: false,

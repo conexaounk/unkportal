@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { answersQuery } from "@/features/artists/hooks/useAnswers";
 import { useArtist } from "@/features/artists/hooks/useArtist";
-import { ManagedIntakePage } from "@/features/artists/routes/ManagedIntakePage";
+import { ManagedIntakePage } from "@/features/artists/sections/ManagedIntakePage";
 
 export const Route = createFileRoute("/admin/artistas/$intakeId/cadastro")({
   ssr: false,

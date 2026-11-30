@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ContentSection } from "@/features/artists/routes/ContentSection";
+import { ContentSection } from "@/features/artists/sections/ContentSection";
 import { contentQuery } from "@/features/artists/hooks/useContent";
 import { Button } from "@/components/ui/button";
 

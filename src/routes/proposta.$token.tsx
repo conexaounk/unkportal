@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { publicProposalQuery } from "@/features/artists/hooks/usePublicProposal";
-import { PublicProposal } from "@/features/artists/routes/PublicProposal";
+import { PublicProposal } from "@/features/artists/sections/PublicProposal";
 
 export const Route = createFileRoute("/proposta/$token")({
   ssr: false,

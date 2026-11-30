@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArtistWorkspaceSection } from "@/features/artists/routes/ArtistWorkspaceSection";
+import { ArtistWorkspaceSection } from "@/features/artists/sections/ArtistWorkspaceSection";
 
 export const Route = createFileRoute("/admin/artistas/$intakeId/workspace")({
   ssr: false,
