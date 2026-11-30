@@ -2,6 +2,7 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "unkportal",
   "compatibility_date": "2026-11-30",
+  "pages_build_output_dir": ".output/public",
   "d1_databases": [
     {
       "binding": "DB",
