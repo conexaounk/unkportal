@@ -10,6 +10,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon-192.png', 'icon-512.png'],
       manifest: {
+        id: 'https://sejaunk.app/',
         name: 'UNK Agency Management Portal',
         short_name: 'UNK Portal',
         description: 'Portal de gestão da UNK Agency',
@@ -17,18 +18,26 @@ export default defineConfig({
         theme_color: '#111111',
         background_color: '#ffffff',
         display: 'standalone',
-        scope: '/',
-        start_url: '/',
+        scope: 'https://sejaunk.app/',
+        start_url: 'https://sejaunk.app/',
         icons: [
           {
-            src: '/icon-192.png',
+            src: 'https://sejaunk.app/icon-192.png',
             sizes: '192x192',
             type: 'image/png',
+            purpose: 'any',
           },
           {
-            src: '/icon-512.png',
+            src: 'https://sejaunk.app/icon-512.png',
             sizes: '512x512',
             type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: 'https://sejaunk.app/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
           },
         ],
       },
