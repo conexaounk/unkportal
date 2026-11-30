@@ -95,95 +95,6 @@ export type Database = {
         }
         Relationships: []
       }
-      artistic_service_calendar_items: {
-        Row: {
-          caption: string
-          created_at: string
-          format: string
-          guidance: string
-          id: string
-          objective: string
-          project_id: string
-          suggested_date: string | null
-          theme: string
-          title: string
-        }
-        Insert: {
-          caption?: string
-          created_at?: string
-          format?: string
-          guidance?: string
-          id?: string
-          objective?: string
-          project_id: string
-          suggested_date?: string | null
-          theme?: string
-          title: string
-        }
-        Update: {
-          caption?: string
-          created_at?: string
-          format?: string
-          guidance?: string
-          id?: string
-          objective?: string
-          project_id?: string
-          suggested_date?: string | null
-          theme?: string
-          title?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "artistic_service_calendar_items_project_id_fkey"
-            columns: ["project_id"]
-            isOneToOne: false
-            referencedRelation: "artistic_service_projects"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
-      artistic_service_projects: {
-        Row: {
-          agreed_total: number
-          artist_user_id: string | null
-          created_at: string
-          id: string
-          proposal_id: string
-          request_id: string
-          scope: Json
-          start_date: string | null
-          status: string
-          title: string
-          updated_at: string
-        }
-        Insert: {
-          agreed_total?: number
-          artist_user_id?: string | null
-          created_at?: string
-          id?: string
-          proposal_id: string
-          request_id: string
-          scope?: Json
-          start_date?: string | null
-          status?: string
-          title: string
-          updated_at?: string
-        }
-        Update: {
-          agreed_total?: number
-          artist_user_id?: string | null
-          created_at?: string
-          id?: string
-          proposal_id?: string
-          request_id?: string
-          scope?: Json
-          start_date?: string | null
-          status?: string
-          title?: string
-          updated_at?: string
-        }
-        Relationships: []
-      }
       admin_media_dj: {
         Row: {
           caption: string | null
@@ -258,6 +169,57 @@ export type Database = {
         }
         Relationships: []
       }
+      agenda_items: {
+        Row: {
+          category: string | null
+          created_at: string
+          date: string
+          description: string | null
+          dj_id: string | null
+          id: string
+          status: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          date?: string
+          description?: string | null
+          dj_id?: string | null
+          id?: string
+          status?: string
+          title: string
+          updated_at?: string
+          user_id?: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          date?: string
+          description?: string | null
+          dj_id?: string | null
+          id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      artist_intake_admins: {
+        Row: {
+          user_id: string
+        }
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
       artist_intakes: {
         Row: {
           answers: Json
@@ -321,44 +283,927 @@ export type Database = {
         }
         Relationships: []
       }
-      agenda_items: {
+      artist_messages: {
         Row: {
-          category: string | null
+          artist_user_id: string
+          body: string
           created_at: string
-          date: string
-          description: string | null
-          dj_id: string | null
           id: string
+          is_read: boolean
+          sender: string
+          subject: string | null
+        }
+        Insert: {
+          artist_user_id: string
+          body: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          sender?: string
+          subject?: string | null
+        }
+        Update: {
+          artist_user_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          sender?: string
+          subject?: string | null
+        }
+        Relationships: []
+      }
+      artist_workspace_decisions: {
+        Row: {
+          created_at: string
+          id: string
+          intake_id: string
+          note: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          intake_id: string
+          note?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          intake_id?: string
+          note?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_decisions_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_workspace_file_comments: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          file_id: string
+          id: string
+        }
+        Insert: {
+          author_id?: string
+          author_name?: string
+          body: string
+          created_at?: string
+          file_id: string
+          id?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          file_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_file_comments_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "artist_workspace_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_workspace_files: {
+        Row: {
+          approval: string
+          created_at: string
+          created_by: string | null
+          folder: string
+          id: string
+          intake_id: string
+          name: string
+          size: number
+          storage_path: string | null
+          type: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          approval?: string
+          created_at?: string
+          created_by?: string | null
+          folder?: string
+          id?: string
+          intake_id: string
+          name: string
+          size?: number
+          storage_path?: string | null
+          type?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approval?: string
+          created_at?: string
+          created_by?: string | null
+          folder?: string
+          id?: string
+          intake_id?: string
+          name?: string
+          size?: number
+          storage_path?: string | null
+          type?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_files_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_workspace_milestones: {
+        Row: {
+          created_at: string
+          done: boolean
+          done_at: string | null
+          id: string
+          intake_id: string
+          phase: number
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          id?: string
+          intake_id: string
+          phase?: number
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          done?: boolean
+          done_at?: string | null
+          id?: string
+          intake_id?: string
+          phase?: number
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_milestones_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_workspace_posts: {
+        Row: {
+          access_login: string | null
+          access_password: string | null
+          approved_at: string | null
+          artist_feedback: string | null
+          caption: string | null
+          channel: string | null
+          created_at: string
+          description: string | null
+          hashtags: string | null
+          id: string
+          intake_id: string
+          link: string | null
+          media_url: string | null
+          scheduled_for: string | null
+          script: string | null
           status: string
           title: string
           updated_at: string
-          user_id: string
         }
         Insert: {
-          category?: string | null
+          access_login?: string | null
+          access_password?: string | null
+          approved_at?: string | null
+          artist_feedback?: string | null
+          caption?: string | null
+          channel?: string | null
           created_at?: string
-          date?: string
           description?: string | null
-          dj_id?: string | null
+          hashtags?: string | null
           id?: string
+          intake_id: string
+          link?: string | null
+          media_url?: string | null
+          scheduled_for?: string | null
+          script?: string | null
           status?: string
           title: string
           updated_at?: string
-          user_id?: string
         }
         Update: {
-          category?: string | null
+          access_login?: string | null
+          access_password?: string | null
+          approved_at?: string | null
+          artist_feedback?: string | null
+          caption?: string | null
+          channel?: string | null
           created_at?: string
-          date?: string
           description?: string | null
-          dj_id?: string | null
+          hashtags?: string | null
           id?: string
+          intake_id?: string
+          link?: string | null
+          media_url?: string | null
+          scheduled_for?: string | null
+          script?: string | null
           status?: string
           title?: string
           updated_at?: string
-          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_posts_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_workspace_task_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          task_id: string
+        }
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          task_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_task_comments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "artist_workspace_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artist_workspace_tasks: {
+        Row: {
+          assignee: string | null
+          checklist: Json
+          created_at: string
+          created_by: string | null
+          description: string | null
+          due_date: string | null
+          id: string
+          intake_id: string
+          position: number
+          priority: string
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          assignee?: string | null
+          checklist?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          intake_id: string
+          position?: number
+          priority?: string
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          assignee?: string | null
+          checklist?: Json
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          intake_id?: string
+          position?: number
+          priority?: string
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artist_workspace_tasks_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_calendar_items: {
+        Row: {
+          caption: string
+          created_at: string
+          event_time: string | null
+          format: string
+          guidance: string
+          id: string
+          key_points: Json
+          kind: string
+          next_steps: Json
+          objective: string
+          place: string
+          project_id: string
+          suggested_date: string | null
+          summary: string
+          theme: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          caption?: string
+          created_at?: string
+          event_time?: string | null
+          format?: string
+          guidance?: string
+          id?: string
+          key_points?: Json
+          kind?: string
+          next_steps?: Json
+          objective?: string
+          place?: string
+          project_id: string
+          suggested_date?: string | null
+          summary?: string
+          theme?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          caption?: string
+          created_at?: string
+          event_time?: string | null
+          format?: string
+          guidance?: string
+          id?: string
+          key_points?: Json
+          kind?: string
+          next_steps?: Json
+          objective?: string
+          place?: string
+          project_id?: string
+          suggested_date?: string | null
+          summary?: string
+          theme?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_calendar_items_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_catalog: {
+        Row: {
+          active: boolean
+          billing_unit: string
+          created_at: string
+          deliverables: Json
+          description: string
+          id: string
+          name: string
+          sort_order: number
+          suggested_price: number | null
+          updated_at: string
+        }
+        Insert: {
+          active?: boolean
+          billing_unit?: string
+          created_at?: string
+          deliverables?: Json
+          description?: string
+          id?: string
+          name: string
+          sort_order?: number
+          suggested_price?: number | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          billing_unit?: string
+          created_at?: string
+          deliverables?: Json
+          description?: string
+          id?: string
+          name?: string
+          sort_order?: number
+          suggested_price?: number | null
+          updated_at?: string
         }
         Relationships: []
+      }
+      artistic_service_cycles: {
+        Row: {
+          created_at: string
+          ends_on: string | null
+          id: string
+          project_id: string
+          renewal_terms: string
+          starts_on: string | null
+          status: string
+          title: string
+          unused_content_rule: string
+        }
+        Insert: {
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          project_id: string
+          renewal_terms?: string
+          starts_on?: string | null
+          status?: string
+          title: string
+          unused_content_rule?: string
+        }
+        Update: {
+          created_at?: string
+          ends_on?: string | null
+          id?: string
+          project_id?: string
+          renewal_terms?: string
+          starts_on?: string | null
+          status?: string
+          title?: string
+          unused_content_rule?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_cycles_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_deliverables: {
+        Row: {
+          artist_user_id: string | null
+          created_at: string
+          description: string
+          due_date: string | null
+          id: string
+          project_id: string
+          status: string
+          title: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          artist_user_id?: string | null
+          created_at?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          project_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          artist_user_id?: string | null
+          created_at?: string
+          description?: string
+          due_date?: string | null
+          id?: string
+          project_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_deliverables_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_investment_ranges: {
+        Row: {
+          active: boolean
+          created_at: string
+          id: string
+          label: string
+          sort_order: number
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label: string
+          sort_order?: number
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          id?: string
+          label?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
+      artistic_service_notifications: {
+        Row: {
+          created_at: string
+          id: string
+          message: string
+          notification_type: string
+          project_id: string | null
+          read_at: string | null
+          recipient_user_id: string
+          request_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          message: string
+          notification_type: string
+          project_id?: string | null
+          read_at?: string | null
+          recipient_user_id: string
+          request_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          message?: string
+          notification_type?: string
+          project_id?: string | null
+          read_at?: string | null
+          recipient_user_id?: string
+          request_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_notifications_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artistic_service_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_payments: {
+        Row: {
+          amount: number
+          created_at: string
+          created_by: string
+          id: string
+          method: string
+          note: string
+          paid_at: string | null
+          project_id: string
+          receipt_path: string | null
+          status: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          method?: string
+          note?: string
+          paid_at?: string | null
+          project_id: string
+          receipt_path?: string | null
+          status?: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          method?: string
+          note?: string
+          paid_at?: string | null
+          project_id?: string
+          receipt_path?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_payments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_projects: {
+        Row: {
+          agreed_total: number
+          artist_user_id: string | null
+          created_at: string
+          id: string
+          proposal_id: string
+          request_id: string
+          scope: Json
+          start_date: string | null
+          status: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          agreed_total?: number
+          artist_user_id?: string | null
+          created_at?: string
+          id?: string
+          proposal_id: string
+          request_id: string
+          scope?: Json
+          start_date?: string | null
+          status?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          agreed_total?: number
+          artist_user_id?: string | null
+          created_at?: string
+          id?: string
+          proposal_id?: string
+          request_id?: string
+          scope?: Json
+          start_date?: string | null
+          status?: string
+          title?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_projects_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: true
+            referencedRelation: "artistic_service_proposals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artistic_service_projects_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_proposals: {
+        Row: {
+          accepted_at: string | null
+          accepted_name: string | null
+          artist_comment: string | null
+          artist_selection: Json
+          artist_selection_saved_at: string | null
+          created_at: string
+          created_by: string
+          id: string
+          private_token: string
+          request_id: string
+          responded_at: string | null
+          responded_by_user: string | null
+          scope: Json
+          sent_at: string | null
+          status: string
+          title: string
+          total: number
+          updated_at: string
+          valid_until: string | null
+          version: number
+        }
+        Insert: {
+          accepted_at?: string | null
+          accepted_name?: string | null
+          artist_comment?: string | null
+          artist_selection?: Json
+          artist_selection_saved_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          private_token?: string
+          request_id: string
+          responded_at?: string | null
+          responded_by_user?: string | null
+          scope?: Json
+          sent_at?: string | null
+          status?: string
+          title: string
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          version?: number
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_name?: string | null
+          artist_comment?: string | null
+          artist_selection?: Json
+          artist_selection_saved_at?: string | null
+          created_at?: string
+          created_by?: string
+          id?: string
+          private_token?: string
+          request_id?: string
+          responded_at?: string | null
+          responded_by_user?: string | null
+          scope?: Json
+          sent_at?: string | null
+          status?: string
+          title?: string
+          total?: number
+          updated_at?: string
+          valid_until?: string | null
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_proposals_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "artistic_service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_request_email_notifications: {
+        Row: {
+          attempts: number
+          last_error: string | null
+          provider_id: string | null
+          request_id: string
+          sent_at: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          last_error?: string | null
+          provider_id?: string | null
+          request_id: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          last_error?: string | null
+          provider_id?: string | null
+          request_id?: string
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_request_email_notifications_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: true
+            referencedRelation: "artistic_service_requests"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      artistic_service_requests: {
+        Row: {
+          artist_name: string
+          artist_user_id: string | null
+          attachments: Json
+          city_state: string | null
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          identity_info: Json
+          internal_notes: string | null
+          links: Json
+          needs: string[]
+          next_step: string | null
+          objectives: Json
+          privacy_acknowledged: boolean
+          project_info: Json
+          source_intake_id: string | null
+          status: string
+          updated_at: string
+          website: string
+          whatsapp: string
+        }
+        Insert: {
+          artist_name: string
+          artist_user_id?: string | null
+          attachments?: Json
+          city_state?: string | null
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          identity_info?: Json
+          internal_notes?: string | null
+          links?: Json
+          needs?: string[]
+          next_step?: string | null
+          objectives?: Json
+          privacy_acknowledged?: boolean
+          project_info?: Json
+          source_intake_id?: string | null
+          status?: string
+          updated_at?: string
+          website?: string
+          whatsapp: string
+        }
+        Update: {
+          artist_name?: string
+          artist_user_id?: string | null
+          attachments?: Json
+          city_state?: string | null
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          identity_info?: Json
+          internal_notes?: string | null
+          links?: Json
+          needs?: string[]
+          next_step?: string | null
+          objectives?: Json
+          privacy_acknowledged?: boolean
+          project_info?: Json
+          source_intake_id?: string | null
+          status?: string
+          updated_at?: string
+          website?: string
+          whatsapp?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artistic_service_requests_source_intake_id_fkey"
+            columns: ["source_intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       assets: {
         Row: {
@@ -399,48 +1244,21 @@ export type Database = {
         }
         Relationships: []
       }
-      login_audio_config: {
+      bio_generation_requests: {
         Row: {
-          audio_duration: number | null
-          audio_url: string
-          composer: string
-          created_at: string
-          id: string
-          is_active: boolean
-          profile_id: string | null
-          song_name: string
-          trim_end: number | null
-          trim_start: number | null
-          updated_at: string
-          volume: number | null
+          id: number
+          requested_at: string
+          user_id: string
         }
         Insert: {
-          audio_duration?: number | null
-          audio_url: string
-          composer?: string
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          profile_id?: string | null
-          song_name?: string
-          trim_end?: number | null
-          trim_start?: number | null
-          updated_at?: string
-          volume?: number | null
+          id?: never
+          requested_at?: string
+          user_id: string
         }
         Update: {
-          audio_duration?: number | null
-          audio_url?: string
-          composer?: string
-          created_at?: string
-          id?: string
-          is_active?: boolean
-          profile_id?: string | null
-          song_name?: string
-          trim_end?: number | null
-          trim_start?: number | null
-          updated_at?: string
-          volume?: number | null
+          id?: never
+          requested_at?: string
+          user_id?: string
         }
         Relationships: []
       }
@@ -937,6 +1755,7 @@ export type Database = {
           default_commission_rate: number | null
           email: string | null
           id: string
+          instagram_url: string | null
           logo_url: string | null
           phone: string | null
           pix_key: string | null
@@ -944,7 +1763,6 @@ export type Database = {
           updated_at: string
           website: string | null
           whatsapp_number: string | null
-          instagram_url: string | null
         }
         Insert: {
           address?: string | null
@@ -957,6 +1775,7 @@ export type Database = {
           default_commission_rate?: number | null
           email?: string | null
           id?: string
+          instagram_url?: string | null
           logo_url?: string | null
           phone?: string | null
           pix_key?: string | null
@@ -964,7 +1783,6 @@ export type Database = {
           updated_at?: string
           website?: string | null
           whatsapp_number?: string | null
-          instagram_url?: string | null
         }
         Update: {
           address?: string | null
@@ -977,6 +1795,7 @@ export type Database = {
           default_commission_rate?: number | null
           email?: string | null
           id?: string
+          instagram_url?: string | null
           logo_url?: string | null
           phone?: string | null
           pix_key?: string | null
@@ -984,7 +1803,6 @@ export type Database = {
           updated_at?: string
           website?: string | null
           whatsapp_number?: string | null
-          instagram_url?: string | null
         }
         Relationships: []
       }
@@ -1031,7 +1849,6 @@ export type Database = {
           contract_url: string | null
           created_at: string
           dj_id: string | null
-          event_id: string | null
           id: string
           producer_id: string | null
           signature_image: string | null
@@ -1050,7 +1867,6 @@ export type Database = {
           contract_url?: string | null
           created_at?: string
           dj_id?: string | null
-          event_id?: string | null
           id?: string
           producer_id?: string | null
           signature_image?: string | null
@@ -1069,7 +1885,6 @@ export type Database = {
           contract_url?: string | null
           created_at?: string
           dj_id?: string | null
-          event_id?: string | null
           id?: string
           producer_id?: string | null
           signature_image?: string | null
@@ -1081,17 +1896,42 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "contracts_event_id_fkey"
-            columns: ["event_id"]
-            isOneToOne: true
-            referencedRelation: "events"
-            referencedColumns: ["id"]
-          },
-          {
             foreignKeyName: "contracts_admin_event_fkey"
             columns: ["admin_event"]
             isOneToOne: false
             referencedRelation: "admin_events"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      creative_decisions: {
+        Row: {
+          created_at: string
+          dj_id: string
+          id: string
+          note: string
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          dj_id: string
+          id?: string
+          note?: string
+          title: string
+        }
+        Update: {
+          created_at?: string
+          dj_id?: string
+          id?: string
+          note?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "creative_decisions_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
             referencedColumns: ["id"]
           },
         ]
@@ -1245,39 +2085,69 @@ export type Database = {
         }
         Relationships: []
       }
+      dj_identity_admins: {
+        Row: {
+          user_id: string
+        }
+        Insert: {
+          user_id: string
+        }
+        Update: {
+          user_id?: string
+        }
+        Relationships: []
+      }
       dj_marketing_posts: {
         Row: {
+          approved_at: string | null
+          artist_feedback: string | null
+          caption: string | null
           channel: string | null
           created_at: string
           description: string | null
           dj_id: string
+          hashtags: string | null
           id: string
           link: string | null
+          media_url: string | null
           scheduled_for: string | null
+          script: string | null
           status: string
           title: string
           updated_at: string
         }
         Insert: {
+          approved_at?: string | null
+          artist_feedback?: string | null
+          caption?: string | null
           channel?: string | null
           created_at?: string
           description?: string | null
           dj_id: string
+          hashtags?: string | null
           id?: string
           link?: string | null
+          media_url?: string | null
           scheduled_for?: string | null
+          script?: string | null
           status?: string
           title: string
           updated_at?: string
         }
         Update: {
+          approved_at?: string | null
+          artist_feedback?: string | null
+          caption?: string | null
           channel?: string | null
           created_at?: string
           description?: string | null
           dj_id?: string
+          hashtags?: string | null
           id?: string
           link?: string | null
+          media_url?: string | null
           scheduled_for?: string | null
+          script?: string | null
           status?: string
           title?: string
           updated_at?: string
@@ -1368,41 +2238,120 @@ export type Database = {
         }
         Relationships: []
       }
+      dj_milestones: {
+        Row: {
+          created_at: string
+          dj_id: string
+          done: boolean
+          done_at: string | null
+          id: string
+          phase: number
+          title: string
+        }
+        Insert: {
+          created_at?: string
+          dj_id: string
+          done?: boolean
+          done_at?: string | null
+          id?: string
+          phase?: number
+          title: string
+        }
+        Update: {
+          created_at?: string
+          dj_id?: string
+          done?: boolean
+          done_at?: string | null
+          id?: string
+          phase?: number
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dj_milestones_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       dj_planner_tasks: {
         Row: {
+          assignee: string | null
+          checklist: Json
           created_at: string
           description: string | null
           dj_id: string
           due_date: string | null
           id: string
           position: number
+          priority: string
           status: string
           title: string
           updated_at: string
         }
         Insert: {
+          assignee?: string | null
+          checklist?: Json
           created_at?: string
           description?: string | null
           dj_id: string
           due_date?: string | null
           id?: string
           position?: number
+          priority?: string
           status?: string
           title: string
           updated_at?: string
         }
         Update: {
+          assignee?: string | null
+          checklist?: Json
           created_at?: string
           description?: string | null
           dj_id?: string
           due_date?: string | null
           id?: string
           position?: number
+          priority?: string
           status?: string
           title?: string
           updated_at?: string
         }
         Relationships: []
+      }
+      dj_task_comments: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          id: string
+          task_id: string
+        }
+        Insert: {
+          author_id?: string
+          body: string
+          created_at?: string
+          id?: string
+          task_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "dj_task_comments_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "dj_planner_tasks"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       dj_unkash: {
         Row: {
@@ -1535,7 +2484,7 @@ export type Database = {
           tiktok_url: string | null
           unkash_enabled: boolean | null
           updated_at: string | null
-          visual_identity: Json | null
+          visual_identity: Json
           whatsapp: number | null
           youtube_url: string | null
         }
@@ -1562,7 +2511,7 @@ export type Database = {
           tiktok_url?: string | null
           unkash_enabled?: boolean | null
           updated_at?: string | null
-          visual_identity?: Json | null
+          visual_identity?: Json
           whatsapp?: number | null
           youtube_url?: string | null
         }
@@ -1589,7 +2538,7 @@ export type Database = {
           tiktok_url?: string | null
           unkash_enabled?: boolean | null
           updated_at?: string | null
-          visual_identity?: Json | null
+          visual_identity?: Json
           whatsapp?: number | null
           youtube_url?: string | null
         }
@@ -1707,78 +2656,6 @@ export type Database = {
           },
         ]
       }
-      events: {
-        Row: {
-          cache_value: number
-          city: string
-          commission_rate: number
-          contract_signed: boolean
-          contract_signed_at: string | null
-          created_at: string
-          description: string | null
-          dj_id: string
-          event_date: string
-          event_name: string
-          event_time: string | null
-          id: string
-          location: string
-          notes: string | null
-          payment_proof_url: string | null
-          payment_status: Database["public"]["Enums"]["payment_status"]
-          producer_id: string
-          status: Database["public"]["Enums"]["event_status"]
-          title: string
-          updated_at: string
-          venue: string | null
-        }
-        Insert: {
-          cache_value: number
-          city: string
-          commission_rate?: number
-          contract_signed?: boolean
-          contract_signed_at?: string | null
-          created_at?: string
-          description?: string | null
-          dj_id: string
-          event_date: string
-          event_name: string
-          event_time?: string | null
-          id?: string
-          location: string
-          notes?: string | null
-          payment_proof_url?: string | null
-          payment_status?: Database["public"]["Enums"]["payment_status"]
-          producer_id: string
-          status?: Database["public"]["Enums"]["event_status"]
-          title: string
-          updated_at?: string
-          venue?: string | null
-        }
-        Update: {
-          cache_value?: number
-          city?: string
-          commission_rate?: number
-          contract_signed?: boolean
-          contract_signed_at?: string | null
-          created_at?: string
-          description?: string | null
-          dj_id?: string
-          event_date?: string
-          event_name?: string
-          event_time?: string | null
-          id?: string
-          location?: string
-          notes?: string | null
-          payment_proof_url?: string | null
-          payment_status?: Database["public"]["Enums"]["payment_status"]
-          producer_id?: string
-          status?: Database["public"]["Enums"]["event_status"]
-          title?: string
-          updated_at?: string
-          venue?: string | null
-        }
-        Relationships: []
-      }
       feed_images: {
         Row: {
           created_at: string
@@ -1824,6 +2701,114 @@ export type Database = {
         }
         Relationships: []
       }
+      guxxta_admins: {
+        Row: {
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      guxxta_media: {
+        Row: {
+          content_type: string | null
+          created_at: string
+          id: string
+          kind: string
+          storage_path: string
+          title: string
+        }
+        Insert: {
+          content_type?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          storage_path: string
+          title?: string
+        }
+        Update: {
+          content_type?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          storage_path?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      guxxta_media_access: {
+        Row: {
+          id: number
+          password_enabled: boolean
+          password_hash: string | null
+        }
+        Insert: {
+          id: number
+          password_enabled?: boolean
+          password_hash?: string | null
+        }
+        Update: {
+          id?: number
+          password_enabled?: boolean
+          password_hash?: string | null
+        }
+        Relationships: []
+      }
+      guxxta_secrets: {
+        Row: {
+          id: number
+          media_password_hash: string | null
+        }
+        Insert: {
+          id?: number
+          media_password_hash?: string | null
+        }
+        Update: {
+          id?: number
+          media_password_hash?: string | null
+        }
+        Relationships: []
+      }
+      guxxta_settings: {
+        Row: {
+          about_photo_path: string | null
+          bio: string | null
+          hero_photo_path: string | null
+          hero_photo_scale: number
+          hero_photo_x: number
+          hero_photo_y: number
+          id: number
+          updated_at: string
+        }
+        Insert: {
+          about_photo_path?: string | null
+          bio?: string | null
+          hero_photo_path?: string | null
+          hero_photo_scale?: number
+          hero_photo_x?: number
+          hero_photo_y?: number
+          id?: number
+          updated_at?: string
+        }
+        Update: {
+          about_photo_path?: string | null
+          bio?: string | null
+          hero_photo_path?: string | null
+          hero_photo_scale?: number
+          hero_photo_x?: number
+          hero_photo_y?: number
+          id?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       likes: {
         Row: {
           created_at: string
@@ -1844,6 +2829,59 @@ export type Database = {
           track_id?: string
         }
         Relationships: []
+      }
+      login_audio_config: {
+        Row: {
+          audio_duration: number | null
+          audio_url: string
+          composer: string
+          created_at: string
+          id: string
+          is_active: boolean
+          profile_id: string | null
+          song_name: string
+          trim_end: number | null
+          trim_start: number | null
+          updated_at: string
+          volume: number | null
+        }
+        Insert: {
+          audio_duration?: number | null
+          audio_url: string
+          composer?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          profile_id?: string | null
+          song_name?: string
+          trim_end?: number | null
+          trim_start?: number | null
+          updated_at?: string
+          volume?: number | null
+        }
+        Update: {
+          audio_duration?: number | null
+          audio_url?: string
+          composer?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean
+          profile_id?: string | null
+          song_name?: string
+          trim_end?: number | null
+          trim_start?: number | null
+          updated_at?: string
+          volume?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "audio_config_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       manager_notes: {
         Row: {
@@ -1880,7 +2918,7 @@ export type Database = {
       }
       media_files: {
         Row: {
-          category: string | null
+          category: string
           created_at: string | null
           dj_id: string
           file_name: string
@@ -1891,7 +2929,7 @@ export type Database = {
           updated_at: string | null
         }
         Insert: {
-          category?: string | null
+          category: string
           created_at?: string | null
           dj_id: string
           file_name: string
@@ -1902,7 +2940,7 @@ export type Database = {
           updated_at?: string | null
         }
         Update: {
-          category?: string | null
+          category?: string
           created_at?: string | null
           dj_id?: string
           file_name?: string
@@ -2105,6 +3143,45 @@ export type Database = {
           track_title?: string | null
           type?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      packs: {
+        Row: {
+          cover_url: string | null
+          created_at: string | null
+          description: string | null
+          id: string
+          is_free: boolean | null
+          name: string
+          price: number | null
+          profile_id: string
+          size_gb: number | null
+          updated_at: string | null
+        }
+        Insert: {
+          cover_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_free?: boolean | null
+          name: string
+          price?: number | null
+          profile_id: string
+          size_gb?: number | null
+          updated_at?: string | null
+        }
+        Update: {
+          cover_url?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          is_free?: boolean | null
+          name?: string
+          price?: number | null
+          profile_id?: string
+          size_gb?: number | null
+          updated_at?: string | null
         }
         Relationships: []
       }
@@ -2453,18 +3530,22 @@ export type Database = {
       }
       profiles: {
         Row: {
+          appearance_theme: Json
+          artist_intakes_id: string | null
           artist_name: string | null
+          avatar_emoji: string | null
           avatar_url: string | null
-          bio: string | null
-          goals: string | null
-          program_start: string | null
+          background_color: string | null
+          background_url: string | null
           base_price: number | null
+          bio: string | null
           birth_date: string | null
           cpf: string | null
           created_at: string | null
           email: string
           full_name: string
           genre: string | null
+          goals: string | null
           id: string
           instagram_url: string | null
           instagram_url_unk: string | null
@@ -2473,11 +3554,12 @@ export type Database = {
           phone: string | null
           pix_key: string | null
           portfolio_url: string | null
-          real_name: string | null
+          program_start: string | null
           rider_requirements: string | null
           role: string | null
           soundcloud_url: string | null
           status: string | null
+          text_color: string | null
           tiktok_url: string | null
           updated_at: string | null
           video1_url: string | null
@@ -2485,18 +3567,22 @@ export type Database = {
           youtube_url: string | null
         }
         Insert: {
+          appearance_theme?: Json
+          artist_intakes_id?: string | null
           artist_name?: string | null
+          avatar_emoji?: string | null
           avatar_url?: string | null
-          bio?: string | null
-          goals?: string | null
-          program_start?: string | null
+          background_color?: string | null
+          background_url?: string | null
           base_price?: number | null
+          bio?: string | null
           birth_date?: string | null
           cpf?: string | null
           created_at?: string | null
           email: string
           full_name: string
           genre?: string | null
+          goals?: string | null
           id: string
           instagram_url?: string | null
           instagram_url_unk?: string | null
@@ -2505,11 +3591,12 @@ export type Database = {
           phone?: string | null
           pix_key?: string | null
           portfolio_url?: string | null
-          real_name?: string | null
+          program_start?: string | null
           rider_requirements?: string | null
           role?: string | null
           soundcloud_url?: string | null
           status?: string | null
+          text_color?: string | null
           tiktok_url?: string | null
           updated_at?: string | null
           video1_url?: string | null
@@ -2517,18 +3604,22 @@ export type Database = {
           youtube_url?: string | null
         }
         Update: {
+          appearance_theme?: Json
+          artist_intakes_id?: string | null
           artist_name?: string | null
+          avatar_emoji?: string | null
           avatar_url?: string | null
-          bio?: string | null
-          goals?: string | null
-          program_start?: string | null
+          background_color?: string | null
+          background_url?: string | null
           base_price?: number | null
+          bio?: string | null
           birth_date?: string | null
           cpf?: string | null
           created_at?: string | null
           email?: string
           full_name?: string
           genre?: string | null
+          goals?: string | null
           id?: string
           instagram_url?: string | null
           instagram_url_unk?: string | null
@@ -2537,18 +3628,27 @@ export type Database = {
           phone?: string | null
           pix_key?: string | null
           portfolio_url?: string | null
-          real_name?: string | null
+          program_start?: string | null
           rider_requirements?: string | null
           role?: string | null
           soundcloud_url?: string | null
           status?: string | null
+          text_color?: string | null
           tiktok_url?: string | null
           updated_at?: string | null
           video1_url?: string | null
           whatsapp?: string | null
           youtube_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "profiles_artist_intakes_id_fkey"
+            columns: ["artist_intakes_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       project_tasks: {
         Row: {
@@ -2654,6 +3754,8 @@ export type Database = {
           id: string
           last_accessed_at: string | null
           password_hash: string
+          pin_failures: number
+          pin_window_started: string | null
           plaintext_password: string | null
           public_slug: string | null
           sent_to: string | null
@@ -2671,6 +3773,8 @@ export type Database = {
           id?: string
           last_accessed_at?: string | null
           password_hash: string
+          pin_failures?: number
+          pin_window_started?: string | null
           plaintext_password?: string | null
           public_slug?: string | null
           sent_to?: string | null
@@ -2688,6 +3792,8 @@ export type Database = {
           id?: string
           last_accessed_at?: string | null
           password_hash?: string
+          pin_failures?: number
+          pin_window_started?: string | null
           plaintext_password?: string | null
           public_slug?: string | null
           sent_to?: string | null
@@ -2696,6 +3802,147 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      studio_file_comments: {
+        Row: {
+          author_id: string
+          author_name: string
+          body: string
+          created_at: string
+          file_id: string
+          id: string
+        }
+        Insert: {
+          author_id?: string
+          author_name?: string
+          body: string
+          created_at?: string
+          file_id: string
+          id?: string
+        }
+        Update: {
+          author_id?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          file_id?: string
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_file_comments_file_id_fkey"
+            columns: ["file_id"]
+            isOneToOne: false
+            referencedRelation: "studio_files"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      studio_files: {
+        Row: {
+          approval: string
+          created_at: string
+          dj_id: string
+          folder: string
+          id: string
+          name: string
+          size: number
+          storage_path: string | null
+          type: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          approval?: string
+          created_at?: string
+          dj_id: string
+          folder?: string
+          id?: string
+          name: string
+          size?: number
+          storage_path?: string | null
+          type?: string
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          approval?: string
+          created_at?: string
+          dj_id?: string
+          folder?: string
+          id?: string
+          name?: string
+          size?: number
+          storage_path?: string | null
+          type?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "studio_files_dj_id_fkey"
+            columns: ["dj_id"]
+            isOneToOne: false
+            referencedRelation: "djs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tracks: {
+        Row: {
+          bpm: number | null
+          created_at: string | null
+          duration: number | null
+          file_url: string | null
+          id: string
+          lyrics: string | null
+          lyrics_translation: string | null
+          name: string
+          order_index: number | null
+          pack_id: string | null
+          preview_url: string | null
+          profile_id: string
+          updated_at: string | null
+        }
+        Insert: {
+          bpm?: number | null
+          created_at?: string | null
+          duration?: number | null
+          file_url?: string | null
+          id?: string
+          lyrics?: string | null
+          lyrics_translation?: string | null
+          name: string
+          order_index?: number | null
+          pack_id?: string | null
+          preview_url?: string | null
+          profile_id: string
+          updated_at?: string | null
+        }
+        Update: {
+          bpm?: number | null
+          created_at?: string | null
+          duration?: number | null
+          file_url?: string | null
+          id?: string
+          lyrics?: string | null
+          lyrics_translation?: string | null
+          name?: string
+          order_index?: number | null
+          pack_id?: string | null
+          preview_url?: string | null
+          profile_id?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracks_profile_id_fkey"
+            columns: ["profile_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       transactions: {
         Row: {
@@ -2732,6 +3979,177 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      unk_artist_audit: {
+        Row: {
+          action: string
+          actor_id: string
+          contract_id: string | null
+          created_at: string
+          details: Json
+          id: number
+          intake_id: string
+        }
+        Insert: {
+          action: string
+          actor_id: string
+          contract_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: never
+          intake_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          contract_id?: string | null
+          created_at?: string
+          details?: Json
+          id?: never
+          intake_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unk_artist_audit_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "unk_artist_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unk_artist_audit_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unk_artist_contracts: {
+        Row: {
+          artist_user_id: string
+          created_at: string
+          created_by: string
+          ends_on: string | null
+          id: string
+          intake_id: string
+          kind: string
+          modules: string[]
+          paid_amount: number
+          paid_at: string
+          payment_method: string
+          payment_reference: string
+          project_id: string
+          proposal_id: string
+          proposal_snapshot: Json
+          starts_on: string
+          status: string
+          total: number
+          updated_at: string
+        }
+        Insert: {
+          artist_user_id: string
+          created_at?: string
+          created_by: string
+          ends_on?: string | null
+          id?: string
+          intake_id: string
+          kind?: string
+          modules: string[]
+          paid_amount: number
+          paid_at: string
+          payment_method: string
+          payment_reference: string
+          project_id: string
+          proposal_id: string
+          proposal_snapshot: Json
+          starts_on: string
+          status?: string
+          total: number
+          updated_at?: string
+        }
+        Update: {
+          artist_user_id?: string
+          created_at?: string
+          created_by?: string
+          ends_on?: string | null
+          id?: string
+          intake_id?: string
+          kind?: string
+          modules?: string[]
+          paid_amount?: number
+          paid_at?: string
+          payment_method?: string
+          payment_reference?: string
+          project_id?: string
+          proposal_id?: string
+          proposal_snapshot?: Json
+          starts_on?: string
+          status?: string
+          total?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unk_artist_contracts_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: false
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unk_artist_contracts_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "artistic_service_projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "unk_artist_contracts_proposal_id_fkey"
+            columns: ["proposal_id"]
+            isOneToOne: true
+            referencedRelation: "artistic_service_proposals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      unk_artist_dossiers: {
+        Row: {
+          document: Json
+          intake_id: string
+          published_at: string | null
+          published_document: Json | null
+          revision: number
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          document?: Json
+          intake_id: string
+          published_at?: string | null
+          published_document?: Json | null
+          revision?: number
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          document?: Json
+          intake_id?: string
+          published_at?: string | null
+          published_document?: Json | null
+          revision?: number
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "unk_artist_dossiers_intake_id_fkey"
+            columns: ["intake_id"]
+            isOneToOne: true
+            referencedRelation: "artist_intakes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_projects: {
         Row: {
@@ -2894,6 +4312,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activate_artistic_service_project: {
+        Args: {
+          p_artist_user_id: string
+          p_conditions_confirmed: boolean
+          p_proposal_id: string
+          p_start_date: string
+        }
+        Returns: string
+      }
+      activate_artistic_service_project_with_payment: {
+        Args: {
+          p_agreed_total: number
+          p_artist_user_id: string
+          p_paid_amount: number
+          p_paid_at: string
+          p_payment_method: string
+          p_proposal_id: string
+          p_start_date: string
+        }
+        Returns: string
+      }
       check_branding_compliance: {
         Args: { policy_id_param?: string; user_id_param: string }
         Returns: {
@@ -2903,7 +4342,20 @@ export type Database = {
           status: string
         }[]
       }
+      claim_guxxta_admin: { Args: never; Returns: boolean }
       cleanup_expired_payment_cards: { Args: never; Returns: undefined }
+      consume_bio_generation_limit: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
+      create_artist_intake: {
+        Args: { p_artist_name: string; p_genre: string }
+        Returns: Json
+      }
+      create_artistic_service_request_from_intake: {
+        Args: { p_intake_id: string }
+        Returns: string
+      }
       create_policy_version: {
         Args: {
           change_reason_param: string
@@ -2913,6 +4365,18 @@ export type Database = {
         }
         Returns: string
       }
+      create_presskit_link: {
+        Args: {
+          p_days: number
+          p_dj_id: string
+          p_password: string
+          p_sent_to?: string
+          p_slug?: string
+        }
+        Returns: Json
+      }
+      current_artist_intake_id: { Args: never; Returns: string }
+      get_account_type: { Args: never; Returns: Json }
       get_active_branding_policies: {
         Args: { company_id_param: string }
         Returns: {
@@ -2923,6 +4387,11 @@ export type Database = {
           status: string
           version: number
         }[]
+      }
+      get_artist_intake: { Args: { p_token: string }; Returns: Json }
+      get_artistic_proposal_by_token: {
+        Args: { p_token: string }
+        Returns: Json
       }
       get_current_dj: {
         Args: never
@@ -2936,7 +4405,41 @@ export type Database = {
         }[]
       }
       get_current_user_role: { Args: never; Returns: string }
+      get_guxxta_media_access: { Args: never; Returns: boolean }
+      get_payment_card_by_token: {
+        Args: { _token: string }
+        Returns: {
+          cache_value: number
+          created_at: string | null
+          created_by: string | null
+          dj_id: string | null
+          dj_name: string
+          event_date: string
+          event_id: string
+          event_name: string
+          expires_at: string | null
+          id: string
+          image_url: string | null
+          pix_code: string
+          pix_key: string
+          producer_id: string | null
+          producer_logo: string | null
+          producer_name: string
+          token: string
+          updated_at: string | null
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "payment_cards"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      get_presskit_status: { Args: { p_identifier: string }; Returns: Json }
+      get_public_profile: { Args: { p_name: string }; Returns: Json }
+      get_shared_link_status: { Args: { _token: string }; Returns: Json }
       get_user_dj_id: { Args: { _user_id: string }; Returns: string }
+      guxxta_media_password_is_set: { Args: never; Returns: boolean }
       has_role:
         | {
             Args: {
@@ -2949,8 +4452,123 @@ export type Database = {
       is_admin:
         | { Args: never; Returns: boolean }
         | { Args: { _user_id: string }; Returns: boolean }
+      is_artist_account: { Args: { _user_id: string }; Returns: boolean }
+      is_artist_intake_admin: { Args: never; Returns: boolean }
+      is_guxxta_admin: { Args: never; Returns: boolean }
       is_producer: { Args: never; Returns: boolean }
       is_producer_owner: { Args: { _producer_id: string }; Returns: boolean }
+      list_guxxta_media: { Args: never; Returns: Json }
+      open_shared_media: {
+        Args: { _hash: string; _token: string }
+        Returns: Json
+      }
+      promote_artist_to_dj: {
+        Args: { p_artist_user_id: string }
+        Returns: string
+      }
+      respond_to_artistic_proposal: {
+        Args: {
+          p_comment?: string
+          p_decision: string
+          p_name?: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      revoke_artist_intake_link: { Args: { p_id: string }; Returns: undefined }
+      rotate_artist_intake_link: { Args: { p_id: string }; Returns: Json }
+      save_artist_intake: {
+        Args: {
+          p_answers: Json
+          p_consent?: boolean
+          p_finish?: boolean
+          p_logo_name?: string
+          p_logo_path?: string
+          p_token: string
+        }
+        Returns: Json
+      }
+      save_artistic_proposal_preferences: {
+        Args: { p_proposal_id: string; p_selected_keys: Json }
+        Returns: string
+      }
+      send_artistic_service_proposal: {
+        Args: { p_proposal_id: string }
+        Returns: Json
+      }
+      set_guxxta_media_access: {
+        Args: { p_enabled: boolean; p_password?: string }
+        Returns: undefined
+      }
+      set_guxxta_media_password: {
+        Args: { p_password: string }
+        Returns: undefined
+      }
+      unk_activate_artist_contract: {
+        Args: {
+          p_artist_user_id: string
+          p_paid_amount: number
+          p_paid_at: string
+          p_payment_method: string
+          p_payment_reference: string
+          p_proposal_id: string
+          p_starts_on: string
+        }
+        Returns: string
+      }
+      unk_admin_artist_overview: {
+        Args: { p_intake_id: string }
+        Returns: Json
+      }
+      unk_adopt_paid_artist_project: {
+        Args: {
+          p_duration_days: number
+          p_modules: string[]
+          p_project_id: string
+          p_reason: string
+        }
+        Returns: string
+      }
+      unk_artist_admin: { Args: never; Returns: boolean }
+      unk_artist_can: {
+        Args: { p_intake_id: string; p_module: string }
+        Returns: boolean
+      }
+      unk_artist_storage_allowed: { Args: { p_name: string }; Returns: boolean }
+      unk_artist_today: { Args: never; Returns: string }
+      unk_legacy_project_file_allowed: {
+        Args: { p_name: string }
+        Returns: boolean
+      }
+      unk_manage_artist_contract: {
+        Args: {
+          p_action: string
+          p_contract_id: string
+          p_modules: string[]
+          p_reason: string
+        }
+        Returns: undefined
+      }
+      unk_my_artist_access: { Args: never; Returns: Json }
+      unk_my_artist_dossier: { Args: never; Returns: Json }
+      unk_save_artist_dossier: {
+        Args: {
+          p_document: Json
+          p_expected_revision: number
+          p_intake_id: string
+          p_publish: boolean
+        }
+        Returns: Json
+      }
+      unk_unpublish_artist_dossier: {
+        Args: { p_expected_revision: number; p_intake_id: string }
+        Returns: Json
+      }
+      unlock_guxxta_media: { Args: { p_password: string }; Returns: Json }
+      unlock_presskit: {
+        Args: { p_identifier: string; p_password: string }
+        Returns: Json
+      }
     }
     Enums: {
       agenda_item_category:
@@ -2989,12 +4607,12 @@ export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
         DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3018,11 +4636,11 @@ export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3043,11 +4661,11 @@ export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
     | { schema: keyof DatabaseWithoutInternals },
-  TableName extends DefaultSchemaTableNameOrOptions extends {
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3068,11 +4686,11 @@ export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
     | { schema: keyof DatabaseWithoutInternals },
-  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never = never,
+    : never) = never,
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
@@ -3085,11 +4703,11 @@ export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
     | { schema: keyof DatabaseWithoutInternals },
-  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
     ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never = never,
+    : never) = never,
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }

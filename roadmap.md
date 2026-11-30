@@ -1,0 +1,12 @@
+# Etapa 2 — Artistas
+- [ ] Fase 5 — Conteúdo: planejamento por etapas e calendário, editor de roteiros/legendas/hashtags, links e feedback do artista nas tabelas existentes.
+- [ ] Testar a fase 5; validar gravação real com gestor — depende de sessão no Supabase externo.
+- [ ] Fase 4 — Creative Studio: arquivos, comentários e decisões criativas nas estruturas existentes do portal, sem alterar o banco.
+- [ ] Validar o Creative Studio e seus testes; gravação real depende de sessão de gestor no Supabase externo.
+- [x] Cadastro pelo gestor com respostas estruturadas e espaço interno para inserir dados, sem liberar acesso do artista automaticamente.
+- [x] Corrigir erros de abertura; 17 testes de cadastro, proposta e jornada aprovados; login e link público inválido verificados.
+- [ ] Validar cadastro, gravação e leitura no espaço interno com gestor autenticado — bloqueado: Supabase externo sem sessão de teste disponível.
+- [ ] Respostas por tema, escolhas visuais, logo/anexos e cópia individual para o dossiê.
+- [ ] Proposta: catálogo, escopo, totais, versões, histórico, link e prévia.
+- [ ] Resumo personalizado por IA a partir das respostas fornecidas pelo gestor, com revisão e salvamento no dossiê.
+- [x] Dossiê personalizado por IA a partir das respostas fornecidas pelo gestor, editor completo e prévia do artista ao vivo (gravação e geração autenticadas pendentes de verificação com conta admin no Supabase externo).

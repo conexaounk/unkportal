@@ -1,9 +1,9 @@
 import {
   CalendarDays,
+  Disc3,
   FolderKanban,
   Headphones,
   Home,
-  Sparkles,
   Users,
   WalletCards,
   WandSparkles,
@@ -19,15 +19,15 @@ export const images = {
 };
 
 export const navItems = [
-  { label: 'Visão geral', icon: Home },
-  { label: 'Agenda', icon: CalendarDays },
-  { label: 'DJs', icon: Headphones },
-  { label: 'Artistas', icon: Sparkles },
-  { label: 'Produtores', icon: Users },
+  { label: 'Visão geral', icon: Home, iconColor: '#38bdf8' },
+  { label: 'Agenda', icon: CalendarDays, iconColor: '#fbbf24' },
+  { label: 'DJs', icon: Headphones, iconColor: '#22d3ee' },
+  { label: 'Artistas', icon: Disc3, iconColor: '#a78bfa' },
+  { label: 'Produtores', icon: Users, iconColor: '#34d399' },
 ];
 
 export const workspaceItems = [
-  { label: 'Projetos', icon: FolderKanban },
-  { label: 'Financeiro', icon: WalletCards },
-  { label: 'Marketing', icon: WandSparkles },
+  { label: 'Projetos', icon: FolderKanban, iconColor: '#38bdf8' },
+  { label: 'Financeiro', icon: WalletCards, iconColor: '#34d399' },
+  { label: 'Marketing', icon: WandSparkles, iconColor: '#fb7185' },
 ];

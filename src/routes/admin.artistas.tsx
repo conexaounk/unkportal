@@ -1,0 +1,30 @@
+import { createFileRoute, Navigate, Outlet, useNavigate } from "@tanstack/react-router";
+import WorkspaceLayout from "@/components/layout/WorkspaceLayout";
+import { useAuth } from "@/contexts/auth";
+
+export const Route = createFileRoute("/admin/artistas")({
+  ssr: false,
+  head: () => ({
+    meta: [
+      { title: "Artistas — UNK Portal" },
+      { name: "description", content: "Jornada e gestão dos artistas da UNK Music." },
+      { property: "og:title", content: "Artistas — UNK Portal" },
+      { property: "og:description", content: "Jornada e gestão dos artistas da UNK Music." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: ArtistsLayout,
+});
+
+function ArtistsLayout() {
+  const { user, isLoading } = useAuth();
+  const navigate = useNavigate();
+  if (isLoading) return <main className="min-h-screen bg-background p-8 text-foreground">Carregando sessão...</main>;
+  if (!user) return <Navigate to="/login" replace />;
+  return (
+    <WorkspaceLayout activeNav="Artistas" onNavigate={(page) => { if (page !== "Artistas") void navigate({ href: `/dashboard?nav=${encodeURIComponent(page)}` }); }}>
+      <Outlet />
+    </WorkspaceLayout>
+  );
+}
