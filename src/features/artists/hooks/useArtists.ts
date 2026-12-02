@@ -24,7 +24,7 @@ async function fetchArtists(): Promise<ArtistSummary[]> {
     supabase
       .from("unk_artist_contracts")
       .select(
-        "id, intake_id, status, kind, modules, starts_on, ends_on, paid_amount, total, created_at",
+        "id, intake_id, status, kind, modules, starts_on, ends_on, paid_amount, paid_at, payment_method, payment_reference, total, created_at",
       )
       .in("intake_id", ids)
       .order("created_at", { ascending: false }),

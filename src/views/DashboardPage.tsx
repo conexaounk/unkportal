@@ -20,6 +20,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { useAuth } from "../contexts/auth";
+import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { supabase } from "../integrations/supabase/client";
 import type { Database, Tables } from "../integrations/supabase/types";
 
@@ -29,6 +30,10 @@ type DashboardArtist = Pick<
   "id" | "artist_name" | "genre" | "artist_user_id"
 > & { avatar_url: string | null };
 type DashboardTask = Pick<Tables<"agenda_items">, "id" | "title" | "date" | "status" | "category">;
+type DashboardNotification = Pick<
+  Tables<"notifications">,
+  "id" | "title" | "message" | "created_at" | "is_read"
+>;
 type DashboardEvent = Pick<
   Tables<"admin_events">,
   "id" | "event_name" | "event_date" | "event_time" | "location" | "dj_id"
@@ -587,6 +592,9 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
   const [artists, setArtists] = useState<DashboardArtist[]>([]);
   const [tasks, setTasks] = useState<DashboardTask[]>([]);
   const [events, setEvents] = useState<DashboardEvent[]>([]);
+  const [notifications, setNotifications] = useState<DashboardNotification[]>([]);
+  const [notificationsLoading, setNotificationsLoading] = useState(true);
+  const [notificationsError, setNotificationsError] = useState("");
   const [payments, setPayments] = useState<DashboardPayment[]>([]);
   const [paymentCount, setPaymentCount] = useState(0);
   const [eventCount, setEventCount] = useState(0);
@@ -611,6 +619,42 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
     }, 15_000);
     return () => window.clearInterval(interval);
   }, []);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadNotifications() {
+      if (!user?.id) {
+        setNotifications([]);
+        setNotificationsLoading(false);
+        return;
+      }
+
+      setNotificationsLoading(true);
+      setNotificationsError("");
+      const { data, error } = await supabase
+        .from("notifications")
+        .select("id, title, message, created_at, is_read")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false })
+        .limit(20);
+
+      if (!active) return;
+      if (error) {
+        console.error("Não foi possível carregar as notificações:", error);
+        setNotificationsError("Não foi possível carregar as notificações.");
+        setNotifications([]);
+      } else {
+        setNotifications(data ?? []);
+      }
+      setNotificationsLoading(false);
+    }
+
+    void loadNotifications();
+    return () => {
+      active = false;
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -942,9 +986,6 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
         {/* TOPBAR: Saudação à esquerda + Data/Hora do dia e botões circulares à direita */}
         <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div className="min-w-0">
-            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
-              VISÃO GERAL · {dateLabel.toUpperCase()}
-            </p>
             <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <h1 className="text-2xl font-extrabold tracking-tight text-white">
                 {greeting}, {greetingName}
@@ -962,7 +1003,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {/* Data e hora do dia (no lugar do antigo campo da IA) */}
+            {/* Data e hora local */}
             <div className="flex h-11 items-center gap-2.5 rounded-full border border-white/[0.05] bg-black/40 px-4 text-xs font-semibold text-zinc-100">
               <CalendarDays className="h-4 w-4 text-zinc-300" />
               <span className="capitalize">{dateLabel}</span>
@@ -971,15 +1012,80 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
               <span className="font-mono tabular-nums text-white">{timeLabel}</span>
             </div>
 
-            <button
-              type="button"
-              title="Abrir agenda"
-              aria-label="Abrir agenda"
-              onClick={() => onNavigate("Agenda")}
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-zinc-950 shadow-sm transition hover:bg-amber-50"
-            >
-              <Bell className="h-4 w-4" />
-            </button>
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  title="Notificações"
+                  aria-label="Notificações"
+                  className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-zinc-950 shadow-sm transition hover:bg-amber-50"
+                >
+                  <Bell className="h-4 w-4" />
+                  {notifications.some((notification) => !notification.is_read) && (
+                    <span
+                      aria-label="Notificações não lidas"
+                      className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-amber-100 bg-rose-500"
+                    />
+                  )}
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                align="end"
+                className="w-[calc(100vw-1.5rem)] max-w-sm border-white/10 bg-[#111113] p-0 text-zinc-100 shadow-2xl"
+              >
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                  <h2 className="text-sm font-semibold">Notificações</h2>
+                  <span className="text-xs text-zinc-500">Recentes</span>
+                </div>
+                <div className="max-h-[min(60vh,24rem)] overflow-y-auto">
+                  {notificationsLoading ? (
+                    <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-zinc-400">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Carregando notificações...
+                    </div>
+                  ) : notificationsError ? (
+                    <p role="alert" className="px-4 py-8 text-center text-sm text-rose-300">
+                      {notificationsError}
+                    </p>
+                  ) : notifications.length === 0 ? (
+                    <p className="px-4 py-8 text-center text-sm text-zinc-400">
+                      Você não tem notificações.
+                    </p>
+                  ) : (
+                    notifications.map((notification) => (
+                      <article
+                        key={notification.id}
+                        className="border-b border-white/[0.06] px-4 py-3 last:border-0"
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="text-sm font-medium text-zinc-100">
+                            {notification.title}
+                          </h3>
+                          {!notification.is_read && (
+                            <span
+                              aria-label="Não lida"
+                              className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-300"
+                            />
+                          )}
+                        </div>
+                        <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-zinc-400">
+                          {notification.message}
+                        </p>
+                        <time
+                          dateTime={notification.created_at}
+                          className="mt-2 block text-[11px] text-zinc-500"
+                        >
+                          {new Date(notification.created_at).toLocaleString("pt-BR", {
+                            dateStyle: "short",
+                            timeStyle: "short",
+                          })}
+                        </time>
+                      </article>
+                    ))
+                  )}
+                </div>
+              </PopoverContent>
+            </Popover>
 
             <button
               type="button"

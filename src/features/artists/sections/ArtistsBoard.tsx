@@ -67,7 +67,7 @@ export function ArtistsBoard() {
   );
 
   const spotlightArtist = useMemo(
-    () => list.find((a) => a.id === selectedId) ?? list[0] ?? null,
+    () => (selectedId ? (list.find((a) => a.id === selectedId) ?? null) : null),
     [list, selectedId],
   );
 
@@ -76,14 +76,14 @@ export function ArtistsBoard() {
     : "";
 
   return (
-    <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-6 px-4 py-5 pb-24 text-zinc-100 sm:px-6 lg:px-8">
+    <div className="mx-auto flex min-h-screen w-full max-w-[1440px] flex-col gap-6 bg-[#08090b] px-4 py-5 pb-24 text-zinc-100 sm:px-6 lg:px-8">
       {/* TOPBAR: Toggle estilo pílula à esquerda + Busca e botões à direita */}
       <header className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
             aria-label="Visualização"
-            className="unk-liquid-glass inline-flex items-center rounded-full p-1"
+            className="unk-liquid-glass inline-flex items-center rounded-full bg-[#111214] p-1"
           >
             {(
               [
@@ -144,7 +144,7 @@ export function ArtistsBoard() {
       </header>
 
       {!list.length ? (
-        <div className="unk-liquid-glass flex min-h-[240px] flex-col items-center justify-center rounded-[28px] border border-dashed border-white/15 p-8 text-center">
+        <div className="unk-liquid-glass flex min-h-[240px] flex-col items-center justify-center rounded-[28px] border border-dashed border-white/15 bg-[#101113] p-8 text-center">
           <Disc3 size={28} className="mb-2 text-zinc-400" />
           <strong className="text-sm font-semibold text-white">Nenhum artista encontrado</strong>
           <p className="mt-1 text-xs text-zinc-400">
@@ -159,7 +159,7 @@ export function ArtistsBoard() {
             return (
               <section
                 key={step}
-                className="unk-liquid-glass w-72 shrink-0 rounded-[24px] p-4"
+                className="unk-liquid-glass w-72 shrink-0 rounded-[24px] bg-[#101113] p-4"
                 aria-label={step}
               >
                 <div className="mb-3.5 flex items-center justify-between border-b border-white/10 pb-2.5">
@@ -186,9 +186,9 @@ export function ArtistsBoard() {
         </div>
       ) : (
         /* MODO VISÃO GERAL (IGUAL À REFERÊNCIA EM ESCURO + LIQUID GLASS) */
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className={cn("grid grid-cols-1 gap-6", spotlightArtist && "lg:grid-cols-12")}>
           {/* COLUNA ESQUERDA (7/12): Artistas recentes em leque + Histórico/Jornada */}
-          <div className="flex flex-col gap-6 lg:col-span-7">
+          <div className={cn("flex flex-col gap-6", spotlightArtist && "lg:col-span-7")}>
             {/* Seção superior: Artistas recentes (cards em leque sobrepostos) */}
             <section>
               <div className="mb-4 flex items-center justify-between">
@@ -200,17 +200,10 @@ export function ArtistsBoard() {
                 </span>
               </div>
 
-              <div className="flex items-stretch gap-3 overflow-x-auto pb-3 pt-2 lg:overflow-visible lg:pl-1">
-                {recentArtists.map((artist, index) => {
+              <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 xl:grid-cols-4">
+                {recentArtists.map((artist) => {
                   const isSelected = spotlightArtist?.id === artist.id;
-                  const tilts = [
-                    "lg:-rotate-3 lg:translate-y-1",
-                    "lg:-rotate-1 lg:-translate-y-0.5",
-                    "lg:rotate-2 lg:-translate-y-1",
-                    "lg:rotate-3 lg:translate-y-1",
-                  ];
-                  const stepName =
-                    journeySteps[artist.stage] ?? `Etapa ${artist.stage + 1}`;
+                  const stepName = journeySteps[artist.stage] ?? `Etapa ${artist.stage + 1}`;
 
                   return (
                     <motion.div
@@ -219,14 +212,14 @@ export function ArtistsBoard() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       className={cn(
-                        "relative w-44 shrink-0 transition-all duration-200 sm:w-48 lg:w-[27%] lg:-ml-4 lg:first:ml-0 hover:z-30 hover:-translate-y-2 hover:rotate-0",
-                        tilts[index % tilts.length],
-                        isSelected && "z-20",
+                        "relative min-w-0 transition-transform duration-200 hover:-translate-y-1",
+                        isSelected && "z-10",
                       )}
                     >
                       <div
                         role="button"
                         tabIndex={0}
+                        aria-pressed={isSelected}
                         onClick={() => setSelectedId(artist.id)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
@@ -235,10 +228,10 @@ export function ArtistsBoard() {
                           }
                         }}
                         className={cn(
-                          "unk-liquid-glass flex h-60 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] p-3 text-left transition",
+                          "unk-liquid-glass flex h-60 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] border-white/10 bg-[#101113] p-3 text-left transition",
                           isSelected
-                            ? "border-white/35 bg-white/[0.11] shadow-2xl"
-                            : "hover:border-white/25",
+                            ? "border-white/35 bg-[#1a1b1f] shadow-2xl"
+                            : "hover:border-white/25 hover:bg-[#17181b]",
                         )}
                       >
                         {/* Topo do mini-card */}
@@ -267,7 +260,7 @@ export function ArtistsBoard() {
                         </div>
 
                         {/* Área visual central */}
-                        <div className="relative my-2 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-zinc-950/60">
+                        <div className="relative my-2 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#090a0c]">
                           {artist.avatarUrl ? (
                             <img
                               src={artist.avatarUrl}
@@ -334,7 +327,7 @@ export function ArtistsBoard() {
                 </div>
               </div>
 
-              <div className="unk-liquid-glass overflow-hidden rounded-[26px]">
+              <div className="unk-liquid-glass overflow-hidden rounded-[26px] bg-[#101113]">
                 {/* Cabeçalho da tabela */}
                 <div className="hidden grid-cols-[1.4fr_1fr_1fr_auto] items-center gap-4 border-b border-white/10 px-5 py-3 text-[11px] font-semibold text-zinc-400 sm:grid">
                   <span>Artista</span>
@@ -346,8 +339,7 @@ export function ArtistsBoard() {
                 {/* Linhas */}
                 <div className="divide-y divide-white/[0.06]">
                   {filteredTableList.map((artist) => {
-                    const currentStep =
-                      journeySteps[artist.stage] ?? `Etapa ${artist.stage + 1}`;
+                    const currentStep = journeySteps[artist.stage] ?? `Etapa ${artist.stage + 1}`;
                     const nextStep = journeySteps[artist.stage + 1] ?? "Concluído";
 
                     return (
@@ -355,8 +347,8 @@ export function ArtistsBoard() {
                         key={artist.id}
                         onClick={() => setSelectedId(artist.id)}
                         className={cn(
-                          "grid cursor-pointer grid-cols-1 items-center gap-3 px-5 py-3.5 transition hover:bg-white/[0.04] sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:gap-4",
-                          spotlightArtist?.id === artist.id && "bg-white/[0.05]",
+                          "grid cursor-pointer grid-cols-1 items-center gap-3 px-5 py-3.5 transition hover:bg-white/[0.03] sm:grid-cols-[1.4fr_1fr_1fr_auto] sm:gap-4",
+                          spotlightArtist?.id === artist.id && "bg-[#1a1b1f]",
                         )}
                       >
                         <div className="flex min-w-0 items-center gap-3">
@@ -407,9 +399,9 @@ export function ArtistsBoard() {
           </div>
 
           {/* COLUNA DIREITA (5/12): Card grande de destaque do artista selecionado */}
-          <aside className="lg:col-span-5">
-            {spotlightArtist && (
-              <div className="unk-liquid-glass sticky top-5 flex min-h-[540px] flex-col justify-between overflow-hidden rounded-[30px] p-5 sm:p-6">
+          {spotlightArtist && (
+            <aside className="lg:col-span-5">
+              <div className="unk-liquid-glass sticky top-5 flex min-h-[540px] flex-col justify-between overflow-hidden rounded-[30px] bg-[#101113] p-5 sm:p-6">
                 {/* Imagem de fundo sutil */}
                 {spotlightArtist.avatarUrl && (
                   <div
@@ -517,8 +509,8 @@ export function ArtistsBoard() {
                   </div>
                 </div>
               </div>
-            )}
-          </aside>
+            </aside>
+          )}
         </div>
       )}
     </div>

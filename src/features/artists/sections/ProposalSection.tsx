@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Copy, Eye, FilePlus, Pencil, Send } from "lucide-react";
+import { CircleDollarSign, Copy, Eye, FilePlus, Pencil, Send } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -140,8 +140,16 @@ export function ProposalSection({ intakeId }: { intakeId: string }) {
                   </Button>
                 </>
               )}
-              {p.status === "Aceita" && (
+              {p.status === "Aceita" && !artist?.contract && (
                 <Button asChild size="sm">
+                  <Link to="/admin/artistas/$intakeId/contrato" params={{ intakeId }}>
+                    <CircleDollarSign size={14} className="mr-2" />
+                    Confirmar pagamento
+                  </Link>
+                </Button>
+              )}
+              {p.status === "Aceita" && (
+                <Button asChild size="sm" variant="outline">
                   <Link to="/admin/artistas/$intakeId/dossie" params={{ intakeId }}>
                     Dossiê do artista
                   </Link>

@@ -26,6 +26,9 @@ export type Contract = Pick<
   | "starts_on"
   | "ends_on"
   | "paid_amount"
+  | "paid_at"
+  | "payment_method"
+  | "payment_reference"
   | "total"
 >;
 

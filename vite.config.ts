@@ -42,6 +42,11 @@ const copyPwaBuildFiles: Plugin = {
 };
 
 export default defineConfig({
+  vite: {
+    server: {
+      allowedHosts: ["preview.sejaunk.app"],
+    },
+  },
   plugins: [
     VitePWA({
       registerType: "autoUpdate",

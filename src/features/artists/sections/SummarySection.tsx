@@ -1,8 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { CircleDollarSign } from "lucide-react";
 import { artistsQuery } from "../hooks/useArtists";
 import { journeySteps } from "../lib/journey";
 import { intakeStatusLabels } from "../lib/types";
 import { Section } from "../components/Section";
+import { Button } from "@/components/ui/button";
 import { formatCurrency, formatDate } from "@/lib/utils";
 
 const nextStep = [
@@ -37,7 +40,16 @@ export function SummarySection({ intakeId }: { intakeId: string }) {
   ];
   return (
     <div className="space-y-4">
-      <Section title="Próximo passo" description={nextStep[a.stage]} />
+      <Section title="Próximo passo" description={nextStep[a.stage]}>
+        {a.stage === 3 && !a.contract && (
+          <Button asChild size="sm">
+            <Link to="/admin/artistas/$intakeId/contrato" params={{ intakeId }}>
+              <CircleDollarSign size={15} className="mr-2" />
+              Confirmar pagamento
+            </Link>
+          </Button>
+        )}
+      </Section>
       <Section title="Resumo">
         <dl className="grid gap-3 sm:grid-cols-2">
           {rows.map(([k, v]) => (
