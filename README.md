@@ -26,6 +26,22 @@ Use pnpm para instalar dependências e executar os scripts do projeto. O arquivo
 `pnpm-lock.yaml` deve permanecer atualizado junto com alterações em
 `package.json`.
 
+## API do portal
+
+O frontend usa `https://api.sejaunk.app` como URL padrão do Worker por meio de
+`VITE_UNK_API_URL`. O token Bearer é obtido da sessão do Supabase; o Supabase
+permanece somente como provedor de autenticação nesta integração.
+
+Projetos podem ser lidos e criados no D1 quando `VITE_UNK_WORKER_RESOURCES`
+contém `projects`. Sem essa configuração, a tela mantém o fallback compatível
+com o Supabase. Um exemplo completo está em `.env.example`.
+
+As áreas de artistas, Creative Studio, arquivos/comentários/decisões, tarefas,
+marcos, agenda e conteúdo do artista, propostas, contratos, dossiês, agenda
+operacional, produtores, configurações, DJs, presskit e áudio permanecem
+intencionalmente no Supabase DB/Storage nesta etapa da migração, conforme o
+contrato do produto.
+
 ## Backend de artistas (Cloudflare Pages)
 
 As Pages Functions ficam em `functions/api/` e usam D1/R2. As operações de
