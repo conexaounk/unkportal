@@ -20,13 +20,21 @@ export async function artistWorkerHeaders(): Promise<Headers> {
   return headers;
 }
 
+const WORKER_BASE_URL = (
+  import.meta.env.VITE_UNK_API_URL?.trim() || "https://api.sejaunk.app"
+).replace(/\/+$/, "");
+
 export async function artistWorkerRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = await artistWorkerHeaders();
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   if (init.body && !(init.body instanceof FormData) && !headers.has("content-type")) {
     headers.set("content-type", "application/json");
   }
-  const response = await fetch(path, { ...init, headers });
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url = WORKER_BASE_URL
+    ? `${WORKER_BASE_URL}${normalizedPath}`
+    : normalizedPath;
+  const response = await fetch(url, { ...init, headers });
   let payload: unknown;
   try {
     payload = await response.json();
@@ -35,7 +43,7 @@ export async function artistWorkerRequest<T>(path: string, init: RequestInit = {
       throw new ArtistWorkerError("A solicitação não foi concluída.", response.status);
     }
     throw new ArtistWorkerError(
-      `O endpoint ${path} não retornou JSON. Verifique se as Cloudflare Pages Functions estão ativas neste ambiente.`,
+      `O endpoint ${path} não retornou JSON. Verifique se o Worker em ${WORKER_BASE_URL} está ativo e configurado.`,
       response.status,
     );
   }

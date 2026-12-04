@@ -17,6 +17,12 @@ import {
 import { useAuth } from "../contexts/auth";
 import { supabase } from "../integrations/supabase/client";
 import type { Tables } from "../integrations/supabase/types";
+import {
+  appWorkerResource,
+  createAppResource,
+  isWorkerAppEnabled,
+  listAppResources,
+} from "../features/app/lib/workerApi";
 
 type Project = Pick<
   Tables<"user_projects">,
@@ -62,6 +68,24 @@ export default function ProjectsPage() {
         return;
       }
 
+      if (isWorkerAppEnabled("projects")) {
+        try {
+          const result = await listAppResources<Project>(
+            appWorkerResource("projects"),
+            { order: "updated_at", direction: "desc" },
+          );
+          if (!active) return;
+          setProjects(result.data);
+          setIsLoading(false);
+          return;
+        } catch (error) {
+          console.error("Não foi possível carregar os projetos pelo Worker:", error);
+          setLoadError("Não foi possível carregar os projetos no Worker. Verifique o deploy.");
+          setIsLoading(false);
+          return;
+        }
+      }
+
       const { data, error } = await supabase
         .from("user_projects")
         .select("id, title, theme, progress, status, updated_at, shared_with_admin")
@@ -104,6 +128,28 @@ export default function ProjectsPage() {
     if (!user) {
       setActionError("Entre na sua conta para criar um projeto.");
       return;
+    }
+
+    if (isWorkerAppEnabled("projects")) {
+      try {
+        const data = await createAppResource<Project>(
+          appWorkerResource("projects"),
+          {
+            title: projectForm.title.trim(),
+            theme: projectForm.theme.trim(),
+            description: projectForm.description.trim() || null,
+          },
+        );
+        setProjects((current) => [data, ...current]);
+        setProjectForm({ title: "", theme: "", description: "" });
+        setIsFormOpen(false);
+        setActionError("");
+        return;
+      } catch (error) {
+        console.error("Não foi possível criar o projeto no Worker:", error);
+        setActionError("Não foi possível criar o projeto no Worker.");
+        return;
+      }
     }
 
     const { data, error } = await supabase.from("user_projects").insert({
