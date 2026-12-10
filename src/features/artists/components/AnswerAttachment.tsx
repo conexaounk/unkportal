@@ -8,6 +8,7 @@ import { safeWebUrl } from "../lib/artist-program";
 export function AnswerAttachment({ attachment }: { attachment: Attachment }) {
   const file = useQuery({
     queryKey: ["intake-file", attachment.path, attachment.url],
+    enabled: typeof window !== "undefined",
     queryFn: async () =>
       attachment.url
         ? (safeWebUrl(attachment.url) ?? null)

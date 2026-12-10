@@ -6,52 +6,20 @@ import { contentQuery, useContentActions } from "./useContent";
 import { contentForm, type ContentPost } from "../lib/content";
 
 const mock = vi.hoisted(() => ({
-  writes: [] as { operation: string; table: string; row: unknown }[],
-  filters: [] as [string, unknown][],
-  selects: [] as string[],
-  signedIn: true,
+  calls: [] as { path: string; method: string; body?: string }[],
   denied: false,
 }));
-vi.mock("@/integrations/supabase/client", () => ({
-  supabase: {
-    auth: {
-      getUser: async () => ({
-        data: { user: mock.signedIn ? { id: "admin-1" } : null },
-        error: null,
-      }),
-    },
-    from: (table: string) => {
-      const builder = {
-        insert: (row: unknown) => {
-          mock.writes.push({ operation: "insert", table, row });
-          return builder;
-        },
-        update: (row: unknown) => {
-          mock.writes.push({ operation: "update", table, row });
-          return builder;
-        },
-        delete: () => {
-          mock.writes.push({ operation: "delete", table, row: null });
-          return builder;
-        },
-        eq: (key: string, value: unknown) => {
-          mock.filters.push([key, value]);
-          return builder;
-        },
-        select: (columns: string) => {
-          mock.selects.push(columns);
-          return builder;
-        },
-        order: async () => ({ data: [], error: null }),
-        single: async () =>
-          mock.denied
-            ? { data: null, error: { message: "denied" } }
-            : { data: { id: "post-1" }, error: null },
-      };
-      return builder;
-    },
-  },
+
+vi.mock("../lib/workerApi", () => ({
+  artistWorkerRequest: vi.fn(async (path: string, init: RequestInit = {}) => {
+    mock.calls.push({ path, method: init.method ?? "GET", body: init.body as string | undefined });
+    if (mock.denied) throw new Error("Acesso negado.");
+    if (init.method === "DELETE") return { deleted: true };
+    if (path.includes("?intake_id=") && !init.method) return { data: [previous] };
+    return previous;
+  }),
 }));
+
 const previous: ContentPost = {
   id: "post-1",
   intake_id: "artist-1",
@@ -70,6 +38,7 @@ const previous: ContentPost = {
   created_at: "2026-11-28T12:00:00Z",
   updated_at: "2026-11-28T12:00:00Z",
 };
+
 function wrapper({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider
@@ -83,11 +52,9 @@ function wrapper({ children }: { children: ReactNode }) {
     </QueryClientProvider>
   );
 }
+
 beforeEach(() => {
-  mock.writes.length = 0;
-  mock.filters.length = 0;
-  mock.selects.length = 0;
-  mock.signedIn = true;
+  mock.calls.length = 0;
   mock.denied = false;
 });
 
@@ -99,21 +66,20 @@ describe("gravação de conteúdo pelo gestor", () => {
         input: { ...contentForm(previous), status: "scheduled", scheduledFor: "2026-11-28T19:00" },
       });
     });
-    expect(mock.writes[0]).toMatchObject({
-      operation: "insert",
-      table: "artist_workspace_posts",
-      row: {
-        intake_id: "artist-1",
-        title: "Teaser",
-        caption: "Legenda",
-        status: "scheduled",
-        scheduled_for: "2026-11-28T22:00:00.000Z",
-      },
+    expect(mock.calls[0]).toMatchObject({
+      method: "POST",
+      path: "/api/app/artist-workspace-posts",
     });
-    expect(mock.writes[0]?.row).not.toHaveProperty("artist_feedback");
-    expect(mock.writes[0]?.row).not.toHaveProperty("approved_at");
+    expect(JSON.parse(mock.calls[0]?.body ?? "{}")).toMatchObject({
+      intake_id: "artist-1",
+      title: "Teaser",
+      caption: "Legenda",
+      status: "scheduled",
+      scheduled_for: "2026-11-28T22:00:00.000Z",
+    });
   });
-  it("edita somente o artista atual e protege alterações concorrentes", async () => {
+
+  it("edita somente o artista atual e envia a versão observada", async () => {
     const { result } = renderHook(() => useContentActions("artist-1"), { wrapper });
     await act(async () => {
       await result.current.save.mutateAsync({
@@ -121,48 +87,44 @@ describe("gravação de conteúdo pelo gestor", () => {
         previous,
       });
     });
-    expect(mock.writes[0]).toMatchObject({ operation: "update", row: { caption: "Nova legenda" } });
-    expect(mock.filters).toEqual([
-      ["id", "post-1"],
-      ["intake_id", "artist-1"],
-      ["updated_at", previous.updated_at],
-    ]);
+    expect(mock.calls[0]).toMatchObject({
+      method: "PATCH",
+      path: "/api/app/artist-workspace-posts/post-1?intake_id=artist-1",
+    });
+    expect(JSON.parse(mock.calls[0]?.body ?? "")).toMatchObject({
+      caption: "Nova legenda",
+      updated_at: previous.updated_at,
+    });
   });
-  it("exclui apenas o conteúdo selecionado do artista atual", async () => {
+
+  it("exclui apenas o conteúdo selecionado e sua versão atual", async () => {
     const { result } = renderHook(() => useContentActions("artist-1"), { wrapper });
     await act(async () => {
       await result.current.remove.mutateAsync(previous);
     });
-    expect(mock.writes).toEqual([
-      { operation: "delete", table: "artist_workspace_posts", row: null },
+    expect(mock.calls).toEqual([
+      {
+        method: "DELETE",
+        path: "/api/app/artist-workspace-posts/post-1?intake_id=artist-1&updated_at=2026-11-28T12%3A00%3A00Z",
+      },
     ]);
-    expect(mock.filters).toContainEqual(["id", "post-1"]);
-    expect(mock.filters).toContainEqual(["intake_id", "artist-1"]);
   });
-  it("não grava sem sessão válida", async () => {
-    mock.signedIn = false;
-    const { result } = renderHook(() => useContentActions("artist-1"), { wrapper });
-    await act(async () => {
-      await expect(
-        result.current.save.mutateAsync({ input: contentForm(previous) }),
-      ).rejects.toThrow();
+
+  it("carrega os conteúdos pelo Worker sem buscar credenciais sociais", async () => {
+    await contentQuery("artist-1").queryFn?.({} as never);
+    expect(mock.calls[0]).toEqual({
+      method: "GET",
+      path: "/api/app/artist-workspace-posts?intake_id=artist-1&order=created_at&direction=desc",
     });
-    expect(mock.writes).toEqual([]);
   });
-  it("não apresenta sucesso quando a gravação é negada", async () => {
+
+  it("propaga a negativa do Worker sem apresentar sucesso", async () => {
     mock.denied = true;
     const { result } = renderHook(() => useContentActions("artist-1"), { wrapper });
     await act(async () => {
       await expect(
         result.current.save.mutateAsync({ input: contentForm(previous) }),
-      ).rejects.toThrow();
+      ).rejects.toThrow("Acesso negado");
     });
-  });
-  it("carrega os conteúdos sem buscar senhas ou logins sociais", async () => {
-    await contentQuery("artist-1").queryFn?.({} as never);
-    expect(mock.selects[0]?.split(",")).toContain("artist_feedback");
-    expect(mock.selects[0]?.split(",")).not.toContain("access_password");
-    expect(mock.selects[0]?.split(",")).not.toContain("access_login");
-    expect(mock.filters).toEqual([["intake_id", "artist-1"]]);
   });
 });

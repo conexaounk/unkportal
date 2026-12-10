@@ -31,9 +31,7 @@ export async function artistWorkerRequest<T>(path: string, init: RequestInit = {
     headers.set("content-type", "application/json");
   }
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = WORKER_BASE_URL
-    ? `${WORKER_BASE_URL}${normalizedPath}`
-    : normalizedPath;
+  const url = WORKER_BASE_URL ? `${WORKER_BASE_URL}${normalizedPath}` : normalizedPath;
   const response = await fetch(url, { ...init, headers });
   let payload: unknown;
   try {
@@ -61,4 +59,23 @@ export async function artistWorkerRequest<T>(path: string, init: RequestInit = {
     throw new ArtistWorkerError(`O endpoint ${path} retornou uma resposta vazia.`, response.status);
   }
   return payload as T;
+}
+
+export async function artistWorkerBlobRequest(path: string, init: RequestInit = {}): Promise<Blob> {
+  const headers = await artistWorkerHeaders();
+  new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const url = WORKER_BASE_URL ? `${WORKER_BASE_URL}${normalizedPath}` : normalizedPath;
+  const response = await fetch(url, { ...init, headers });
+  if (!response.ok) {
+    let message = "Não foi possível abrir o arquivo.";
+    try {
+      const payload = (await response.json()) as { error?: unknown };
+      if (typeof payload.error === "string") message = payload.error;
+    } catch {
+      // Mantém a mensagem genérica quando o Worker responde sem JSON.
+    }
+    throw new ArtistWorkerError(message, response.status);
+  }
+  return response.blob();
 }
