@@ -1,6 +1,5 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import type { Json, Tables } from "@/integrations/supabase/types";
+import { artistWorkerRequest } from "../lib/workerApi";
 import {
   normalizeScope,
   proposalTotal,
@@ -9,47 +8,79 @@ import {
   type ProposalScope,
 } from "../lib/proposal";
 
-export type CatalogService = Tables<"artistic_service_catalog">;
+type WorkerCollection<T> = { data: T[]; limit?: number; offset?: number };
+
+type WorkerRequest = {
+  id: string;
+  source_intake_id: string | null;
+};
+
+type WorkerCatalogService = {
+  id: string;
+  name: string;
+  description: string | null;
+  deliverables: unknown;
+  billing_unit: string | null;
+  unit_price: number | null;
+  active: boolean | null;
+  order: number | null;
+};
+
+export type CatalogService = WorkerCatalogService & {
+  suggested_price: number | null;
+};
+
+type WorkerInvestmentRange = {
+  id: string;
+  label: string;
+  active: boolean | null;
+  order: number | null;
+};
+
+type WorkerProposal = Omit<ProposalRow, "scope"> & { scope: unknown };
+
+function proposalRow(row: WorkerProposal): ProposalRow {
+  return {
+    ...row,
+    scope: normalizeScope(row.scope),
+  };
+}
+
+async function proposalsForRequest(requestId: string): Promise<ProposalRow[]> {
+  const response = await artistWorkerRequest<WorkerCollection<WorkerProposal>>(
+    `/api/app/artistic-service-proposals?request_id=${encodeURIComponent(requestId)}&order=version&direction=desc`,
+  );
+  return response.data.map(proposalRow);
+}
+
 export const proposalQuery = (intakeId: string) =>
   queryOptions({
     queryKey: ["artist", intakeId, "proposal"],
     queryFn: async () => {
       const [request, catalog, ranges] = await Promise.all([
-        supabase
-          .from("artistic_service_requests")
-          .select("id")
-          .eq("source_intake_id", intakeId)
-          .maybeSingle(),
-        supabase
-          .from("artistic_service_catalog")
-          .select("*")
-          .eq("active", true)
-          .order("sort_order"),
-        supabase
-          .from("artistic_service_investment_ranges")
-          .select("*")
-          .eq("active", true)
-          .order("sort_order"),
+        artistWorkerRequest<WorkerCollection<WorkerRequest>>(
+          `/api/app/artistic-service-requests?source_intake_id=${encodeURIComponent(intakeId)}&limit=1`,
+        ),
+        artistWorkerRequest<WorkerCollection<WorkerCatalogService>>(
+          "/api/app/service-catalog?active=true&order=order&direction=asc",
+        ),
+        artistWorkerRequest<WorkerCollection<WorkerInvestmentRange>>(
+          "/api/app/investment-ranges?active=true&order=order&direction=asc",
+        ),
       ]);
-      if (request.error || catalog.error || ranges.error)
-        throw new Error("Não foi possível carregar a proposta e o catálogo.");
-      const proposals = request.data
-        ? await supabase
-            .from("artistic_service_proposals")
-            .select("*")
-            .eq("request_id", request.data.id)
-            .order("version", { ascending: false })
-            .order("created_at", { ascending: false })
-        : { data: [], error: null };
-      if (proposals.error) throw new Error("Não foi possível carregar o histórico de propostas.");
+      const requestId = request.data[0]?.id ?? null;
+      const proposals = requestId ? await proposalsForRequest(requestId) : [];
       return {
-        requestId: request.data?.id ?? null,
-        catalog: catalog.data ?? [],
-        ranges: ranges.data ?? [],
-        proposals: (proposals.data ?? []).map((p): ProposalRow => ({
-          ...p,
-          scope: normalizeScope(p.scope),
+        requestId,
+        catalog: catalog.data.map((service) => ({
+          ...service,
+          suggested_price: service.unit_price,
+          description: service.description ?? "",
+          billing_unit: service.billing_unit ?? "projeto",
+          deliverables: Array.isArray(service.deliverables) ? service.deliverables : [],
         })),
+        ranges: ranges.data,
+        proposals,
       };
     },
     staleTime: 15000,
@@ -61,6 +92,7 @@ export type ProposalDraft = {
   valid_until: string | null;
   scope: ProposalScope;
 };
+
 export function useProposalActions(intakeId: string) {
   const qc = useQueryClient();
   const refresh = async () => {
@@ -83,55 +115,26 @@ export function useProposalActions(intakeId: string) {
         )
       )
         throw new Error("Revise preços e quantidades dos serviços.");
-      const { data: requestId, error: requestError } = await supabase.rpc(
-        "create_artistic_service_request_from_intake",
-        { p_intake_id: intakeId },
-      );
-      if (requestError || !requestId)
-        throw new Error(requestError?.message ?? "Não foi possível preparar a solicitação.");
-      const scope = {
-        ...draft.scope,
-        services: draft.scope.services.map((s) => ({ ...s, total: s.unit_price * s.quantity })),
-      };
-      const payload = {
-        title,
-        valid_until: draft.valid_until,
-        scope: JSON.parse(JSON.stringify(scope)) as Json,
-        total: proposalTotal(scope.services),
-      };
-      if (draft.id) {
-        const { data, error } = await supabase
-          .from("artistic_service_proposals")
-          .update(payload)
-          .eq("id", draft.id)
-          .eq("status", "Rascunho")
-          .select("*")
-          .single();
-        if (error || !data)
-          throw new Error(
-            "O rascunho não pôde ser salvo. Recarregue para conferir o status atual.",
-          );
-        return { ...data, scope: normalizeScope(data.scope) };
-      }
-      const { data: latest, error: latestError } = await supabase
-        .from("artistic_service_proposals")
-        .select("version")
-        .eq("request_id", requestId)
-        .order("version", { ascending: false })
-        .limit(1);
-      if (latestError) throw new Error("Não foi possível conferir a versão atual.");
-      const { data, error } = await supabase
-        .from("artistic_service_proposals")
-        .insert({
-          ...payload,
-          request_id: requestId,
-          status: "Rascunho",
-          version: (latest?.[0]?.version ?? 0) + 1,
-        })
-        .select("*")
-        .single();
-      if (error || !data) throw new Error(error?.message ?? "Não foi possível criar o rascunho.");
-      return { ...data, scope: normalizeScope(data.scope) };
+
+      const response = await artistWorkerRequest<{
+        id: string;
+        requestId: string;
+        version?: number;
+        total: number;
+      }>("/api/artist-proposals/draft", {
+        method: "POST",
+        body: JSON.stringify({
+          intakeId,
+          id: draft.id,
+          title,
+          valid_until: draft.valid_until,
+          scope: JSON.parse(JSON.stringify(draft.scope)),
+        }),
+      });
+      const proposals = await proposalsForRequest(response.requestId);
+      const saved = proposals.find((proposal) => proposal.id === response.id);
+      if (!saved) throw new Error("O rascunho foi salvo, mas não pôde ser recarregado.");
+      return saved;
     },
     onSuccess: refresh,
   });
@@ -143,10 +146,9 @@ export function useProposalActions(intakeId: string) {
         total: proposalTotal(proposal.scope.services),
       });
       if (blocker) throw new Error(blocker);
-      const { error } = await supabase.rpc("send_artistic_service_proposal", {
-        p_proposal_id: proposal.id,
+      await artistWorkerRequest(`/api/artist-proposals/${encodeURIComponent(proposal.id)}/send`, {
+        method: "POST",
       });
-      if (error) throw new Error(error.message);
     },
     onSuccess: refresh,
   });

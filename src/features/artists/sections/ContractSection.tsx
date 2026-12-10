@@ -4,10 +4,10 @@ import { BadgeCheck, CircleDollarSign, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { supabase } from "@/integrations/supabase/client";
 import { artistsQuery } from "../hooks/useArtists";
 import { Section } from "../components/Section";
 import { money } from "../lib/money";
+import { artistWorkerRequest } from "../lib/workerApi";
 
 function localDateInputValue() {
   const date = new Date();
@@ -113,20 +113,18 @@ export function ContractSection({ intakeId }: { intakeId: string }) {
 
     setIsSaving(true);
     try {
-      const { data: isAdmin, error: adminError } = await supabase.rpc("unk_artist_admin");
-      if (adminError || !isAdmin)
-        throw new Error("Apenas gestores autorizados podem confirmar pagamentos.");
-
-      const { error } = await supabase.rpc("unk_activate_artist_contract", {
-        p_artist_user_id: artistUserId,
-        p_paid_amount: amount,
-        p_paid_at: new Date(`${paidAt}T12:00:00`).toISOString(),
-        p_payment_method: paymentMethod,
-        p_payment_reference: paymentReference.trim(),
-        p_proposal_id: proposal.id,
-        p_starts_on: startsOn,
+      await artistWorkerRequest("/api/artist-contracts/activate", {
+        method: "POST",
+        body: JSON.stringify({
+          artist_user_id: artistUserId,
+          paid_amount: amount,
+          paid_at: new Date(`${paidAt}T12:00:00`).toISOString(),
+          payment_method: paymentMethod,
+          payment_reference: paymentReference.trim(),
+          proposal_id: proposal.id,
+          starts_on: startsOn,
+        }),
       });
-      if (error) throw new Error(error.message);
 
       await queryClient.invalidateQueries({ queryKey: ["artists"] });
       toast.success("Pagamento confirmado e contrato ativado.");
