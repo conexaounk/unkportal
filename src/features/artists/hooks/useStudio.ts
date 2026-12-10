@@ -1,10 +1,10 @@
 import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
 import { artistWorkerBlobRequest, artistWorkerRequest } from "../lib/workerApi";
+import { removeStudioFile, uploadStudioFile } from "../lib/studioStorage";
 import {
   studioCommentSchema,
   studioDecisionSchema,
   studioFileSchema,
-  studioStoragePath,
   validateStudioFile,
   type StudioComment,
   type StudioDecision,
@@ -40,24 +40,6 @@ export const studioCommentsQuery = (intakeId: string, fileId: string) =>
     },
   });
 
-async function uploadStudioFile(intakeId: string, file: File): Promise<string> {
-  const key = studioStoragePath(intakeId, file.name, crypto.randomUUID());
-  const form = new FormData();
-  form.set("key", key);
-  form.set("file", file);
-  await artistWorkerRequest("/api/app/files/artist-files", {
-    method: "POST",
-    body: form,
-  });
-  return key;
-}
-
-async function removeStudioFile(key: string) {
-  await artistWorkerRequest(`/api/app/files/artist-files?key=${encodeURIComponent(key)}`, {
-    method: "DELETE",
-  });
-}
-
 export function useStudioActions(intakeId: string) {
   const client = useQueryClient();
   const refresh = () => client.invalidateQueries({ queryKey: ["artist", intakeId, "studio"] });
@@ -80,7 +62,7 @@ export function useStudioActions(intakeId: string) {
 
       let uploaded: string | null = null;
       try {
-        if (file) uploaded = await uploadStudioFile(intakeId, file);
+        if (file) uploaded = await uploadStudioFile(intakeId, values.folder, file);
         const payload = {
           ...values,
           ...(uploaded ? { storage_path: uploaded } : {}),
@@ -138,12 +120,23 @@ export function useStudioActions(intakeId: string) {
   });
 
   const saveDecision = useMutation({
-    mutationFn: async ({ title, note, id }: { title: string; note: string; id?: string }) => {
+    mutationFn: async ({
+      title,
+      note,
+      previous,
+    }: {
+      title: string;
+      note: string;
+      previous?: StudioDecision;
+    }) => {
       const values = studioDecisionSchema.parse({ title, note });
-      if (id) {
+      if (previous) {
         return artistWorkerRequest<StudioDecision>(
-          `/api/app/artist-workspace-decisions/${encodeURIComponent(id)}?intake_id=${encodeURIComponent(intakeId)}`,
-          { method: "PATCH", body: JSON.stringify(values) },
+          `/api/app/artist-workspace-decisions/${encodeURIComponent(previous.id)}?intake_id=${encodeURIComponent(intakeId)}`,
+          {
+            method: "PATCH",
+            body: JSON.stringify({ ...values, updated_at: previous.updated_at }),
+          },
         );
       }
       return artistWorkerRequest<StudioDecision>("/api/app/artist-workspace-decisions", {

@@ -3,6 +3,7 @@ import {
   filterStudioFiles,
   studioCommentSchema,
   studioDecisionSchema,
+  artistStoragePath,
   studioStoragePath,
   validateStudioFile,
   type StudioFile,
@@ -36,8 +37,16 @@ describe("Creative Studio", () => {
     expect(() => validateStudioFile({ size: 0 })).toThrow();
   });
   it("mantém o caminho dentro da pasta do artista", () => {
-    expect(studioStoragePath("artist-1", "../../Logo Loup.png", "version-id")).toBe(
-      "artist/artist-1/version-id-..-..-Logo-Loup.png",
+    const path = studioStoragePath("artist-1", "Logos", "../../Logo Loup.png", "version-id");
+    expect(path).toBe("artist/artist-1/studio/logos/version-id-.-.-Logo-Loup.png");
+    expect(path).not.toContain("..");
+  });
+  it("permite organizar outras áreas do artista sem compartilhar pastas", () => {
+    expect(artistStoragePath("artist-1", "social", "Instagram", "post.png", "file-id")).toBe(
+      "artist/artist-1/social/instagram/file-id-post.png",
+    );
+    expect(artistStoragePath("artist-1", "marketing", "Campanhas", "ideia.txt", "file-id")).toBe(
+      "artist/artist-1/marketing/campanhas/file-id-ideia.txt",
     );
   });
   it("não permite comentários vazios", () => {

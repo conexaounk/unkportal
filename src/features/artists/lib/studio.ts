@@ -15,6 +15,8 @@ export const studioFolders = [
   "Documentos",
   "Aprovados",
 ] as const;
+export const artistStorageAreas = ["studio", "social", "marketing"] as const;
+export type ArtistStorageArea = (typeof artistStorageAreas)[number];
 export const studioFileSchema = z.object({
   name: z.string().trim().min(1, "Informe o nome do material."),
   folder: z.string().trim().min(1, "Informe a pasta."),
@@ -29,8 +31,36 @@ export function validateStudioFile(file: Pick<File, "size">) {
   if (file.size === 0) throw new Error("O arquivo está vazio.");
   if (file.size > MAX_STUDIO_FILE_BYTES) throw new Error("O limite por arquivo é 20 MB.");
 }
-export function studioStoragePath(intakeId: string, name: string, id: string) {
-  return `artist/${intakeId}/${id}-${name.replace(/[^\w.-]/g, "-")}`;
+function storageSegment(value: string) {
+  const segment = value
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+  if (!segment) throw new Error("O caminho do arquivo contém uma categoria inválida.");
+  return segment;
+}
+function storageFileName(value: string) {
+  return (
+    value
+      .replace(/[^a-zA-Z0-9._-]/g, "-")
+      .replace(/\.{2,}/g, ".")
+      .replace(/^-+|-+$/g, "") || "arquivo"
+  );
+}
+export function artistStoragePath(
+  intakeId: string,
+  area: ArtistStorageArea,
+  category: string,
+  name: string,
+  id: string,
+) {
+  if (!artistStorageAreas.includes(area)) throw new Error("Área de armazenamento inválida.");
+  return `artist/${intakeId}/${area}/${storageSegment(category)}/${id}-${storageFileName(name)}`;
+}
+export function studioStoragePath(intakeId: string, folder: string, name: string, id: string) {
+  return artistStoragePath(intakeId, "studio", folder, name, id);
 }
 export function filterStudioFiles(files: StudioFile[], search: string, folder: string) {
   const term = search.trim().toLocaleLowerCase("pt-BR");

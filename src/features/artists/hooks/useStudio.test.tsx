@@ -3,7 +3,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { studioQuery, useStudioActions } from "./useStudio";
-import type { StudioFile } from "../lib/studio";
+import type { StudioDecision, StudioFile } from "../lib/studio";
 
 const mock = vi.hoisted(() => ({
   calls: [] as { path: string; method: string; body?: BodyInit | null }[],
@@ -21,6 +21,15 @@ const previous: StudioFile = {
   version: 2,
   approval: "approved",
   created_by: "admin-1",
+  created_at: "2026-11-28T14:00:00Z",
+  updated_at: "2026-11-28T14:00:00Z",
+};
+
+const previousDecision: StudioDecision = {
+  id: "decision-1",
+  intake_id: "artist-1",
+  title: "Paleta",
+  note: "Contraste alto",
   created_at: "2026-11-28T14:00:00Z",
   updated_at: "2026-11-28T14:00:00Z",
 };
@@ -90,7 +99,7 @@ describe("gravações do Creative Studio", () => {
       folder: "Logos",
       updated_at: previous.updated_at,
     });
-    expect(saved.storage_path).toMatch(/^artist\/artist-1\/[^/]+-logo\.png$/);
+    expect(saved.storage_path).toMatch(/^artist\/artist-1\/studio\/logos\/[^/]+-logo\.png$/);
   });
 
   it("renomeia sem enviar nova versão", async () => {
@@ -170,6 +179,26 @@ describe("gravações do Creative Studio", () => {
     expect(mock.calls[1]).toMatchObject({
       path: "/api/app/artist-workspace-decisions/decision-1?intake_id=artist-1",
       method: "DELETE",
+    });
+  });
+
+  it("envia a versão observada ao editar uma decisão", async () => {
+    const { result } = renderHook(() => useStudioActions("artist-1"), { wrapper });
+    await act(async () => {
+      await result.current.saveDecision.mutateAsync({
+        title: "Paleta revisada",
+        note: "Manter contraste alto",
+        previous: previousDecision,
+      });
+    });
+    expect(mock.calls[0]).toMatchObject({
+      path: "/api/app/artist-workspace-decisions/decision-1?intake_id=artist-1",
+      method: "PATCH",
+    });
+    expect(JSON.parse(mock.calls[0]?.body as string)).toEqual({
+      title: "Paleta revisada",
+      note: "Manter contraste alto",
+      updated_at: previousDecision.updated_at,
     });
   });
 

@@ -86,7 +86,7 @@ export default function ArtistWorkspaceAdmin({
       setEditing(null);
       setForm(empty());
       setFile(null);
-      setMessage("Conteúdo salvo no portal do artista.");
+      setMessage("Conteúdo salvo no workspace do artista.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao salvar.");
     }
@@ -95,13 +95,13 @@ export default function ArtistWorkspaceAdmin({
     if (!window.confirm("Excluir este item do portal do artista?")) return;
     setError("");
     try {
-      await workspace.remove.mutateAsync(row.id);
+      await workspace.remove.mutateAsync(row);
       if (editing === row.id) {
         setEditing(null);
         setForm(empty());
       }
       setMessage(
-        "Item excluído. Arquivos físicos são preservados para não quebrar outras referências.",
+        "Item excluído do workspace. Arquivos físicos são preservados para não quebrar outras referências.",
       );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Falha ao excluir.");
@@ -111,8 +111,9 @@ export default function ArtistWorkspaceAdmin({
     <div>
       <h3>Conteúdo das áreas contratadas</h3>
       <p>
-        Os itens desta aba são gravados nas mesmas tabelas utilizadas pelo portal do artista. Para
-        branding e diagnóstico, use a aba de dossiê.
+        Os itens desta aba são salvos no workspace do artista no Worker. A exibição autenticada no
+        portal do artista será habilitada em uma etapa posterior. Para branding e diagnóstico, use a
+        aba de dossiê.
       </p>
       <div className="unk-program-tabs">
         {workspaceSections.map((s) => (

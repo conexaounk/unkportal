@@ -417,7 +417,7 @@ export function StudioSection({ intakeId }: { intakeId: string }) {
                 await actions.saveDecision.mutateAsync({
                   title,
                   note,
-                  ...(decisionEditor?.previous ? { id: decisionEditor.previous.id } : {}),
+                  ...(decisionEditor?.previous ? { previous: decisionEditor.previous } : {}),
                 });
                 setDecisionEditor(null);
                 setMessage("Decisão criativa salva.");

@@ -1,5 +1,7 @@
 import { queryOptions, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { artistWorkerRequest } from "../lib/workerApi";
+import { validateStudioFile } from "../lib/studio";
+import { removeStudioFile, uploadStudioFile } from "../lib/studioStorage";
 import type { PortalModule } from "../lib/artist-program";
 
 export type WorkspaceKind = "tasks" | "studio" | "social" | "milestones" | "decisions" | "agenda";
@@ -22,6 +24,7 @@ export type WorkspaceForm = {
 };
 export type WorkspaceRecord = {
   id: string;
+  intake_id?: string;
   title?: string | null;
   name?: string | null;
   description?: string | null;
@@ -41,89 +44,81 @@ export type WorkspaceRecord = {
   hashtags?: string | null;
   link?: string | null;
   media_url?: string | null;
+  storage_path?: string | null;
+  size?: number | null;
+  type?: string | null;
   version?: number | null;
+  updated_at?: string | null;
+  created_at?: string | null;
 };
 
-type WorkspaceDbError = { message: string };
-type WorkspaceListResult = {
-  data: WorkspaceRecord[] | null;
-  error: WorkspaceDbError | null;
-};
-type WorkspaceSingleResult = {
-  data: { id: string } | null;
-  error: WorkspaceDbError | null;
-};
-type WorkspaceTable = {
-  select(columns: string): {
-    eq(
-      column: string,
-      value: string | null,
-    ): {
-      order(column: string, options: { ascending: boolean }): PromiseLike<WorkspaceListResult>;
-    };
-  };
-  insert(values: Record<string, unknown>): {
-    select(columns: string): {
-      single(): PromiseLike<WorkspaceSingleResult>;
-    };
-  };
-  update(values: Record<string, unknown>): {
-    eq(
-      column: string,
-      value: string,
-    ): {
-      select(columns: string): {
-        single(): PromiseLike<WorkspaceSingleResult>;
-      };
-    };
-  };
-  delete(): {
-    eq(
-      column: string,
-      value: string,
-    ): {
-      select(columns: string): {
-        single(): PromiseLike<WorkspaceSingleResult>;
-      };
-    };
-  };
-};
-const workspaceDb = supabase as unknown as {
-  from(table: string): WorkspaceTable;
-};
+type WorkspaceCollection = { data: WorkspaceRecord[] };
 
 export const workspaceSections: {
   key: WorkspaceKind;
   label: string;
-  table: string;
+  resource: string;
   module: PortalModule;
 }[] = [
-  { key: "tasks", label: "Tarefas", table: "artist_workspace_tasks", module: "tasks" },
-  { key: "studio", label: "Materiais", table: "artist_workspace_files", module: "studio" },
-  { key: "social", label: "Redes sociais", table: "artist_workspace_posts", module: "social" },
-  { key: "milestones", label: "Marcos", table: "artist_workspace_milestones", module: "evolution" },
-  { key: "decisions", label: "Decisões", table: "artist_workspace_decisions", module: "evolution" },
-  { key: "agenda", label: "Agenda", table: "agenda_items", module: "agenda" },
+  {
+    key: "tasks",
+    label: "Tarefas",
+    resource: "artist-workspace-tasks",
+    module: "tasks",
+  },
+  {
+    key: "studio",
+    label: "Materiais",
+    resource: "artist-workspace-files",
+    module: "studio",
+  },
+  {
+    key: "social",
+    label: "Redes sociais",
+    resource: "artist-workspace-posts",
+    module: "social",
+  },
+  {
+    key: "milestones",
+    label: "Marcos",
+    resource: "artist-workspace-milestones",
+    module: "evolution",
+  },
+  {
+    key: "decisions",
+    label: "Decisões",
+    resource: "artist-workspace-decisions",
+    module: "evolution",
+  },
+  {
+    key: "agenda",
+    label: "Agenda",
+    resource: "artist-workspace-agenda",
+    module: "agenda",
+  },
 ];
 
 const sectionFor = (kind: WorkspaceKind) =>
   workspaceSections.find((section) => section.key === kind)!;
+
+const intakePath = (intakeId: string) => `?intake_id=${encodeURIComponent(intakeId)}`;
+
+function requireUpdatedAt(record: WorkspaceRecord): string {
+  if (!record.updated_at) {
+    throw new Error("Atualize a lista antes de editar ou excluir este item.");
+  }
+  return record.updated_at;
+}
 
 const workspaceItemsQuery = (kind: WorkspaceKind, intakeId: string, artistUserId: string | null) =>
   queryOptions({
     queryKey: ["artist", intakeId, "workspace-admin", kind, artistUserId],
     queryFn: async () => {
       if (kind === "agenda" && !artistUserId) return [];
-      const { data, error } = await workspaceDb
-        .from(sectionFor(kind).table)
-        .select("*")
-        .eq(
-          kind === "agenda" ? "user_id" : "intake_id",
-          kind === "agenda" ? artistUserId : intakeId,
-        )
-        .order("created_at", { ascending: false });
-      if (error) throw new Error(error.message);
-      return data ?? [];
+      const { data } = await artistWorkerRequest<WorkspaceCollection>(
+        `/api/app/${sectionFor(kind).resource}${intakePath(intakeId)}&order=created_at&direction=desc`,
+      );
+      return data;
     },
   });
 
@@ -148,92 +143,104 @@ export function useWorkspaceAdmin(
       file: File | null;
       rows: WorkspaceRecord[];
     }) => {
-      const {
-        data: { user },
-        error: authError,
-      } = await supabase.auth.getUser();
-      if (authError) throw new Error(authError.message);
-      if (!user) throw new Error("Sessão encerrada.");
+      if (kind === "agenda" && !artistUserId) {
+        throw new Error("Ative a conta do artista antes de criar compromissos.");
+      }
 
-      const section = sectionFor(kind);
-      const link = kind === "agenda" ? { user_id: artistUserId } : { intake_id: intakeId };
-      let row: Record<string, unknown> = { ...link, title: form.title.trim() };
+      const previous = editing ? rows.find((item) => item.id === editing) : undefined;
+      if (editing && !previous) {
+        throw new Error("Atualize a lista antes de editar este item.");
+      }
+
+      const resource = sectionFor(kind).resource;
+      const path = `/api/app/${resource}${
+        editing
+          ? `/${encodeURIComponent(editing)}${intakePath(intakeId)}`
+          : kind === "agenda"
+            ? intakePath(intakeId)
+            : ""
+      }`;
+      let payload: Record<string, unknown> = {
+        intake_id: intakeId,
+        title: form.title.trim(),
+      };
       let uploaded: string | null = null;
+
+      if (kind === "tasks") {
+        payload = {
+          ...payload,
+          description: form.description,
+          status: form.status,
+          priority: form.priority,
+          assignee: form.assignee,
+          due_date: form.due || null,
+        };
+      }
+      if (kind === "social") {
+        payload = {
+          ...payload,
+          description: form.description,
+          status: form.status,
+          channel: form.channel,
+          scheduled_for: form.due ? new Date(`${form.due}T12:00:00-03:00`).toISOString() : null,
+          caption: form.caption,
+          script: form.script,
+          hashtags: form.hashtags,
+          link: form.url || null,
+          media_url: form.mediaUrl || null,
+        };
+      }
+      if (kind === "milestones") {
+        payload = {
+          ...payload,
+          phase: form.phase,
+          done: form.done,
+          done_at: form.done ? new Date().toISOString() : null,
+        };
+      }
+      if (kind === "decisions") {
+        payload = { ...payload, note: form.description };
+      }
+      if (kind === "agenda") {
+        if (!form.due) throw new Error("Informe a data do compromisso.");
+        payload = {
+          ...payload,
+          date: `${form.due}T12:00:00-03:00`,
+          category: "meeting",
+        };
+      }
+      if (kind === "studio") {
+        if (!file && !previous) throw new Error("Selecione o arquivo.");
+        if (file) validateStudioFile(file);
+        payload = {
+          intake_id: intakeId,
+          name: form.title.trim(),
+          folder: form.folder,
+        };
+      }
+
+      if (editing) payload.updated_at = requireUpdatedAt(previous!);
+
       try {
-        if (kind === "tasks")
-          row = {
-            ...row,
-            description: form.description,
-            status: form.status,
-            priority: form.priority,
-            assignee: form.assignee,
-            due_date: form.due || null,
-            ...(!editing ? { created_by: user.id } : {}),
-          };
-        if (kind === "social")
-          row = {
-            ...row,
-            description: form.description,
-            status: form.status,
-            channel: form.channel,
-            scheduled_for: form.due ? `${form.due}T12:00:00-03:00` : null,
-            caption: form.caption,
-            script: form.script,
-            hashtags: form.hashtags,
-            link: form.url || null,
-            media_url: form.mediaUrl || null,
-          };
-        if (kind === "milestones")
-          row = {
-            ...row,
-            phase: form.phase,
-            done: form.done,
-            done_at: form.done ? new Date().toISOString() : null,
-          };
-        if (kind === "decisions") row = { ...row, note: form.description };
-        if (kind === "agenda") {
-          if (!artistUserId)
-            throw new Error("Ative a conta do artista antes de criar compromissos.");
-          if (!form.due) throw new Error("Informe a data do compromisso.");
-          row = {
-            ...row,
-            description: form.description,
-            date: `${form.due}T12:00:00-03:00`,
-            category: "meeting",
-          };
+        if (kind === "studio" && file) {
+          uploaded = await uploadStudioFile(intakeId, form.folder, file);
+          payload.storage_path = uploaded;
         }
-        if (kind === "studio") {
-          const previous = rows.find((item) => item.id === editing);
-          if (!file && !previous) throw new Error("Selecione o arquivo.");
-          if (file) {
-            if (file.size > 20 * 1024 * 1024) throw new Error("O limite por arquivo é 20 MB.");
-            uploaded = `artist/${intakeId}/${crypto.randomUUID()}-${file.name.replace(/[^\w.-]/g, "-")}`;
-            const { error } = await supabase.storage.from("studio-files").upload(uploaded, file);
-            if (error) throw new Error(error.message);
-          }
-          row = {
-            ...link,
-            name: form.title.trim(),
-            folder: form.folder,
-            approval: "pending",
-            ...(!editing ? { created_by: user.id } : {}),
-            ...(file
-              ? {
-                  storage_path: uploaded,
-                  size: file.size,
-                  type: file.type,
-                  version: (previous?.version || 0) + 1,
-                }
-              : {}),
-          };
-        }
-        const request = editing
-          ? workspaceDb.from(section.table).update(row).eq("id", editing)
-          : workspaceDb.from(section.table).insert(row);
-        const { data, error } = await request.select("id").single();
-        if (error || !data) throw new Error(error?.message || "Nenhum registro foi salvo.");
+        return await artistWorkerRequest<WorkspaceRecord>(path, {
+          method: editing ? "PATCH" : "POST",
+          body: JSON.stringify(payload),
+        });
       } catch (error) {
-        if (uploaded) await supabase.storage.from("studio-files").remove([uploaded]);
+        if (uploaded) {
+          try {
+            await removeStudioFile(uploaded);
+          } catch (cleanupError) {
+            throw new AggregateError(
+              [error, cleanupError],
+              "Não foi possível salvar o material nem limpar o upload temporário.",
+            );
+          }
+        }
         throw error;
       }
     },
@@ -241,14 +248,12 @@ export function useWorkspaceAdmin(
   });
 
   const remove = useMutation({
-    mutationFn: async (id: string) => {
-      const { data, error } = await workspaceDb
-        .from(sectionFor(kind).table)
-        .delete()
-        .eq("id", id)
-        .select("id")
-        .single();
-      if (error || !data) throw new Error(error?.message || "Nenhum item excluído.");
+    mutationFn: async (record: WorkspaceRecord) => {
+      const updatedAt = requireUpdatedAt(record);
+      await artistWorkerRequest(
+        `/api/app/${sectionFor(kind).resource}/${encodeURIComponent(record.id)}${intakePath(intakeId)}&updated_at=${encodeURIComponent(updatedAt)}`,
+        { method: "DELETE" },
+      );
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey }),
   });

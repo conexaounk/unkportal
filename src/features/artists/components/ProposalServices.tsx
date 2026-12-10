@@ -31,9 +31,9 @@ export function ProposalServices({
       {
         service_id: c.id,
         name: c.name,
-        description: c.description,
+        description: c.description ?? "",
         deliverables: Array.isArray(c.deliverables) ? c.deliverables.map(String) : [],
-        billing_unit: c.billing_unit,
+        billing_unit: c.billing_unit ?? "projeto",
         unit_price: c.suggested_price ?? 0,
         quantity: 1,
         total: c.suggested_price ?? 0,
