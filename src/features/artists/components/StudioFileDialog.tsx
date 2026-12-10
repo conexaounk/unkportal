@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Download, FileText, Loader2, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -19,9 +19,15 @@ export function StudioFileDialog({
   const comments = useQuery(studioCommentsQuery(intakeId, file.id));
   const preview = useQuery({
     queryKey: ["artist", intakeId, "studio-url", file.id, file.storage_path],
+    enabled: typeof window !== "undefined",
     queryFn: () => studioSignedUrl(file),
     staleTime: 240_000,
   });
+  useEffect(() => {
+    const url = preview.data;
+    if (!url?.startsWith("blob:")) return;
+    return () => URL.revokeObjectURL(url);
+  }, [preview.data]);
   const { addComment } = useStudioActions(intakeId);
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
