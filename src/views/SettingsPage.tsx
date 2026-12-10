@@ -12,6 +12,7 @@ import {
   uploadAudioFile,
   type AudioConfig,
 } from "../services/audioConfigService";
+import { OpenRouterBalanceBadge } from "../features/app/components/OpenRouterBalanceBadge";
 import "./SettingsPage.css";
 
 type CompanySettings = Tables<"company_settings">;
@@ -340,6 +341,7 @@ export default function SettingsPage() {
   return <div className="settings-page">
     <header className="settings-header">
       <div><p className="settings-eyebrow">PREFERÊNCIAS DO WORKSPACE</p><h1>Configurações</h1><p>Gerencie seu perfil e as informações da UNK.</p></div>
+      <OpenRouterBalanceBadge />
     </header>
 
     <nav className="settings-tabs" aria-label="Seções das configurações">
