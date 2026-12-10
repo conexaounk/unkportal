@@ -17,6 +17,9 @@ export function ContentItem({
     <article className="min-w-0 rounded-lg border border-border bg-card p-4 text-card-foreground">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="uppercase text-muted-foreground">{post.channel ?? "Sem canal"}</span>
+        <span className={post.portal_visible ? "text-primary" : "text-muted-foreground"}>
+          {post.portal_visible ? "No portal do artista" : "Somente gestão"}
+        </span>
         <span
           className={
             post.status === "published" || post.status === "approved"

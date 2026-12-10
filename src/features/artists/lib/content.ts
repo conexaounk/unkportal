@@ -14,9 +14,9 @@ export const contentChannels = ["instagram", "tiktok", "youtube"] as const;
 export type ContentPost = Omit<
   Database["public"]["Tables"]["artist_workspace_posts"]["Row"],
   "access_login" | "access_password"
->;
+> & { portal_visible?: boolean };
 export const contentColumns =
-  "id,intake_id,title,description,channel,status,scheduled_for,caption,script,hashtags,media_url,link,artist_feedback,approved_at,created_at,updated_at";
+  "id,intake_id,title,description,channel,status,scheduled_for,caption,script,hashtags,media_url,link,artist_feedback,approved_at,portal_visible,created_at,updated_at";
 const optionalUrl = z
   .string()
   .trim()
@@ -71,6 +71,7 @@ export const contentInputSchema = z
     hashtags: z.string(),
     mediaUrl: optionalUrl,
     link: optionalUrl,
+    portalVisible: z.boolean(),
   })
   .superRefine((value, context) => {
     if (value.status === "scheduled" && !value.scheduledFor)
@@ -93,6 +94,7 @@ export function contentForm(post?: ContentPost): ContentInput {
     hashtags: post?.hashtags ?? "",
     mediaUrl: post?.media_url ?? "",
     link: post?.link ?? "",
+    portalVisible: post?.portal_visible ?? false,
   };
 }
 export function contentPayload(input: ContentInput) {
@@ -110,6 +112,7 @@ export function contentPayload(input: ContentInput) {
     hashtags: value.hashtags,
     media_url: value.mediaUrl || null,
     link: value.link || null,
+    portal_visible: value.portalVisible,
   };
 }
 export function filterContent(

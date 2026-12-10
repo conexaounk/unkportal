@@ -23,6 +23,7 @@ import { Route as ProjetosRouteImport } from './routes/projetos'
 import { Route as AdminArtistasRouteImport } from './routes/admin.artistas'
 import { Route as DjsIndexRouteImport } from './routes/djs.index'
 import { Route as DjsDjIdRouteImport } from './routes/djs.$djId'
+import { Route as PortalArtistaRouteImport } from './routes/portal.artista'
 import { Route as PresskitTokenRouteImport } from './routes/presskit.$token'
 import { Route as PropostaTokenRouteImport } from './routes/proposta.$token'
 import { Route as AdminArtistasIndexRouteImport } from './routes/admin.artistas.index'
@@ -108,6 +109,11 @@ const DjsDjIdRoute = DjsDjIdRouteImport.update({
   id: '/$djId',
   path: '/$djId',
   getParentRoute: () => DjsRoute,
+} as any)
+const PortalArtistaRoute = PortalArtistaRouteImport.update({
+  id: '/portal/artista',
+  path: '/portal/artista',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PresskitTokenRoute = PresskitTokenRouteImport.update({
   id: '/presskit/$token',
@@ -208,6 +214,7 @@ export interface FileRoutesByFullPath {
   '/projetos': typeof ProjetosRoute
   '/admin/artistas': typeof AdminArtistasRouteWithChildren
   '/djs/$djId': typeof DjsDjIdRoute
+  '/portal/artista': typeof PortalArtistaRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
   '/djs/': typeof DjsIndexRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/produtores': typeof ProdutoresRoute
   '/projetos': typeof ProjetosRoute
   '/djs/$djId': typeof DjsDjIdRoute
+  '/portal/artista': typeof PortalArtistaRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
   '/djs': typeof DjsIndexRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/projetos': typeof ProjetosRoute
   '/admin/artistas': typeof AdminArtistasRouteWithChildren
   '/djs/$djId': typeof DjsDjIdRoute
+  '/portal/artista': typeof PortalArtistaRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
   '/djs/': typeof DjsIndexRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/projetos'
     | '/admin/artistas'
     | '/djs/$djId'
+    | '/portal/artista'
     | '/presskit/$token'
     | '/proposta/$token'
     | '/djs/'
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/produtores'
     | '/projetos'
     | '/djs/$djId'
+    | '/portal/artista'
     | '/presskit/$token'
     | '/proposta/$token'
     | '/djs'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/projetos'
     | '/admin/artistas'
     | '/djs/$djId'
+    | '/portal/artista'
     | '/presskit/$token'
     | '/proposta/$token'
     | '/djs/'
@@ -391,6 +403,7 @@ export interface RootRouteChildren {
   ProdutoresRoute: typeof ProdutoresRoute
   ProjetosRoute: typeof ProjetosRoute
   AdminArtistasRoute: typeof AdminArtistasRouteWithChildren
+  PortalArtistaRoute: typeof PortalArtistaRoute
   PresskitTokenRoute: typeof PresskitTokenRoute
   PropostaTokenRoute: typeof PropostaTokenRoute
   DirecaoConviteTokenRoute: typeof DirecaoConviteTokenRoute
@@ -495,6 +508,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/djs/$djId'
       preLoaderRoute: typeof DjsDjIdRouteImport
       parentRoute: typeof DjsRoute
+    }
+    '/portal/artista': {
+      id: '/portal/artista'
+      path: '/portal/artista'
+      fullPath: '/portal/artista'
+      preLoaderRoute: typeof PortalArtistaRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/presskit/$token': {
       id: '/presskit/$token'
@@ -674,6 +694,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProdutoresRoute: ProdutoresRoute,
   ProjetosRoute: ProjetosRoute,
   AdminArtistasRoute: AdminArtistasRouteWithChildren,
+  PortalArtistaRoute: PortalArtistaRoute,
   PresskitTokenRoute: PresskitTokenRoute,
   PropostaTokenRoute: PropostaTokenRoute,
   DirecaoConviteTokenRoute: DirecaoConviteTokenRoute,

@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Save } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { Save, Sparkles } from "lucide-react";
 import { ZodError } from "zod";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -20,6 +22,7 @@ import {
   type ContentInput,
 } from "../lib/content";
 import { useContentActions } from "../hooks/useContent";
+import { generateArtistContentIdea } from "../lib/contentIdeas.functions";
 
 export function ContentEditor({
   intakeId,
@@ -34,7 +37,9 @@ export function ContentEditor({
 }) {
   const [form, setForm] = useState(() => contentForm(previous));
   const [error, setError] = useState("");
+  const [generating, setGenerating] = useState(false);
   const { save } = useContentActions(intakeId);
+  const generateIdea = useServerFn(generateArtistContentIdea);
   const set = <K extends keyof ContentInput>(key: K, value: ContentInput[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
   return (
@@ -71,6 +76,38 @@ export function ContentEditor({
           }}
         >
           <fieldset disabled={save.isPending} className="space-y-4">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={generating || save.isPending}
+              onClick={async () => {
+                setError("");
+                setGenerating(true);
+                try {
+                  const { idea } = await generateIdea({ data: { intakeId } });
+                  setForm((current) => ({
+                    ...current,
+                    title: idea.title,
+                    description: idea.description,
+                    channel: "instagram",
+                    status: "idea",
+                    caption: idea.caption,
+                    script: idea.script,
+                    hashtags: idea.hashtags,
+                    portalVisible: false,
+                  }));
+                } catch (fault) {
+                  setError(
+                    fault instanceof Error ? fault.message : "Não foi possível gerar a ideia.",
+                  );
+                } finally {
+                  setGenerating(false);
+                }
+              }}
+            >
+              <Sparkles size={16} className="mr-2" />
+              {generating ? "Gerando ideia…" : "Gerar ideia com IA"}
+            </Button>
             <label className="block space-y-2 text-sm">
               Título
               <Input
@@ -181,6 +218,19 @@ export function ContentEditor({
                 value={form.link}
                 onChange={(event) => set("link", event.target.value)}
               />
+            </label>
+            <label className="flex items-start gap-3 rounded-lg border border-border p-3 text-sm">
+              <Checkbox
+                checked={form.portalVisible}
+                onCheckedChange={(checked) => set("portalVisible", checked === true)}
+              />
+              <span>
+                <span className="block font-medium">Mostrar no portal do artista</span>
+                <span className="mt-1 block text-muted-foreground">
+                  O conteúdo salvo ficará visível na área autenticada do artista enquanto esta opção
+                  estiver ativa.
+                </span>
+              </span>
             </label>
             {previous?.artist_feedback && (
               <section className="border-l-2 border-primary pl-3">

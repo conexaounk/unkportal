@@ -1,5 +1,5 @@
 import ArtistWorkspaceAdmin from "../components/ArtistWorkspaceAdmin";
-import { PORTAL_MODULES } from "../lib/artist-program";
+import { modulesFrom, PORTAL_MODULES } from "../lib/artist-program";
 import { useArtist } from "../hooks/useArtist";
 import "../artist-program.css";
 
@@ -20,7 +20,11 @@ export function ArtistWorkspaceSection({ intakeId }: { intakeId: string }) {
         <ArtistWorkspaceAdmin
           intakeId={intakeId}
           artistUserId={artist.artist_user_id}
-          modules={PORTAL_MODULES.map((m) => m.key)}
+          modules={
+            artist.contract?.status === "active"
+              ? modulesFrom(artist.contract.modules)
+              : modulesFrom(PORTAL_MODULES.map((m) => m.key))
+          }
         />
       </div>
     </div>

@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequest } from "@tanstack/react-start/server";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { artistWorkerServerRequest } from "./workerServer";
 import { summaryInputSchema } from "./summary";
 
 export const generateArtistSummary = createServerFn({ method: "POST" })
@@ -9,12 +10,10 @@ export const generateArtistSummary = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { data: allowed, error: roleError } = await context.supabase.rpc("unk_artist_admin");
     if (roleError || !allowed) throw new Error("Apenas gestores autorizados podem gerar resumos.");
-    const { data: artist, error } = await context.supabase
-      .from("artist_intakes")
-      .select("artist_name,genre")
-      .eq("id", data.intakeId)
-      .single();
-    if (error || !artist) throw new Error("Artista não encontrado ou sem acesso.");
+    const artist = await artistWorkerServerRequest<{ artistName: string; genre: string }>(
+      `/api/artist-intakes/${encodeURIComponent(data.intakeId)}/answers`,
+    );
+    if (!artist.artistName) throw new Error("Artista não encontrado ou sem acesso.");
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) throw new Error("A geração por IA ainda não está configurada.");
     const { createResponsesCall } = await import("./ai/responses.server");
@@ -25,7 +24,7 @@ export const generateArtistSummary = createServerFn({ method: "POST" })
         {
           role: "user",
           content: JSON.stringify({
-            artista: artist.artist_name,
+            artista: artist.artistName,
             genero: artist.genre,
             respostas: data.answers,
           }),

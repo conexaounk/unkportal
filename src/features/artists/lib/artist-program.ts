@@ -28,8 +28,13 @@ export const PORTAL_MODULES = [
 ] as const;
 export type PortalModule = (typeof PORTAL_MODULES)[number]["key"];
 export function modulesFrom(value: unknown): PortalModule[] {
-  return Array.isArray(value)
-    ? PORTAL_MODULES.filter((m) => value.includes(m.key)).map((m) => m.key)
+  const selected = Array.isArray(value)
+    ? value
+    : value && typeof value === "object" && !Array.isArray(value)
+      ? (value as Record<string, unknown>).portal_modules
+      : null;
+  return Array.isArray(selected)
+    ? PORTAL_MODULES.filter((m) => selected.includes(m.key)).map((m) => m.key)
     : [];
 }
 export function moduleForPath(path: string): PortalModule | null {

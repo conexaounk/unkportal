@@ -1,6 +1,6 @@
-import { queryOptions, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
+import { artistWorkerRequest } from "../lib/workerApi";
 import { emptyDossier, normalizeDossier, type Dossier } from "../lib/artist-program";
 import { summaryDocument } from "../lib/summary";
 
@@ -17,31 +17,21 @@ export const dossierQuery = (intakeId: string, artistName = "") =>
   queryOptions({
     queryKey: ["artist", intakeId, "dossier"],
     queryFn: async (): Promise<DossierRecord> => {
-      const { data, error } = await supabase
-        .from("unk_artist_dossiers")
-        .select("document, published_document, published_at, updated_at, revision")
-        .eq("intake_id", intakeId)
-        .maybeSingle();
-      if (error) throw new Error("Não foi possível carregar o dossiê do artista.");
-      if (!data) {
-        return {
-          document: normalizeDossier(null, artistName),
-          publishedDocument: null,
-          publishedAt: null,
-          updatedAt: null,
-          revision: 0,
-          exists: false,
-        };
-      }
+      const data = await artistWorkerRequest<
+        Omit<DossierRecord, "document" | "publishedDocument"> & {
+          document: unknown;
+          publishedDocument: unknown;
+        }
+      >(`/api/artist-intakes/${encodeURIComponent(intakeId)}/dossier`);
       return {
         document: normalizeDossier(data.document, artistName),
-        publishedDocument: data.published_document
-          ? normalizeDossier(data.published_document, artistName)
+        publishedDocument: data.publishedDocument
+          ? normalizeDossier(data.publishedDocument, artistName)
           : null,
-        publishedAt: data.published_at,
-        updatedAt: data.updated_at,
+        publishedAt: data.publishedAt,
+        updatedAt: data.updatedAt,
         revision: data.revision,
-        exists: true,
+        exists: data.exists,
       };
     },
   });
@@ -56,29 +46,18 @@ export function useDossierActions(intakeId: string) {
   const qc = useQueryClient();
 
   const save = useMutation({
-    mutationFn: async (input: {
-      document: Dossier;
-      publish: boolean;
-      expectedRevision: number;
-    }) => {
-      const payload = JSON.parse(JSON.stringify(input.document)) as Json;
-      const { error } = await supabase.rpc("unk_save_artist_dossier", {
-        p_intake_id: intakeId,
-        p_document: payload,
-        p_publish: input.publish,
-        p_expected_revision: input.expectedRevision,
-      });
-      if (error) throw new Error(error.message);
-      const { data: verified, error: verifyError } = await supabase
-        .from("unk_artist_dossiers")
-        .select("revision, published_at")
-        .eq("intake_id", intakeId)
-        .single();
-      if (verifyError || !verified) {
-        throw new Error("O salvamento foi enviado, mas não foi possível confirmar a gravação.");
-      }
-      return verified;
-    },
+    mutationFn: async (input: { document: Dossier; publish: boolean; expectedRevision: number }) =>
+      artistWorkerRequest<{ revision: number }>(
+        `/api/artist-intakes/${encodeURIComponent(intakeId)}/dossier`,
+        {
+          method: "PUT",
+          body: JSON.stringify({
+            document: input.document,
+            publish: input.publish,
+            expectedRevision: input.expectedRevision,
+          }),
+        },
+      ),
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["artist", intakeId, "dossier"] }),
@@ -88,13 +67,11 @@ export function useDossierActions(intakeId: string) {
   });
 
   const unpublish = useMutation({
-    mutationFn: async (expectedRevision: number) => {
-      const { error } = await supabase.rpc("unk_unpublish_artist_dossier", {
-        p_intake_id: intakeId,
-        p_expected_revision: expectedRevision,
-      });
-      if (error) throw new Error(error.message);
-    },
+    mutationFn: async (expectedRevision: number) =>
+      artistWorkerRequest<{ revision: number }>(
+        `/api/artist-intakes/${encodeURIComponent(intakeId)}/dossier/unpublish`,
+        { method: "POST", body: JSON.stringify({ expectedRevision }) },
+      ),
     onSuccess: async () => {
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["artist", intakeId, "dossier"] }),
@@ -121,38 +98,22 @@ export function useDossierActions(intakeId: string) {
 
   const saveSummary = useMutation({
     mutationFn: async ({ summary, artistName }: { summary: string; artistName: string }) => {
-      const { data, error: readError } = await supabase
-        .from("unk_artist_dossiers")
-        .select("document,revision")
-        .eq("intake_id", intakeId)
-        .maybeSingle();
-      if (readError) throw new Error(readError.message);
-      const base =
-        data?.document && typeof data.document === "object" && !Array.isArray(data.document)
-          ? (data.document as Record<string, unknown>)
-          : { ...emptyDossier(artistName) };
-      const document = summaryDocument(base, summary);
-      const { error: saveError } = await supabase.rpc("unk_save_artist_dossier", {
-        p_intake_id: intakeId,
-        p_document: JSON.parse(JSON.stringify(document)) as Json,
-        p_publish: false,
-        p_expected_revision: data?.revision ?? 0,
-      });
-      if (saveError) throw new Error(saveError.message);
-      const { data: check, error: checkError } = await supabase
-        .from("unk_artist_dossiers")
-        .select("document")
-        .eq("intake_id", intakeId)
-        .single();
-      if (
-        checkError ||
-        !check.document ||
-        typeof check.document !== "object" ||
-        Array.isArray(check.document) ||
-        check.document.summary !== document.summary
-      ) {
-        throw new Error("Não foi possível confirmar o resumo salvo.");
-      }
+      const current = await artistWorkerRequest<DossierRecord>(
+        `/api/artist-intakes/${encodeURIComponent(intakeId)}/dossier`,
+      );
+      const document = summaryDocument(
+        current.document && typeof current.document === "object"
+          ? current.document
+          : emptyDossier(artistName),
+        summary,
+      );
+      await artistWorkerRequest<{ revision: number }>(
+        `/api/artist-intakes/${encodeURIComponent(intakeId)}/dossier`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ document, publish: false, expectedRevision: current.revision }),
+        },
+      );
     },
     onSuccess: async () => {
       await Promise.all([
