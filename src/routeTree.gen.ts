@@ -34,6 +34,7 @@ import { Route as AdminArtistasIntakeIdIndexRouteImport } from './routes/admin.a
 import { Route as AdminArtistasIntakeIdCadastroRouteImport } from './routes/admin.artistas.$intakeId.cadastro'
 import { Route as AdminArtistasIntakeIdConteudoRouteImport } from './routes/admin.artistas.$intakeId.conteudo'
 import { Route as AdminArtistasIntakeIdContratoRouteImport } from './routes/admin.artistas.$intakeId.contrato'
+import { Route as AdminArtistasIntakeIdCrescimentoRouteImport } from './routes/admin.artistas.$intakeId.crescimento'
 import { Route as AdminArtistasIntakeIdDossieRouteImport } from './routes/admin.artistas.$intakeId.dossie'
 import { Route as AdminArtistasIntakeIdPropostaRouteImport } from './routes/admin.artistas.$intakeId.proposta'
 import { Route as AdminArtistasIntakeIdRespostasRouteImport } from './routes/admin.artistas.$intakeId.respostas'
@@ -169,6 +170,12 @@ const AdminArtistasIntakeIdContratoRoute =
     path: '/contrato',
     getParentRoute: () => AdminArtistasIntakeIdRoute,
   } as any)
+const AdminArtistasIntakeIdCrescimentoRoute =
+  AdminArtistasIntakeIdCrescimentoRouteImport.update({
+    id: '/crescimento',
+    path: '/crescimento',
+    getParentRoute: () => AdminArtistasIntakeIdRoute,
+  } as any)
 const AdminArtistasIntakeIdDossieRoute =
   AdminArtistasIntakeIdDossieRouteImport.update({
     id: '/dossie',
@@ -225,6 +232,7 @@ export interface FileRoutesByFullPath {
   '/admin/artistas/$intakeId/cadastro': typeof AdminArtistasIntakeIdCadastroRoute
   '/admin/artistas/$intakeId/conteudo': typeof AdminArtistasIntakeIdConteudoRoute
   '/admin/artistas/$intakeId/contrato': typeof AdminArtistasIntakeIdContratoRoute
+  '/admin/artistas/$intakeId/crescimento': typeof AdminArtistasIntakeIdCrescimentoRoute
   '/admin/artistas/$intakeId/dossie': typeof AdminArtistasIntakeIdDossieRoute
   '/admin/artistas/$intakeId/proposta': typeof AdminArtistasIntakeIdPropostaRoute
   '/admin/artistas/$intakeId/respostas': typeof AdminArtistasIntakeIdRespostasRoute
@@ -254,6 +262,7 @@ export interface FileRoutesByTo {
   '/admin/artistas/$intakeId/cadastro': typeof AdminArtistasIntakeIdCadastroRoute
   '/admin/artistas/$intakeId/conteudo': typeof AdminArtistasIntakeIdConteudoRoute
   '/admin/artistas/$intakeId/contrato': typeof AdminArtistasIntakeIdContratoRoute
+  '/admin/artistas/$intakeId/crescimento': typeof AdminArtistasIntakeIdCrescimentoRoute
   '/admin/artistas/$intakeId/dossie': typeof AdminArtistasIntakeIdDossieRoute
   '/admin/artistas/$intakeId/proposta': typeof AdminArtistasIntakeIdPropostaRoute
   '/admin/artistas/$intakeId/respostas': typeof AdminArtistasIntakeIdRespostasRoute
@@ -287,6 +296,7 @@ export interface FileRoutesById {
   '/admin/artistas/$intakeId/cadastro': typeof AdminArtistasIntakeIdCadastroRoute
   '/admin/artistas/$intakeId/conteudo': typeof AdminArtistasIntakeIdConteudoRoute
   '/admin/artistas/$intakeId/contrato': typeof AdminArtistasIntakeIdContratoRoute
+  '/admin/artistas/$intakeId/crescimento': typeof AdminArtistasIntakeIdCrescimentoRoute
   '/admin/artistas/$intakeId/dossie': typeof AdminArtistasIntakeIdDossieRoute
   '/admin/artistas/$intakeId/proposta': typeof AdminArtistasIntakeIdPropostaRoute
   '/admin/artistas/$intakeId/respostas': typeof AdminArtistasIntakeIdRespostasRoute
@@ -321,6 +331,7 @@ export interface FileRouteTypes {
     | '/admin/artistas/$intakeId/cadastro'
     | '/admin/artistas/$intakeId/conteudo'
     | '/admin/artistas/$intakeId/contrato'
+    | '/admin/artistas/$intakeId/crescimento'
     | '/admin/artistas/$intakeId/dossie'
     | '/admin/artistas/$intakeId/proposta'
     | '/admin/artistas/$intakeId/respostas'
@@ -350,6 +361,7 @@ export interface FileRouteTypes {
     | '/admin/artistas/$intakeId/cadastro'
     | '/admin/artistas/$intakeId/conteudo'
     | '/admin/artistas/$intakeId/contrato'
+    | '/admin/artistas/$intakeId/crescimento'
     | '/admin/artistas/$intakeId/dossie'
     | '/admin/artistas/$intakeId/proposta'
     | '/admin/artistas/$intakeId/respostas'
@@ -382,6 +394,7 @@ export interface FileRouteTypes {
     | '/admin/artistas/$intakeId/cadastro'
     | '/admin/artistas/$intakeId/conteudo'
     | '/admin/artistas/$intakeId/contrato'
+    | '/admin/artistas/$intakeId/crescimento'
     | '/admin/artistas/$intakeId/dossie'
     | '/admin/artistas/$intakeId/proposta'
     | '/admin/artistas/$intakeId/respostas'
@@ -586,6 +599,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminArtistasIntakeIdContratoRouteImport
       parentRoute: typeof AdminArtistasIntakeIdRoute
     }
+    '/admin/artistas/$intakeId/crescimento': {
+      id: '/admin/artistas/$intakeId/crescimento'
+      path: '/crescimento'
+      fullPath: '/admin/artistas/$intakeId/crescimento'
+      preLoaderRoute: typeof AdminArtistasIntakeIdCrescimentoRouteImport
+      parentRoute: typeof AdminArtistasIntakeIdRoute
+    }
     '/admin/artistas/$intakeId/dossie': {
       id: '/admin/artistas/$intakeId/dossie'
       path: '/dossie'
@@ -640,6 +660,7 @@ interface AdminArtistasIntakeIdRouteChildren {
   AdminArtistasIntakeIdCadastroRoute: typeof AdminArtistasIntakeIdCadastroRoute
   AdminArtistasIntakeIdConteudoRoute: typeof AdminArtistasIntakeIdConteudoRoute
   AdminArtistasIntakeIdContratoRoute: typeof AdminArtistasIntakeIdContratoRoute
+  AdminArtistasIntakeIdCrescimentoRoute: typeof AdminArtistasIntakeIdCrescimentoRoute
   AdminArtistasIntakeIdDossieRoute: typeof AdminArtistasIntakeIdDossieRoute
   AdminArtistasIntakeIdPropostaRoute: typeof AdminArtistasIntakeIdPropostaRoute
   AdminArtistasIntakeIdRespostasRoute: typeof AdminArtistasIntakeIdRespostasRoute
@@ -652,6 +673,7 @@ const AdminArtistasIntakeIdRouteChildren: AdminArtistasIntakeIdRouteChildren = {
   AdminArtistasIntakeIdCadastroRoute: AdminArtistasIntakeIdCadastroRoute,
   AdminArtistasIntakeIdConteudoRoute: AdminArtistasIntakeIdConteudoRoute,
   AdminArtistasIntakeIdContratoRoute: AdminArtistasIntakeIdContratoRoute,
+  AdminArtistasIntakeIdCrescimentoRoute: AdminArtistasIntakeIdCrescimentoRoute,
   AdminArtistasIntakeIdDossieRoute: AdminArtistasIntakeIdDossieRoute,
   AdminArtistasIntakeIdPropostaRoute: AdminArtistasIntakeIdPropostaRoute,
   AdminArtistasIntakeIdRespostasRoute: AdminArtistasIntakeIdRespostasRoute,
