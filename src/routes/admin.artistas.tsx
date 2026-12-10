@@ -1,4 +1,5 @@
 import { createFileRoute, Navigate, Outlet } from "@tanstack/react-router";
+import { Suspense } from "react";
 import WorkspaceLayout from "@/components/layout/WorkspaceLayout";
 import { useAuth } from "@/contexts/auth";
 import { useWorkspaceNavigation } from "@/lib/workspace-navigation";
@@ -29,7 +30,11 @@ function ArtistsLayout() {
   if (!user) return <Navigate to="/login" replace />;
   return (
     <WorkspaceLayout activeNav="Artistas" onNavigate={navigateToPage}>
-      <Outlet />
+      <Suspense
+        fallback={<p className="p-6 text-muted-foreground">Carregando área de artistas…</p>}
+      >
+        <Outlet />
+      </Suspense>
     </WorkspaceLayout>
   );
 }

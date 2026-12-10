@@ -1,7 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { DossierSection, type DossierTab } from "@/features/artists/sections/DossierSection";
-import { dossierQuery } from "@/features/artists/hooks/useDossier";
-import { answersQuery } from "@/features/artists/hooks/useAnswers";
 
 const validTabs = new Set<DossierTab>(["generate", "edit", "preview"]);
 
@@ -11,12 +9,6 @@ export const Route = createFileRoute("/admin/artistas/$intakeId/dossie")({
   validateSearch: (search: Record<string, unknown>): { tab?: DossierTab } => {
     const raw = typeof search.tab === "string" ? (search.tab as DossierTab) : undefined;
     return raw && validTabs.has(raw) ? { tab: raw } : {};
-  },
-  loader: async ({ context, params }) => {
-    await Promise.all([
-      context.queryClient.ensureQueryData(dossierQuery(params.intakeId)),
-      context.queryClient.ensureQueryData(answersQuery(params.intakeId)),
-    ]);
   },
   pendingComponent: () => <p className="text-muted-foreground">Carregando dossiê…</p>,
   errorComponent: ({ error }) => <p role="alert" className="text-destructive">{error instanceof Error ? error.message : "Não foi possível carregar o dossiê."}</p>,
