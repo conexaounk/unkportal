@@ -13,6 +13,7 @@ const sections = [
   { to: "/admin/artistas/$intakeId/dossie", label: "Dossiê" },
   { to: "/admin/artistas/$intakeId/studio", label: "Creative Studio" },
   { to: "/admin/artistas/$intakeId/conteudo", label: "Conteúdo" },
+  { to: "/admin/artistas/$intakeId/entregas", label: "Entregas" },
   { to: "/admin/artistas/$intakeId/contrato", label: "Contrato & acesso" },
   { to: "/admin/artistas/$intakeId/crescimento", label: "Crescimento & contrato" },
   { to: "/admin/artistas/$intakeId/workspace", label: "Espaço de trabalho" },
