@@ -53,9 +53,9 @@ export function SummarySection({ intakeId }: { intakeId: string }) {
       <Section title="Resumo">
         <dl className="grid gap-3 sm:grid-cols-2">
           {rows.map(([k, v]) => (
-            <div key={k} className="rounded-xl bg-muted/50 p-3">
-              <dt className="text-xs uppercase tracking-wide text-muted-foreground">{k}</dt>
-              <dd className="mt-1 text-sm text-foreground">{v}</dd>
+            <div key={k} className="rounded-xl border border-white/10 bg-white/[.04] p-3">
+              <dt className="text-xs uppercase tracking-wide text-slate-500">{k}</dt>
+              <dd className="mt-1 text-sm text-slate-200">{v}</dd>
             </div>
           ))}
         </dl>
