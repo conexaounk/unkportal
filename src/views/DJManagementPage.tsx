@@ -17,7 +17,7 @@ import {
 import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 import { useAuth } from "../contexts/auth";
-import { createEvent, createMedia, createShareLink as createWorkerShareLink, listDjs, loadDjDetails, saveDj as saveWorkerDj, uploadDjFile } from "../services/djWorkerService";
+import { createEvent, createMedia, createShareLink as createWorkerShareLink, listDjs, loadDjDetails, saveDj as saveWorkerDj, uploadDjFile, uploadDjProfileImage } from "../services/djWorkerService";
 
 type DjForm = {
   artist_name: string;
@@ -345,8 +345,6 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           ? createCroppedImage(backgroundFile, backgroundCrop, backgroundAspectRatio)
           : null,
       ]);
-      const avatarUrl = editingDjId ? (selectedDj?.avatar_url ?? null) : null;
-      const backgroundImageUrl = editingDjId ? (selectedDj?.background_image_url ?? null) : null;
       const payload = {
         artist_name: form.artist_name.trim() || null,
         full_name: form.full_name.trim(),
@@ -366,10 +364,24 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
         base_price: form.base_price ? Number(form.base_price) : null,
         is_active: form.is_active,
         unkash_enabled: form.unkash_enabled,
-        avatar_url: avatarUrl,
-        background_image_url: backgroundImageUrl,
+        avatar_url: editingDjId ? selectedDj?.avatar_url ?? null : null,
+        background_image_url: editingDjId ? selectedDj?.background_image_url ?? null : null,
       };
-      const savedDj = await saveWorkerDj(editingDjId, payload);
+      let savedDj = await saveWorkerDj(editingDjId, payload);
+      if (croppedAvatar || croppedBackground) {
+        const [avatarUrl, backgroundImageUrl] = await Promise.all([
+          croppedAvatar
+            ? uploadDjProfileImage(savedDj.id, croppedAvatar, "avatar")
+            : Promise.resolve(savedDj.avatar_url),
+          croppedBackground
+            ? uploadDjProfileImage(savedDj.id, croppedBackground, "background")
+            : Promise.resolve(savedDj.background_image_url),
+        ]);
+        savedDj = await saveWorkerDj(savedDj.id, {
+          avatar_url: avatarUrl,
+          background_image_url: backgroundImageUrl,
+        });
+      }
       setDjs((current) =>
         editingDjId
           ? current.map((dj) => (dj.id === savedDj.id ? savedDj : dj))

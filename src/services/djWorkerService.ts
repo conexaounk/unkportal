@@ -1,4 +1,4 @@
-import { artistWorkerRequest } from "../features/artists/lib/workerApi";
+import { artistWorkerAssetUrl, artistWorkerRequest } from "../features/artists/lib/workerApi";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 
 type WorkerCollection<T> = { data: T[]; limit: number; offset: number };
@@ -105,6 +105,19 @@ export async function uploadDjFile(djId: string, file: File, prefix = "media"): 
   form.set("file", file, file.name);
   await artistWorkerRequest("/api/app/files/dj-presskit", { method: "POST", body: form });
   return key;
+}
+
+export async function uploadDjProfileImage(
+  djId: string,
+  file: File,
+  type: "avatar" | "background",
+): Promise<string> {
+  const key = `profile/${djId}/${type}/${crypto.randomUUID()}.jpg`;
+  const form = new FormData();
+  form.set("key", key);
+  form.set("file", file, file.name);
+  await artistWorkerRequest("/api/app/files/dj-presskit", { method: "POST", body: form });
+  return artistWorkerAssetUrl(`/api/app/public/dj-profile?key=${encodeURIComponent(key)}`);
 }
 
 export async function createMedia(payload: Record<string, unknown>): Promise<DjMedia> {
