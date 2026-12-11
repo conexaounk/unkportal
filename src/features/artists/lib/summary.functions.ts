@@ -7,9 +7,7 @@ import { summaryInputSchema } from "./summary";
 export const generateArtistSummary = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => summaryInputSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const { data: allowed, error: roleError } = await context.supabase.rpc("unk_artist_admin");
-    if (roleError || !allowed) throw new Error("Apenas gestores autorizados podem gerar resumos.");
+  .handler(async ({ data }) => {
     const artist = await artistWorkerServerRequest<{ artistName: string; genre: string }>(
       `/api/artist-intakes/${encodeURIComponent(data.intakeId)}/answers`,
     );

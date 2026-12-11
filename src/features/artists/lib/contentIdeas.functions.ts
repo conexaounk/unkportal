@@ -15,10 +15,7 @@ const ideaSchema = z.object({
 export const generateArtistContentIdea = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const { data: allowed, error } = await context.supabase.rpc("unk_artist_admin");
-    if (error || !allowed) throw new Error("Apenas gestores autorizados podem gerar ideias.");
-
+  .handler(async ({ data }) => {
     const response = await artistWorkerServerRequest<{ idea: unknown }>(
       "/api/hermes/generate",
       {

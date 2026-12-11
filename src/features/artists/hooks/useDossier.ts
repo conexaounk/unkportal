@@ -1,6 +1,5 @@
 import { useMutation, useQueryClient, queryOptions } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
-import { artistWorkerRequest } from "../lib/workerApi";
+import { artistWorkerAssetUrl, artistWorkerRequest } from "../lib/workerApi";
 import { emptyDossier, normalizeDossier, type Dossier } from "../lib/artist-program";
 import { summaryDocument } from "../lib/summary";
 
@@ -85,14 +84,14 @@ export function useDossierActions(intakeId: string) {
       const ext = COVER_TYPES[file.type];
       if (!ext) throw new Error("Escolha uma imagem JPG, PNG ou WebP.");
       if (file.size > 8 * 1024 * 1024) throw new Error("A imagem deve ter no máximo 8 MB.");
-      const path = `${intakeId}/${crypto.randomUUID()}.${ext}`;
-      const { error } = await supabase.storage.from("unk-artist-brand-covers").upload(path, file, {
-        cacheControl: "31536000",
-        contentType: file.type,
-        upsert: false,
-      });
-      if (error) throw new Error(error.message);
-      return supabase.storage.from("unk-artist-brand-covers").getPublicUrl(path).data.publicUrl;
+      const key = `artist/${intakeId}/dossier-covers/${crypto.randomUUID()}.${ext}`;
+      const form = new FormData();
+      form.set("key", key);
+      form.set("file", file, file.name);
+      await artistWorkerRequest("/api/app/files/artist-files", { method: "POST", body: form });
+      return artistWorkerAssetUrl(
+        `/api/artist-intakes/${encodeURIComponent(intakeId)}/dossier/cover?key=${encodeURIComponent(key)}`,
+      );
     },
   });
 

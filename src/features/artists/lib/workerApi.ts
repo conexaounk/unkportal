@@ -24,6 +24,11 @@ const WORKER_BASE_URL = (
   import.meta.env.VITE_UNK_API_URL?.trim() || "https://api.sejaunk.app"
 ).replace(/\/+$/, "");
 
+export function artistWorkerAssetUrl(path: string): string {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  return WORKER_BASE_URL ? `${WORKER_BASE_URL}${normalizedPath}` : normalizedPath;
+}
+
 export async function artistWorkerRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
   const headers = await artistWorkerHeaders();
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
@@ -31,7 +36,7 @@ export async function artistWorkerRequest<T>(path: string, init: RequestInit = {
     headers.set("content-type", "application/json");
   }
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = WORKER_BASE_URL ? `${WORKER_BASE_URL}${normalizedPath}` : normalizedPath;
+  const url = artistWorkerAssetUrl(normalizedPath);
   const response = await fetch(url, { ...init, headers });
   let payload: unknown;
   try {
@@ -65,7 +70,7 @@ export async function artistWorkerBlobRequest(path: string, init: RequestInit = 
   const headers = await artistWorkerHeaders();
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = WORKER_BASE_URL ? `${WORKER_BASE_URL}${normalizedPath}` : normalizedPath;
+  const url = artistWorkerAssetUrl(normalizedPath);
   const response = await fetch(url, { ...init, headers });
   if (!response.ok) {
     let message = "Não foi possível abrir o arquivo.";

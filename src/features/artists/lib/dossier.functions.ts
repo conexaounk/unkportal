@@ -6,11 +6,7 @@ import { dossierInputSchema, generatedDossierSchema } from "./dossier";
 export const generateArtistDossier = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => dossierInputSchema.parse(input))
-  .handler(async ({ data, context }) => {
-    const { data: allowed, error } = await context.supabase.rpc("unk_artist_admin");
-    if (error || !allowed) {
-      throw new Error("Apenas gestores autorizados podem gerar dossiês.");
-    }
+  .handler(async ({ data }) => {
     const response = await artistWorkerServerRequest<{ dossier: unknown }>(
       "/api/hermes/generate",
       {
