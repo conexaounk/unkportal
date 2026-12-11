@@ -17,11 +17,51 @@ import {
   Users,
   X,
 } from "lucide-react";
-import type { Tables } from "../integrations/supabase/types";
-import { supabase } from "../integrations/supabase/client";
 
-type Producer = Tables<"producers">;
+import { artistWorkerRequest } from "../features/artists/lib/workerApi";
+
+type Producer = {
+  id: string; profile_id: string; company_name: string; fantasy_name: string; cnpj: string | null;
+  address: string | null; city: string; state: string; cep: string | null; commercial_phone: string | null;
+  contact_phone: string | null; contact_person: string; owner_name: string | null; rating: number | null;
+  admin_notes: string | null; avatar_url: string | null; email: string | null; unk_pix: string | null;
+  agency: string | null; account_number: string | null; bank_name: string | null; bank_account: string | null;
+  logo_url: string | null; website: string | null; default_commission_rate: number | null;
+  created_at: string | null; updated_at: string | null;
+};
 type EditableProducer = Omit<Producer, "id" | "profile_id" | "created_at" | "updated_at">;
+
+type WorkerProducer = Record<string, unknown>;
+
+function mapProducer(row: WorkerProducer): Producer {
+  return {
+    id: String(row.id), profile_id: String(row.perfil_id ?? ""), company_name: String(row.nome_empresa ?? ""),
+    fantasy_name: String(row.nome_fantasia ?? ""), cnpj: (row.cnpj as string | null) ?? null,
+    address: (row.endereco as string | null) ?? null, city: String(row.cidade ?? ""), state: String(row.estado ?? ""),
+    cep: (row.cep as string | null) ?? null, commercial_phone: (row.telefone_comercial as string | null) ?? null,
+    contact_phone: (row.telefone_contato as string | null) ?? null, contact_person: String(row.pessoa_contato ?? ""),
+    owner_name: (row.nome_responsavel as string | null) ?? null, rating: (row.avaliacao as number | null) ?? null,
+    admin_notes: (row.notas_administrativas as string | null) ?? null, avatar_url: (row.url_avatar as string | null) ?? null,
+    email: (row.email as string | null) ?? null, unk_pix: (row.chave_pix as string | null) ?? null,
+    agency: (row.agencia as string | null) ?? null, account_number: (row.numero_conta as string | null) ?? null,
+    bank_name: (row.nome_banco as string | null) ?? null, bank_account: (row.conta_bancaria as string | null) ?? null,
+    logo_url: (row.url_logo as string | null) ?? null, website: (row.site as string | null) ?? null,
+    default_commission_rate: (row.taxa_comissao_padrao as number | null) ?? null,
+    created_at: (row.criado_em as string | null) ?? null, updated_at: (row.atualizado_em as string | null) ?? null,
+  };
+}
+
+function toWorkerPayload(payload: EditableProducer, profileId: string) {
+  return {
+    perfil_id: profileId, nome_empresa: payload.company_name, nome_fantasia: payload.fantasy_name,
+    cnpj: payload.cnpj, endereco: payload.address, cidade: payload.city, estado: payload.state, cep: payload.cep,
+    telefone_comercial: payload.commercial_phone, telefone_contato: payload.contact_phone, pessoa_contato: payload.contact_person,
+    nome_responsavel: payload.owner_name, avaliacao: payload.rating, notas_administrativas: payload.admin_notes,
+    url_avatar: payload.avatar_url, email: payload.email, chave_pix: payload.unk_pix, agencia: payload.agency,
+    numero_conta: payload.account_number, nome_banco: payload.bank_name, conta_bancaria: payload.bank_account,
+    url_logo: payload.logo_url, site: payload.website, taxa_comissao_padrao: payload.default_commission_rate,
+  };
+}
 
 const emptyForm: EditableProducer = {
   company_name: "",
@@ -122,13 +162,13 @@ export default function ProducersPage() {
 
   const loadProducers = useCallback(async () => {
     setIsLoading(true);
-    const { data, error: queryError } = await supabase.from("producers").select("*").order("updated_at", { ascending: false }).order("created_at", { ascending: false });
-    if (queryError) {
-      console.error("Não foi possível carregar os produtores:", queryError);
-      setError("Não foi possível carregar os produtores. Verifique sua permissão ou tente novamente.");
-    } else {
-      setProducers(data ?? []);
+    try {
+      const response = await artistWorkerRequest<{ data: WorkerProducer[] }>("/api/produtores?limit=500");
+      setProducers(response.data.map(mapProducer));
       setError("");
+    } catch (error) {
+      console.error("Não foi possível carregar os produtores pelo Worker:", error);
+      setError("Não foi possível carregar os produtores. Verifique sua permissão ou tente novamente.");
     }
     setIsLoading(false);
   }, []);
@@ -158,15 +198,18 @@ export default function ProducersPage() {
     if (!selected) return;
     setIsSaving(true);
     setActionError("");
-    const payload = Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value === "" ? null : value]));
-    const { data, error: updateError } = await supabase.from("producers").update({ ...payload, updated_at: new Date().toISOString() }).eq("id", selected.id).select("*").single();
-    if (updateError) {
-      console.error("Não foi possível atualizar o produtor:", updateError);
-      setActionError("Não foi possível salvar as alterações. Confira os dados e tente novamente.");
-    } else if (data) {
+    try {
+      const response = await artistWorkerRequest<{ data: WorkerProducer }>(`/api/produtores/${encodeURIComponent(selected.id)}`, {
+        method: "PUT",
+        body: JSON.stringify(toWorkerPayload(Object.fromEntries(Object.entries(form).map(([key, value]) => [key, value === "" ? null : value])) as EditableProducer, selected.profile_id)),
+      });
+      const data = mapProducer(response.data);
       setProducers((current) => current.map((producer) => producer.id === data.id ? data : producer));
       setForm(toForm(data));
       setIsEditing(false);
+    } catch (error) {
+      console.error("Não foi possível atualizar o produtor:", error);
+      setActionError("Não foi possível salvar as alterações. Confira os dados e tente novamente.");
     }
     setIsSaving(false);
   }
@@ -175,9 +218,10 @@ export default function ProducersPage() {
     if (!selected) return;
     setIsDeleting(true);
     setActionError("");
-    const { error: deleteError } = await supabase.from("producers").delete().eq("id", selected.id);
-    if (deleteError) {
-      console.error("Não foi possível excluir o produtor:", deleteError);
+    try {
+      await artistWorkerRequest(`/api/produtores/${encodeURIComponent(selected.id)}`, { method: "DELETE" });
+    } catch (error) {
+      console.error("Não foi possível excluir o produtor:", error);
       setActionError("Não foi possível excluir este produtor. Existem registros relacionados ou sua conta não tem permissão.");
       setIsDeleting(false);
       setShowDeleteConfirm(false);

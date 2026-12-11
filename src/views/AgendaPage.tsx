@@ -12,8 +12,8 @@ import {
   StickyNote,
 } from "lucide-react";
 import { useAuth } from "../contexts/auth";
-import { supabase } from "../integrations/supabase/client";
 import type { Tables } from "../integrations/supabase/types";
+import { appWorkerResource, createAppResource, deleteAppResource, listAppResources, updateAppResource } from "../features/app/lib/workerApi";
 import {
   Dialog,
   DialogContent,
@@ -37,7 +37,7 @@ type ProjectCalendarRecord = {
   suggested_date: string | null;
   theme: string;
   objective: string;
-  artistic_service_projects: { artist_user_id: string | null; title: string };
+  project_id?: string;
 };
 type DjRecord = Pick<Tables<"djs">, "id" | "artist_name" | "full_name">;
 type View = "calendar" | "kanban" | "notes";
@@ -140,83 +140,41 @@ export default function AgendaPage() {
     setLoadError("");
     setDataNotice("");
     const { start, end } = monthRange(currentMonth);
-    const [eventResult, agendaResult, projectResult] = await Promise.all([
-      supabase
-        .from("admin_events")
-        .select("id, event_name, event_date, event_time, location, venue, city, description, dj_id, status")
-        .eq("user_id", user.id)
-        .gte("event_date", start)
-        .lt("event_date", end)
-        .order("event_date")
-        .limit(500),
-      supabase
-        .from("agenda_items")
-        .select("id, user_id, dj_id, title, description, date, status, category, created_at, updated_at")
-        .eq("user_id", user.id)
-        .order("date")
-        .limit(500),
-      supabase
-        .from("artistic_service_calendar_items")
-        .select("id, title, suggested_date, theme, objective, artistic_service_projects!inner(artist_user_id, title)")
-        .eq("artistic_service_projects.artist_user_id", user.id)
-        .gte("suggested_date", start)
-        .lt("suggested_date", end)
-        .order("suggested_date")
-        .limit(500),
-    ]);
-
-    if (eventResult.error || agendaResult.error) {
-      console.error("Não foi possível carregar a agenda:", eventResult.error ?? agendaResult.error);
+    try {
+      const [eventResult, agendaResult, projectResult, associationResult, djResult] = await Promise.all([
+        listAppResources<EventRecord>("admin-events", { user_id: user.id, order: "event_date", direction: "asc", limit: 500 }),
+        listAppResources<AgendaRecord>(appWorkerResource("agenda"), { order: "date", direction: "asc", limit: 500 }),
+        listAppResources<ProjectCalendarRecord>("service-calendar-items", { order: "suggested_date", direction: "asc", limit: 500 }),
+        listAppResources<{ event_id: string; dj_id: string }>("event-djs", { limit: 500 }),
+        listAppResources<DjRecord>("djs", { limit: 500 }),
+      ]);
+      const eventRows = eventResult.data.filter((event) => event.event_date >= start && event.event_date < end);
+      const projectRows = projectResult.data.filter((item) => item.suggested_date && item.suggested_date >= start && item.suggested_date < end);
+      const eventIds = new Set(eventRows.map((event) => event.id));
+      const associations = associationResult.data.filter((association) => eventIds.has(association.event_id));
+      const namesByDjId = new Map(djResult.data.map((dj) => [dj.id, dj.artist_name || dj.full_name]));
+      const associationNames = new Map<string, string[]>();
+      for (const event of eventRows) {
+        const djIdsForEvent = new Set([
+          ...(event.dj_id ? [event.dj_id] : []),
+          ...associations.filter((association) => association.event_id === event.id).map((association) => association.dj_id),
+        ]);
+        associationNames.set(event.id, [...djIdsForEvent].flatMap((djId) => {
+          const name = namesByDjId.get(djId);
+          return name ? [name] : [];
+        }));
+      }
+      setAgendaItems(agendaResult.data);
+      setEvents(eventRows);
+      setProjectItems(projectRows);
+      setEventDjNames(Object.fromEntries(associationNames));
+      setDataNotice("");
+      setIsLoading(false);
+    } catch (error) {
+      console.error("Não foi possível carregar a agenda pelo Worker:", error);
       setLoadError("Não foi possível carregar a agenda. Verifique as permissões e tente novamente.");
       setIsLoading(false);
-      return;
     }
-
-    const eventRows = eventResult.data ?? [];
-    const projectRows = projectResult.data as unknown as ProjectCalendarRecord[] | null;
-    const warnings: string[] = [];
-    if (projectResult.error) {
-      console.error("Não foi possível carregar o calendário dos projetos:", projectResult.error);
-      warnings.push("Itens do calendário dos projetos indisponíveis. Confira a exposição da tabela no Data API e as políticas de acesso.");
-    }
-
-    const eventIds = eventRows.map((event) => event.id);
-    const associationResult = eventIds.length
-      ? await supabase.from("event_djs").select("event_id, dj_id").in("event_id", eventIds)
-      : { data: [], error: null };
-    const associations = associationResult.data ?? [];
-    const djIds = [...new Set([
-      ...eventRows.flatMap((event) => event.dj_id ? [event.dj_id] : []),
-      ...associations.map((association) => association.dj_id),
-    ])];
-    const djResult = djIds.length
-      ? await supabase.from("djs").select("id, artist_name, full_name").in("id", djIds)
-      : { data: [], error: null };
-
-    if (associationResult.error || djResult.error) {
-      console.error("Não foi possível carregar os DJs associados aos eventos:", associationResult.error ?? djResult.error);
-      warnings.push("Nomes de DJs associados indisponíveis.");
-    }
-
-    const namesByDjId = new Map((djResult.data ?? []).map((dj: DjRecord) => [dj.id, dj.artist_name || dj.full_name]));
-    const associationNames = new Map<string, string[]>();
-    for (const event of eventRows) {
-      const djIdsForEvent = new Set([
-        ...(event.dj_id ? [event.dj_id] : []),
-        ...associations.filter((association) => association.event_id === event.id).map((association) => association.dj_id),
-      ]);
-      associationNames.set(event.id, [...djIdsForEvent].flatMap((djId) => {
-        const name = namesByDjId.get(djId);
-        return name ? [name] : [];
-      }));
-    }
-
-    setAgendaItems(agendaResult.data ?? []);
-    setEvents(eventRows);
-    setProjectItems(projectResult.error ? [] : (projectRows ?? []));
-    setEventDjNames(Object.fromEntries(associationNames));
-    setDataNotice(warnings.join(" "));
-    setIsLoading(false);
   }, [currentMonth, user]);
 
   useEffect(() => {
@@ -254,7 +212,7 @@ export default function AgendaPage() {
         title: item.title,
         date: localEventDate(item.suggested_date!),
         kind: "project" as const,
-        description: [item.artistic_service_projects.title, item.theme, item.objective].filter(Boolean).join(" · "),
+        description: [item.project_id, item.theme, item.objective].filter(Boolean).join(" · "),
         location: null,
         time: null,
         status: "scheduled",
@@ -299,17 +257,18 @@ export default function AgendaPage() {
     const date = new Date(formDate);
 
     if (formKind === "event") {
-      const { error } = await supabase.from("admin_events").insert({
-        user_id: user.id,
+      try {
+        await createAppResource<EventRecord>("admin-events", {
+          user_id: user.id,
         title: formTitle,
         event_name: formTitle,
         event_date: dateKey(date),
         event_time: `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}:00`,
         location: formLocation || null,
         description: formDescription || null,
-        status: "pending",
-      });
-      if (error) {
+          status: "pending",
+        });
+      } catch (error) {
         console.error("Não foi possível criar o evento:", error);
         setFeedback("Não foi possível salvar o evento. Confira as permissões da tabela.");
         setIsSaving(false);
@@ -322,11 +281,14 @@ export default function AgendaPage() {
         date: date.toISOString(),
         category: formKind === "note" ? "note" : formKind,
       };
-      const result = editingItem
-        ? await supabase.from("agenda_items").update(payload).eq("id", editingItem.id).eq("user_id", user.id)
-        : await supabase.from("agenda_items").insert({ ...payload, user_id: user.id, status: "todo" });
-      if (result.error) {
-        console.error("Não foi possível salvar o item da agenda:", result.error);
+      try {
+        if (editingItem) {
+          await updateAppResource<AgendaRecord>(appWorkerResource("agenda"), editingItem.id, payload);
+        } else {
+          await createAppResource<AgendaRecord>(appWorkerResource("agenda"), { ...payload, status: "todo" });
+        }
+      } catch (error) {
+        console.error("Não foi possível salvar o item da agenda:", error);
         setFeedback("Não foi possível salvar o item. Confira as permissões da tabela.");
         setIsSaving(false);
         return;
@@ -341,15 +303,10 @@ export default function AgendaPage() {
 
   async function updateItemStatus(item: AgendaRecord, status: string) {
     if (!user) return;
-    const { data, error } = await supabase
-      .from("agenda_items")
-      .update({ status })
-      .eq("id", item.id)
-      .eq("user_id", user.id)
-      .select("id")
-      .maybeSingle();
-    if (error || !data) {
-      if (error) console.error("Não foi possível atualizar o status:", error);
+    try {
+      await updateAppResource<AgendaRecord>(appWorkerResource("agenda"), item.id, { status });
+    } catch (error) {
+      console.error("Não foi possível atualizar o status:", error);
       setFeedback("Não foi possível mover o item no Kanban. Confira as permissões de acesso.");
       return;
     }
@@ -358,15 +315,10 @@ export default function AgendaPage() {
 
   async function deleteNote(item: AgendaRecord) {
     if (!user || !window.confirm(`Excluir a anotação “${item.title}”?`)) return;
-    const { data, error } = await supabase
-      .from("agenda_items")
-      .delete()
-      .eq("id", item.id)
-      .eq("user_id", user.id)
-      .select("id")
-      .maybeSingle();
-    if (error || !data) {
-      if (error) console.error("Não foi possível excluir a anotação:", error);
+    try {
+      await deleteAppResource(appWorkerResource("agenda"), item.id);
+    } catch (error) {
+      console.error("Não foi possível excluir a anotação:", error);
       setFeedback("Não foi possível excluir a anotação. Confira as permissões de acesso.");
       return;
     }

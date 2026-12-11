@@ -3,7 +3,7 @@ import { ChevronRight, LogOut, Search, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { navItems, workspaceItems } from "../../data/workspaceData";
 import { useAuth } from "../../contexts/auth";
-import { supabase } from "../../integrations/supabase/client";
+import { artistWorkerRequest } from "../../features/artists/lib/workerApi";
 
 type SidebarProfile = {
   full_name: string;
@@ -39,19 +39,15 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
       };
     }
 
-    void supabase
-      .from("profiles")
-      .select("full_name, artist_name, avatar_url, is_admin, role")
-      .eq("id", user.id)
-      .maybeSingle()
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) {
+    void artistWorkerRequest<{ data: SidebarProfile }>("/api/perfis/me")
+      .then(({ data }) => {
+        if (active) setProfile(data);
+      })
+      .catch((error) => {
+        if (active) {
           console.error("Não foi possível carregar o perfil do usuário:", error);
           setProfile(null);
-          return;
         }
-        setProfile(data);
       });
 
     return () => {
@@ -98,7 +94,7 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
 
   return (
     <div className="relative isolate min-h-screen w-full bg-[#070709] text-zinc-100">
-   {/* Glow atmosférico neutro (sem roxo) */}
+      {/* Glow atmosférico neutro (sem roxo) */}
       <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
         <div className="absolute -top-40 left-1/4 h-[32rem] w-[42rem] rounded-full bg-white/[0.03] blur-[140px]" />
         <div className="absolute bottom-0 right-10 h-[26rem] w-[30rem] rounded-full bg-zinc-400/[0.025] blur-[130px]" />
@@ -114,9 +110,7 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
               onClick={() => onNavigate("Visão geral")}
               title="UNK Workspace"
               // Avatar do rodapé em tom grafite neutro (sem gradiente roxo)
-            >
-
-            </button>
+            ></button>
 
             {/* Cápsula de ícones de navegação */}
             <div className="flex flex-col items-center gap-1.5 rounded-[22px] border border-white/[0.06] bg-white/[0.03] p-1.5">
@@ -131,17 +125,17 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
                       title={label}
                       aria-label={label}
                       aria-current={isActive ? "page" : undefined}
-                     className={`flex h-10 w-10 items-center justify-center rounded-2xl transition ${
-  isActive
-    ? "bg-zinc-100 text-zinc-950 shadow-md"
-    : "text-zinc-400 hover:bg-white/[0.08] hover:text-white"
-}`}
+                      className={`flex h-10 w-10 items-center justify-center rounded-2xl transition ${
+                        isActive
+                          ? "bg-zinc-100 text-zinc-950 shadow-md"
+                          : "text-zinc-400 hover:bg-white/[0.08] hover:text-white"
+                      }`}
                     >
-                    <Icon
-  size={18}
-  strokeWidth={isActive ? 2.1 : 1.75}
-  style={isActive ? { color: "#09090b" } : { color: iconColor }}
-/>
+                      <Icon
+                        size={18}
+                        strokeWidth={isActive ? 2.1 : 1.75}
+                        style={isActive ? { color: "#09090b" } : { color: iconColor }}
+                      />
                     </button>
                   );
                 })}
@@ -185,7 +179,11 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
               className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md transition hover:scale-105"
             >
               {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt={accountName} className="h-full w-full object-cover" />
+                <img
+                  src={profile.avatar_url}
+                  alt={accountName}
+                  className="h-full w-full object-cover"
+                />
               ) : (
                 accountInitials
               )}

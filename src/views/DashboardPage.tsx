@@ -17,51 +17,24 @@ import {
   X,
 } from "lucide-react";
 import { useNavigate } from "@tanstack/react-router";
-import type { SupabaseClient } from "@supabase/supabase-js";
 import { toast } from "sonner";
 import { useAuth } from "../contexts/auth";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
-import { supabase } from "../integrations/supabase/client";
-import type { Database, Tables } from "../integrations/supabase/types";
+import { artistWorkerRequest } from "../features/artists/lib/workerApi";
 
-type DashboardDj = Pick<Tables<"djs">, "id" | "artist_name" | "full_name" | "genre" | "avatar_url">;
-type DashboardArtist = Pick<
-  Tables<"artist_intakes">,
-  "id" | "artist_name" | "genre" | "artist_user_id"
-> & { avatar_url: string | null };
-type DashboardTask = Pick<Tables<"agenda_items">, "id" | "title" | "date" | "status" | "category">;
-type DashboardNotification = Pick<
-  Tables<"notifications">,
-  "id" | "title" | "message" | "created_at" | "is_read"
->;
-type DashboardEvent = Pick<
-  Tables<"admin_events">,
-  "id" | "event_name" | "event_date" | "event_time" | "location" | "dj_id"
->;
-type DashboardPayment = Pick<
-  Tables<"admin_events">,
-  "id" | "event_name" | "event_date" | "cache_value" | "payment_status"
->;
-type WelcomePhrase = { id: number; frases: string | null };
-type WelcomePhraseDatabase = Database & {
-  public: Database["public"] & {
-    Tables: Database["public"]["Tables"] & {
-      frases_welcome: {
-        Row: WelcomePhrase;
-        Insert: { id?: number; frases?: string | null };
-        Update: { id?: number; frases?: string | null };
-        Relationships: [];
-      };
-    };
-  };
-};
+type DashboardDj = { id: string; artist_name: string; full_name: string; genre: string | null; avatar_url: string | null };
+type DashboardArtist = { id: string; artist_name: string; genre: string; artist_user_id: string | null; avatar_url: string | null };
+type DashboardTask = { id: string; title: string; date: string; status: string; category: string | null };
+type DashboardNotification = { id: string; title: string; message: string; created_at: string; is_read: boolean };
+type DashboardEvent = { id: string; event_name: string; event_date: string; event_time: string | null; location: string | null; dj_id: string | null };
+type DashboardPayment = { id: string; event_name: string; event_date: string; cache_value: number | null; payment_status: string | null };
+type WelcomePhrase = { id: string; frases: string | null };
+type DashboardResponse = { data: { djs: DashboardDj[]; artists: DashboardArtist[]; tasks: DashboardTask[]; events: DashboardEvent[]; notifications: DashboardNotification[]; payments: DashboardPayment[]; paymentCount: number; eventCount: number; welcomePhrases: WelcomePhrase[] } };
 type DashboardMember = {
   id: string;
   name: string;
   avatarUrl: string | null;
 };
-
-const welcomePhraseClient = supabase as SupabaseClient<WelcomePhraseDatabase>;
 
 type DashboardPageProps = {
   onNavigate: (page: string) => void;
@@ -622,90 +595,48 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
 
   useEffect(() => {
     let active = true;
-
-    async function loadNotifications() {
-      if (!user?.id) {
-        setNotifications([]);
-        setNotificationsLoading(false);
-        return;
-      }
-
-      setNotificationsLoading(true);
-      setNotificationsError("");
-      const { data, error } = await supabase
-        .from("notifications")
-        .select("id, title, message, created_at, is_read")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false })
-        .limit(20);
-
-      if (!active) return;
-      if (error) {
-        console.error("Não foi possível carregar as notificações:", error);
-        setNotificationsError("Não foi possível carregar as notificações.");
-        setNotifications([]);
-      } else {
-        setNotifications(data ?? []);
-      }
-      setNotificationsLoading(false);
-    }
-
-    void loadNotifications();
-    return () => {
-      active = false;
-    };
-  }, [user?.id]);
-
-  useEffect(() => {
-    let active = true;
     setWelcomePhrase(null);
     setWelcomePhraseError("");
-
     async function loadWelcomePhrase() {
-      const { data, error } = await welcomePhraseClient.from("frases_welcome").select("id, frases");
-
-      if (!active) return;
-      if (error) {
-        console.error("Não foi possível carregar a frase do dia:", error);
-        setWelcomePhraseError("Não foi possível carregar a frase do dia.");
-        return;
-      }
-
-      const phrases = (data ?? []).filter(
+      try {
+        const response = await artistWorkerRequest<DashboardResponse>("/api/app/dashboard");
+        if (!active) return;
+        const phrases = response.data.welcomePhrases.filter(
         (row): row is WelcomePhrase & { frases: string } =>
           typeof row.frases === "string" && row.frases.trim().length > 0,
-      );
-      if (phrases.length === 0) {
-        setWelcomePhraseError("Nenhuma frase cadastrada para exibir.");
-        return;
-      }
-
-      const storageKey = `unk-welcome-phrase:${user?.id}:${phraseDateKey}`;
-      let savedPhraseId: number | null = null;
-      try {
-        const savedValue = window.localStorage.getItem(storageKey);
-        const parsedValue = savedValue === null ? NaN : Number(savedValue);
-        if (Number.isSafeInteger(parsedValue)) savedPhraseId = parsedValue;
-      } catch (storageError) {
-        console.error("Não foi possível ler a frase diária salva:", storageError);
-      }
-
-      const phrase =
-        phrases.find((row) => row.id === savedPhraseId) ??
-        phrases[Math.floor(Math.random() * phrases.length)];
-      if (!phrase) {
-        setWelcomePhraseError("Não foi possível selecionar uma frase do dia.");
-        return;
-      }
-
-      if (phrase.id !== savedPhraseId) {
-        try {
-          window.localStorage.setItem(storageKey, String(phrase.id));
-        } catch (storageError) {
-          console.error("Não foi possível salvar a frase diária:", storageError);
+        );
+        if (phrases.length === 0) {
+          setWelcomePhraseError("Nenhuma frase cadastrada para exibir.");
+          return;
         }
+
+        const storageKey = `unk-welcome-phrase:${user?.id}:${phraseDateKey}`;
+        let savedPhraseId: string | null = null;
+        try {
+          savedPhraseId = window.localStorage.getItem(storageKey);
+        } catch (storageError) {
+          console.error("Não foi possível ler a frase diária salva:", storageError);
+        }
+
+        const phrase = phrases.find((row) => row.id === savedPhraseId) ?? phrases[Math.floor(Math.random() * phrases.length)];
+        if (!phrase) {
+          setWelcomePhraseError("Não foi possível selecionar uma frase do dia.");
+          return;
+        }
+
+        if (phrase.id !== savedPhraseId) {
+          try {
+            window.localStorage.setItem(storageKey, phrase.id);
+          } catch (storageError) {
+            console.error("Não foi possível salvar a frase diária:", storageError);
+          }
+        }
+        setWelcomePhrase(phrase.frases.trim());
+      } catch (error) {
+        if (!active) return;
+        console.error("Não foi possível carregar a frase do dia:", error);
+        setWelcomePhraseError("Não foi possível carregar a frase do dia.");
       }
-      setWelcomePhrase(phrase.frases.trim());
     }
 
     void loadWelcomePhrase();
@@ -724,126 +655,33 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
         return;
       }
 
-      const today = localDateKey(new Date());
-      const [djResult, artistResult, eventResult, paymentResult, taskResult] = await Promise.all([
-        supabase
-          .from("djs")
-          .select("id, artist_name, full_name, genre, avatar_url")
-          .order("artist_name"),
-        supabase
-          .from("artist_intakes")
-          .select("id, artist_name, genre, artist_user_id")
-          .eq("created_by", user.id)
-          .order("artist_name"),
-        supabase
-          .from("admin_events")
-          .select("id, event_name, event_date, event_time, location, dj_id", {
-            count: "exact",
-          })
-          .eq("user_id", user.id)
-          .gte("event_date", today)
-          .order("event_date")
-          .limit(12),
-        supabase
-          .from("admin_events")
-          .select("id, event_name, event_date, cache_value, payment_status", {
-            count: "exact",
-          })
-          .eq("user_id", user.id)
-          .in("payment_status", ["pending", "partial", "overdue", "pendente"])
-          .order("event_date")
-          .limit(5),
-        supabase
-          .from("agenda_items")
-          .select("id, title, date, status, category")
-          .eq("user_id", user.id)
-          .order("date")
-          .limit(500),
-      ]);
-
+      try {
+      const response = await artistWorkerRequest<DashboardResponse>("/api/app/dashboard");
       if (!active) return;
-      const failedResult = [djResult, artistResult, eventResult, paymentResult, taskResult].find(
-        (result) => result.error,
-      );
-      if (failedResult?.error) {
-        console.error("Não foi possível carregar os dados do dashboard:", failedResult.error);
-        setLoadError("Não foi possível carregar os dados do workspace. Tente novamente.");
-        setIsLoading(false);
-        return;
-      }
-
-      const eventRows = eventResult.data ?? [];
-      let djByEventId = new Map<string, string>();
-      if (eventRows.length) {
-        const { data: associations, error: associationError } = await supabase
-          .from("event_djs")
-          .select("event_id, dj_id")
-          .in(
-            "event_id",
-            eventRows.map((event) => event.id),
-          );
-        if (!active) return;
-        if (associationError) {
-          console.error(
-            "Não foi possível carregar os DJs associados aos eventos:",
-            associationError,
-          );
-          setLoadError("Não foi possível carregar os dados do workspace. Tente novamente.");
-          setIsLoading(false);
-          return;
-        }
-        djByEventId = new Map(
-          (associations ?? []).map((association) => [association.event_id, association.dj_id]),
-        );
-      }
-
-      const artistRows = artistResult.data ?? [];
-      const artistProfileIds = [
-        ...new Set(
-          artistRows
-            .map((artist) => artist.artist_user_id)
-            .filter((id): id is string => Boolean(id)),
-        ),
-      ];
-      let avatarByProfileId = new Map<string, string | null>();
-      if (artistProfileIds.length) {
-        const { data: profiles, error: profileError } = await supabase
-          .from("profiles")
-          .select("id, avatar_url")
-          .in("id", artistProfileIds);
-        if (!active) return;
-        if (profileError) {
-          console.error("Não foi possível carregar os avatares dos artistas:", profileError);
-        } else {
-          avatarByProfileId = new Map(profiles.map((profile) => [profile.id, profile.avatar_url]));
-        }
-      }
-      if (!active) return;
-
-      setDjs(djResult.data ?? []);
-      setArtists(
-        artistRows.map((artist) => ({
-          ...artist,
-          avatar_url: artist.artist_user_id
-            ? (avatarByProfileId.get(artist.artist_user_id) ?? null)
-            : null,
-        })),
-      );
-      setEvents(
-        eventRows.map((event) => ({
-          ...event,
-          dj_id: event.dj_id || djByEventId.get(event.id) || null,
-        })),
-      );
-      setEventCount(eventResult.count ?? 0);
-      setPayments(paymentResult.data ?? []);
-      setPaymentCount(paymentResult.count ?? 0);
+      const dashboard = response.data;
+      setDjs(dashboard.djs);
+      setArtists(dashboard.artists);
+      setEvents(dashboard.events);
+      setEventCount(dashboard.eventCount);
+      setPayments(dashboard.payments);
+      setPaymentCount(dashboard.paymentCount);
       setTasks(
-        (taskResult.data ?? []).filter(
+        dashboard.tasks.filter(
           (task) => task.category?.toLowerCase() !== "note" && isTaskOpen(task.status),
         ),
       );
+      setNotifications(dashboard.notifications);
+      setNotificationsError("");
+      setNotificationsLoading(false);
       setIsLoading(false);
+      } catch (error) {
+      if (!active) return;
+      console.error("Não foi possível carregar os dados do dashboard:", error);
+      setNotificationsError("Não foi possível carregar as notificações.");
+      setNotificationsLoading(false);
+      setLoadError("Não foi possível carregar os dados do workspace. Tente novamente.");
+      setIsLoading(false);
+      }
     }
 
     void loadDashboard();

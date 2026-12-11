@@ -1,14 +1,10 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ExternalLink, FileText, Image as ImageIcon, Share2 } from "lucide-react";
 import { images } from "../data/workspaceData";
-import type { DjMedia } from "../types/dj";
-import type { Tables } from "../integrations/supabase/types";
-import { supabase } from "../integrations/supabase/client";
+import type { DjMedia, DjRecord } from "../types/dj";
+import { loadPublicPresskit as loadWorkerPublicPresskit } from "../services/djWorkerService";
 
-type PublicDj = Pick<
-  Tables<"djs">,
-  "id" | "artist_name" | "full_name" | "genre" | "location" | "avatar_url" | "instagram_url" | "soundcloud_url"
->;
+type PublicDj = Pick<DjRecord, "id" | "artist_name" | "full_name" | "genre" | "location" | "avatar_url" | "instagram_url" | "soundcloud_url">;
 
 function getDjName(dj: PublicDj) {
   return dj.artist_name || dj.full_name;
@@ -29,44 +25,16 @@ export default function PublicPresskitPage({ token }: { token: string }) {
       setDj(null);
       setSharedMedia([]);
 
-      const { data: link, error: linkError } = await supabase
-        .from("shared_media_links")
-        .select("dj_id, expires_at")
-        .eq("share_token", token)
-        .gt("expires_at", new Date().toISOString())
-        .maybeSingle();
-
-      if (linkError) {
-        console.error("Não foi possível carregar o link do presskit:", linkError);
-        if (active) {
-          setLoadError("Não foi possível carregar este presskit.");
-          setLoading(false);
-        }
-        return;
+      try {
+        const result = await loadWorkerPublicPresskit(token);
+        if (!active) return;
+        setDj(result.dj);
+        setSharedMedia(result.media);
+      } catch (error) {
+        console.error("Não foi possível carregar o presskit público:", error);
+        if (active) setLoadError("Não foi possível carregar este presskit.");
       }
-
-      if (!link) {
-        if (active) setLoading(false);
-        return;
-      }
-
-      const [{ data: djData, error: djError }, { data: mediaData, error: mediaError }] = await Promise.all([
-        supabase.from("djs").select("id, artist_name, full_name, genre, location, avatar_url, instagram_url, soundcloud_url").eq("id", link.dj_id).maybeSingle(),
-        supabase.from("dj_media").select("id, dj_id, file_name, file_url, file_type, category, file_size, created_at, updated_at, description").eq("dj_id", link.dj_id).order("created_at", { ascending: false }),
-      ]);
-
-      if (!active) return;
-      if (djError || mediaError) {
-        const error = djError || mediaError;
-        console.error("Não foi possível carregar os dados compartilhados do presskit:", error);
-        setLoadError("Não foi possível carregar os materiais deste presskit.");
-        setLoading(false);
-        return;
-      }
-
-      setDj(djData);
-      setSharedMedia(mediaData ?? []);
-      setLoading(false);
+      if (active) setLoading(false);
     }
 
     void loadPublicPresskit();

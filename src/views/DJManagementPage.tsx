@@ -17,8 +17,7 @@ import {
 import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 import { useAuth } from "../contexts/auth";
-import { supabase } from "../integrations/supabase/client";
-import { getDJSlug } from "../lib/storage-utils";
+import { createEvent, createMedia, createShareLink as createWorkerShareLink, listDjs, loadDjDetails, saveDj as saveWorkerDj, uploadDjFile } from "../services/djWorkerService";
 
 type DjForm = {
   artist_name: string;
@@ -178,20 +177,6 @@ async function createCroppedImage(file: File, crop: ImageCrop, aspectRatio: numb
   }
 }
 
-async function uploadDjImage(bucket: "avatars" | "backgrounds", file: File, djName: string) {
-  const extension = imageExtensions.get(file.type);
-  if (!extension || file.size > maxImageSize) throw new Error("Imagem inválida.");
-
-  const path = `${getDJSlug(djName)}/${crypto.randomUUID()}.${extension}`;
-  const { error } = await supabase.storage.from(bucket).upload(path, file, {
-    cacheControl: "3600",
-    contentType: file.type,
-  });
-  if (error) throw error;
-
-  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl;
-}
-
 export default function DJManagementPage({ initialDjId }: { initialDjId?: string | null }) {
   const { user } = useAuth();
   const [djs, setDjs] = useState<DjRecord[]>([]);
@@ -234,30 +219,21 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
 
   useEffect(() => {
     let active = true;
-
     async function loadDjs() {
-      const { data, error } = await supabase
-        .from("djs")
-        .select(djSelectFields)
-        .order("created_at", { ascending: false });
-      if (!active) return;
-      if (error) {
+      try {
+        const records = await listDjs();
+        if (!active) return;
+        setDjs(records);
+        setSelectedDj(records.find((dj) => dj.id === initialDjId) ?? records[0] ?? null);
+      } catch (error) {
         console.error("Não foi possível carregar os DJs:", error);
-        setFeedback({ text: "Não foi possível carregar os DJs.", error: true });
-        setIsLoading(false);
-        return;
+        if (active) setFeedback({ text: "Não foi possível carregar os DJs.", error: true });
+      } finally {
+        if (active) setIsLoading(false);
       }
-
-      const records = data ?? [];
-      setDjs(records);
-      setSelectedDj(records.find((dj) => dj.id === initialDjId) ?? records[0] ?? null);
-      setIsLoading(false);
     }
-
     void loadDjs();
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [initialDjId]);
 
   useEffect(() => {
@@ -266,77 +242,15 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     setMedia([]);
     setShareUrl("");
     if (!selectedDj) return;
-    const djId = selectedDj.id;
-
-    async function loadDjDetails() {
-      const [eventResult, associationResult, mediaResult] = await Promise.all([
-        supabase
-          .from("admin_events")
-          .select("id, event_name, event_date, location, cache_value, status")
-          .eq("dj_id", djId)
-          .order("event_date"),
-        supabase.from("event_djs").select("event_id, fee, cache_value").eq("dj_id", djId),
-        supabase
-          .from("dj_media")
-          .select("*")
-          .eq("dj_id", djId)
-          .order("created_at", { ascending: false }),
-      ]);
-
+    void loadDjDetails(selectedDj.id).then(({ events: nextEvents, media: nextMedia }) => {
       if (!active) return;
-      const failedResult = [eventResult, associationResult, mediaResult].find(
-        (result) => result.error,
-      );
-      if (failedResult?.error) {
-        console.error("Não foi possível carregar os dados do DJ:", failedResult.error);
-        setFeedback({ text: "Não foi possível carregar a agenda e as mídias do DJ.", error: true });
-        return;
-      }
-
-      const directEvents = eventResult.data ?? [];
-      const directEventIds = new Set(directEvents.map((event) => event.id));
-      const linkedEventIds = [
-        ...new Set(
-          (associationResult.data ?? [])
-            .map((association) => association.event_id)
-            .filter((eventId) => !directEventIds.has(eventId)),
-        ),
-      ];
-      let linkedEvents: DjEvent[] = [];
-      if (linkedEventIds.length) {
-        const { data, error } = await supabase
-          .from("admin_events")
-          .select("id, event_name, event_date, location, cache_value, status")
-          .in("id", linkedEventIds)
-          .order("event_date");
-        if (error) {
-          console.error("Não foi possível carregar os eventos associados ao DJ:", error);
-          setFeedback({ text: "Não foi possível carregar a agenda do DJ.", error: true });
-          return;
-        }
-        linkedEvents = data ?? [];
-      }
-      if (!active) return;
-
-      const associationByEventId = new Map(
-        (associationResult.data ?? []).map((association) => [association.event_id, association]),
-      );
-      const combinedEvents = [...directEvents, ...linkedEvents].map((event) => {
-        const association = associationByEventId.get(event.id);
-        return {
-          ...event,
-          cache_value: event.cache_value ?? association?.cache_value ?? association?.fee ?? null,
-        };
-      });
-
-      setEvents(combinedEvents);
-      setMedia(mediaResult.data ?? []);
-    }
-
-    void loadDjDetails();
-    return () => {
-      active = false;
-    };
+      setEvents(nextEvents);
+      setMedia(nextMedia);
+    }).catch((error) => {
+      console.error("Não foi possível carregar os dados do DJ:", error);
+      if (active) setFeedback({ text: "Não foi possível carregar a agenda e as mídias do DJ.", error: true });
+    });
+    return () => { active = false; };
   }, [selectedDj]);
 
   function openCreateForm() {
@@ -431,14 +345,8 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           ? createCroppedImage(backgroundFile, backgroundCrop, backgroundAspectRatio)
           : null,
       ]);
-      const [avatarUrl, backgroundImageUrl] = await Promise.all([
-        croppedAvatar
-          ? uploadDjImage("avatars", croppedAvatar, djName)
-          : Promise.resolve(editingDjId ? (selectedDj?.avatar_url ?? null) : null),
-        croppedBackground
-          ? uploadDjImage("backgrounds", croppedBackground, djName)
-          : Promise.resolve(editingDjId ? (selectedDj?.background_image_url ?? null) : null),
-      ]);
+      const avatarUrl = editingDjId ? (selectedDj?.avatar_url ?? null) : null;
+      const backgroundImageUrl = editingDjId ? (selectedDj?.background_image_url ?? null) : null;
       const payload = {
         artist_name: form.artist_name.trim() || null,
         full_name: form.full_name.trim(),
@@ -461,18 +369,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
         avatar_url: avatarUrl,
         background_image_url: backgroundImageUrl,
       };
-      const result = editingDjId
-        ? await supabase
-            .from("djs")
-            .update(payload)
-            .eq("id", editingDjId)
-            .select(djSelectFields)
-            .single()
-        : await supabase.from("djs").insert(payload).select(djSelectFields).single();
-
-      if (result.error) throw result.error;
-
-      const savedDj = result.data;
+      const savedDj = await saveWorkerDj(editingDjId, payload);
       setDjs((current) =>
         editingDjId
           ? current.map((dj) => (dj.id === savedDj.id ? savedDj : dj))
@@ -496,7 +393,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     } catch (error) {
       console.error("Não foi possível salvar o cadastro do DJ:", error);
       setFeedback({
-        text: "Não foi possível salvar. Confira o e-mail e as permissões dos buckets de imagens.",
+        text: "Não foi possível salvar o cadastro no Worker.",
         error: true,
       });
     } finally {
@@ -510,10 +407,8 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       setFeedback({ text: "Entre na sua conta para adicionar eventos.", error: true });
       return;
     }
-
-    const { data, error } = await supabase
-      .from("admin_events")
-      .insert({
+    try {
+      const data = await createEvent({
         user_id: user.id,
         dj_id: selectedDj.id,
         event_name: eventForm.event_name.trim(),
@@ -521,68 +416,31 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
         event_date: eventForm.event_date,
         location: eventForm.location.trim() || null,
         cache_value: eventForm.fee ? Number(eventForm.fee) : null,
-      })
-      .select("id, event_name, event_date, location, cache_value, status")
-      .single();
-
-    if (error) {
+      });
+      setEvents((current) => [...current, data].sort((a, b) => a.event_date.localeCompare(b.event_date)));
+      setEventForm(emptyEventForm);
+      setFeedback({ text: "Evento adicionado à agenda.", error: false });
+    } catch (error) {
       console.error("Não foi possível adicionar o evento:", error);
       setFeedback({ text: "Não foi possível adicionar o evento à agenda.", error: true });
-      return;
     }
-
-    setEvents((current) =>
-      [...current, data].sort((a, b) => a.event_date.localeCompare(b.event_date)),
-    );
-    setEventForm(emptyEventForm);
-    setFeedback({ text: "Evento adicionado à agenda.", error: false });
   }
 
   async function uploadMedia(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file || !selectedDj) return;
-
-    const path = `${selectedDj.id}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-    const { error: uploadError } = await supabase.storage.from("dj-presskit").upload(path, file);
-    if (uploadError) {
-      console.error("Não foi possível enviar a mídia:", uploadError);
+    try {
+      const fileType = file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : "document";
+      const category = fileType === "image" ? "presskit" : fileType === "video" ? "performance" : "other";
+      const key = await uploadDjFile(selectedDj.id, file);
+      const data = await createMedia({ dj_id: selectedDj.id, file_name: file.name, file_url: key, file_type: fileType, category, file_size: file.size });
+      setMedia((current) => [data, ...current]);
+      setFeedback({ text: "Mídia adicionada ao presskit.", error: false });
+    } catch (error) {
+      console.error("Não foi possível enviar a mídia:", error);
       setFeedback({ text: "Não foi possível enviar esse arquivo.", error: true });
-      return;
     }
-
-    const { data: publicData } = supabase.storage.from("dj-presskit").getPublicUrl(path);
-    const fileType = file.type.startsWith("image/")
-      ? "image"
-      : file.type.startsWith("video/")
-        ? "video"
-        : "document";
-    const category =
-      fileType === "image" ? "presskit" : fileType === "video" ? "performance" : "other";
-    const { data, error } = await supabase
-      .from("dj_media")
-      .insert({
-        dj_id: selectedDj.id,
-        file_name: file.name,
-        file_url: publicData.publicUrl,
-        file_type: fileType,
-        category,
-        file_size: file.size,
-      })
-      .select("*")
-      .single();
-
-    if (error) {
-      console.error("Não foi possível registrar a mídia:", error);
-      setFeedback({
-        text: "Arquivo enviado, mas não foi possível registrar a mídia.",
-        error: true,
-      });
-      return;
-    }
-
-    setMedia((current) => [data, ...current]);
-    setFeedback({ text: "Mídia adicionada ao presskit.", error: false });
   }
 
   async function createShareLink() {
@@ -590,31 +448,15 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       setFeedback({ text: "Entre na sua conta para gerar um link público.", error: true });
       return;
     }
-
-    const token = crypto.randomUUID().replace(/-/g, "");
-    const expiresAt = new Date(Date.now() + 7 * 86400000).toISOString();
-    const tokenHash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
-    const passwordHash = Array.from(new Uint8Array(tokenHash), (byte) =>
-      byte.toString(16).padStart(2, "0"),
-    ).join("");
-    const { error } = await supabase.from("shared_media_links").insert({
-      dj_id: selectedDj.id,
-      user_id: user.id,
-      share_token: token,
-      expires_at: expiresAt,
-      duration_days: 7,
-      password_hash: passwordHash,
-    });
-
-    if (error) {
+    try {
+      const result = await createWorkerShareLink(selectedDj.id);
+      setShareUrl(`${window.location.origin}/presskit/${result.share_token}`);
+      setCopied(false);
+      setFeedback({ text: "Link público gerado e válido por 7 dias.", error: false });
+    } catch (error) {
       console.error("Não foi possível gerar o link do presskit:", error);
       setFeedback({ text: "Não foi possível gerar o link público.", error: true });
-      return;
     }
-
-    setShareUrl(`${window.location.origin}/presskit/${token}`);
-    setCopied(false);
-    setFeedback({ text: "Link público gerado e válido por 7 dias.", error: false });
   }
 
   async function copyShareLink() {

@@ -15,12 +15,10 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "../contexts/auth";
-import { supabase } from "../integrations/supabase/client";
 import type { Tables } from "../integrations/supabase/types";
 import {
   appWorkerResource,
   createAppResource,
-  isWorkerAppEnabled,
   listAppResources,
 } from "../features/app/lib/workerApi";
 
@@ -68,40 +66,19 @@ export default function ProjectsPage() {
         return;
       }
 
-      if (isWorkerAppEnabled("projects")) {
-        try {
-          const result = await listAppResources<Project>(
-            appWorkerResource("projects"),
-            { order: "updated_at", direction: "desc" },
-          );
-          if (!active) return;
-          setProjects(result.data);
-          setIsLoading(false);
-          return;
-        } catch (error) {
-          console.error("Não foi possível carregar os projetos pelo Worker:", error);
-          setLoadError("Não foi possível carregar os projetos no Worker. Verifique o deploy.");
-          setIsLoading(false);
-          return;
-        }
-      }
-
-      const { data, error } = await supabase
-        .from("user_projects")
-        .select("id, title, theme, progress, status, updated_at, shared_with_admin")
-        .eq("user_id", user.id)
-        .order("updated_at", { ascending: false });
-
-      if (!active) return;
-      if (error) {
-        console.error("Não foi possível carregar os projetos:", error);
-        setLoadError("Não foi possível carregar os projetos. Tente novamente.");
+      try {
+        const result = await listAppResources<Project>(
+          appWorkerResource("projects"),
+          { order: "updated_at", direction: "desc" },
+        );
+        if (!active) return;
+        setProjects(result.data);
         setIsLoading(false);
-        return;
+      } catch (error) {
+        console.error("Não foi possível carregar os projetos pelo Worker:", error);
+        setLoadError("Não foi possível carregar os projetos no Worker. Verifique o deploy.");
+        setIsLoading(false);
       }
-
-      setProjects(data ?? []);
-      setIsLoading(false);
     }
 
     void loadProjects();
@@ -130,45 +107,23 @@ export default function ProjectsPage() {
       return;
     }
 
-    if (isWorkerAppEnabled("projects")) {
-      try {
-        const data = await createAppResource<Project>(
-          appWorkerResource("projects"),
-          {
-            title: projectForm.title.trim(),
-            theme: projectForm.theme.trim(),
-            description: projectForm.description.trim() || null,
-          },
-        );
-        setProjects((current) => [data, ...current]);
-        setProjectForm({ title: "", theme: "", description: "" });
-        setIsFormOpen(false);
-        setActionError("");
-        return;
-      } catch (error) {
-        console.error("Não foi possível criar o projeto no Worker:", error);
-        setActionError("Não foi possível criar o projeto no Worker.");
-        return;
-      }
+    try {
+      const data = await createAppResource<Project>(
+        appWorkerResource("projects"),
+        {
+          title: projectForm.title.trim(),
+          theme: projectForm.theme.trim(),
+          description: projectForm.description.trim() || null,
+        },
+      );
+      setProjects((current) => [data, ...current]);
+      setProjectForm({ title: "", theme: "", description: "" });
+      setIsFormOpen(false);
+      setActionError("");
+    } catch (error) {
+      console.error("Não foi possível criar o projeto no Worker:", error);
+      setActionError("Não foi possível criar o projeto no Worker.");
     }
-
-    const { data, error } = await supabase.from("user_projects").insert({
-      user_id: user.id,
-      title: projectForm.title.trim(),
-      theme: projectForm.theme.trim(),
-      description: projectForm.description.trim() || null,
-    }).select("id, title, theme, progress, status, updated_at, shared_with_admin").single();
-
-    if (error) {
-      console.error("Não foi possível criar o projeto:", error);
-      setActionError("Não foi possível criar o projeto.");
-      return;
-    }
-
-    setProjects((current) => [data, ...current]);
-    setProjectForm({ title: "", theme: "", description: "" });
-    setIsFormOpen(false);
-    setActionError("");
   }
 
   if (isLoading) {
