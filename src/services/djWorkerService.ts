@@ -1,5 +1,9 @@
-import { artistWorkerAssetUrl, artistWorkerRequest } from "../features/artists/lib/workerApi";
+import { artistWorkerRequest } from "../features/artists/lib/workerApi";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
+
+const R2_PUBLIC_URL = (
+  import.meta.env.VITE_R2_PUBLIC_URL?.trim() || "https://u.sejaunk.app"
+).replace(/\/+$/, "");
 
 type WorkerCollection<T> = { data: T[]; limit: number; offset: number };
 type RawDj = Record<string, unknown>;
@@ -117,7 +121,7 @@ export async function uploadDjProfileImage(
   form.set("key", key);
   form.set("file", file, file.name);
   await artistWorkerRequest("/api/app/files/dj-presskit", { method: "POST", body: form });
-  return artistWorkerAssetUrl(`/api/app/public/dj-profile?key=${encodeURIComponent(key)}`);
+  return `${R2_PUBLIC_URL}/${key}`;
 }
 
 export async function createMedia(payload: Record<string, unknown>): Promise<DjMedia> {

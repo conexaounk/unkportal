@@ -3,7 +3,7 @@
  * Falls back to chunked upload or error message if compression not possible
  */
 
-const MAX_OUTPUT_SIZE_MB = 50; // Target max size in MB (Supabase limit)
+const MAX_OUTPUT_SIZE_MB = 50; // Limite de upload do Worker/R2
 const TARGET_WIDTH = 1280; // 720p width
 const TARGET_HEIGHT = 720;
 const TARGET_BITRATE = 1500000; // 1.5 Mbps

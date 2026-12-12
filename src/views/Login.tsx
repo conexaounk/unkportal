@@ -16,7 +16,7 @@ import {
 import { Slider } from '@/components/ui/slider';
 import { Spinner } from '@/components/ui/spinner';
 import { useAuth } from '@/contexts/auth';
-import { getActiveAudioConfig } from '@/services/audioConfigService';
+import { getActiveAudioConfig, resolveAudioPreview } from '@/services/audioConfigService';
 
 const LOGO_URL = '/ua.branco.png';
 const VINYL_URL = '/vinill.png';
@@ -213,29 +213,36 @@ export default function Login() {
   /* Config do áudio */
   useEffect(() => {
     let alive = true;
-    getActiveAudioConfig()
-      .then((config) => {
-        if (!alive) return;
-        setAudioConfig(
-          config
-            ? {
-                song_name: config.song_name,
-                composer: config.composer,
-                audio_url: config.audio_url,
-                audio_duration: config.audio_duration,
-                trim_start: config.trim_start,
-                trim_end: config.trim_end,
-                volume: config.volume,
-              }
-            : null,
-        );
-        if (config?.volume != null) {
+    let previewUrl: string | null = null;
+    void getActiveAudioConfig()
+      .then(async (config) => {
+        if (!config) {
+          if (alive) setAudioConfig(null);
+          return;
+        }
+        const resolvedUrl = await resolveAudioPreview(config.audio_url);
+        if (!alive) {
+          if (resolvedUrl.startsWith('blob:')) URL.revokeObjectURL(resolvedUrl);
+          return;
+        }
+        previewUrl = resolvedUrl.startsWith('blob:') ? resolvedUrl : null;
+        setAudioConfig({
+          song_name: config.song_name,
+          composer: config.composer,
+          audio_url: resolvedUrl,
+          audio_duration: config.audio_duration,
+          trim_start: config.trim_start,
+          trim_end: config.trim_end,
+          volume: config.volume,
+        });
+        if (config.volume != null) {
           setVolume(Math.round(Math.max(0, Math.min(1, config.volume)) * 100));
         }
       })
       .catch(() => alive && setAudioConfig(null));
     return () => {
       alive = false;
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, []);
 

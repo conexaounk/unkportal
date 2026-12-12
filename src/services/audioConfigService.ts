@@ -5,6 +5,7 @@ export interface AudioConfig {
   profile_id?: string | null;
   song_name: string;
   composer: string;
+  /** Chave persistente no R2, normalmente login-audio/...; mantemos o nome por compatibilidade com D1. */
   audio_url: string;
   audio_duration?: number | null;
   trim_start?: number | null;
@@ -111,21 +112,40 @@ export async function uploadAudioFile(file: File, fileName: string): Promise<str
     const form = new FormData();
     form.set("key", key);
     form.set("file", file);
-    await artistWorkerRequest<{ key: string }>("/api/app/files/login-audio", {
+    const uploaded = await artistWorkerRequest<{ key: string }>("/api/app/files/login-audio", {
       method: "POST",
       body: form,
     });
-    const blob = await artistWorkerBlobRequest(
-      `/api/app/files/login-audio?key=${encodeURIComponent(key)}`,
-    );
-    return URL.createObjectURL(blob);
+    return uploaded.key;
   } catch (error) {
     console.error("Erro ao upload de áudio:", error);
     return null;
   }
 }
 
-export async function deleteAudioFile(audioUrl: string): Promise<boolean> {
-  // URLs do áudio são Blob URLs no navegador; o Worker mantém a remoção protegida por key.
-  return audioUrl.startsWith("blob:") ? false : false;
+export async function resolveAudioPreview(audioKey: string): Promise<string> {
+  if (audioKey.startsWith("blob:")) return audioKey;
+  if (!audioKey.startsWith("login-audio/")) {
+    throw new Error("A configuração de áudio não possui uma chave R2 válida.");
+  }
+  const blob = await artistWorkerBlobRequest(
+    `/api/app/files/login-audio?key=${encodeURIComponent(audioKey)}`,
+  );
+  return URL.createObjectURL(blob);
+}
+
+export async function deleteAudioFile(audioKey: string): Promise<boolean> {
+  if (!audioKey || audioKey.startsWith("blob:") || !audioKey.startsWith("login-audio/")) {
+    return false;
+  }
+  try {
+    await artistWorkerRequest(
+      `/api/app/files/login-audio?key=${encodeURIComponent(audioKey)}`,
+      { method: "DELETE" },
+    );
+    return true;
+  } catch (error) {
+    console.error("Erro ao excluir arquivo de áudio:", error);
+    return false;
+  }
 }

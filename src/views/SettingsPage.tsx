@@ -1,5 +1,5 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Building2, Check, Music2, Plus, UserRound, Upload } from "lucide-react";
+import { Building2, Check, Music2, Plus, Trash2, UserRound, Upload } from "lucide-react";
 import { useAuth } from "../contexts/auth";
 import { artistWorkerRequest } from "../features/artists/lib/workerApi";
 import type { Tables } from "../integrations/supabase/types";
@@ -7,7 +7,10 @@ import { Input } from "../components/ui/input";
 import { Textarea } from "../components/ui/textarea";
 import {
   activateAudioConfig,
+  deleteAudioConfig,
+  deleteAudioFile,
   getAllAudioConfigs,
+  resolveAudioPreview,
   saveAudioConfig,
   uploadAudioFile,
   type AudioConfig,
@@ -116,6 +119,7 @@ export default function SettingsPage() {
   const [profileForm, setProfileForm] = useState<Omit<ProfileForm, "id">>(emptyProfile);
   const [audioConfigs, setAudioConfigs] = useState<AudioConfig[]>([]);
   const [audioDraft, setAudioDraft] = useState<AudioConfig>(blankAudio);
+  const [audioPreviewUrl, setAudioPreviewUrl] = useState<string | null>(null);
   const [editingAudioId, setEditingAudioId] = useState<string | null>(null);
   const [audioEditorOpen, setAudioEditorOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -124,6 +128,31 @@ export default function SettingsPage() {
   const [isUploading, setIsUploading] = useState(false);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+
+  useEffect(() => {
+    let active = true;
+    let objectUrl: string | null = null;
+    if (!audioDraft.audio_url) {
+      setAudioPreviewUrl(null);
+      return;
+    }
+    void resolveAudioPreview(audioDraft.audio_url)
+      .then((url) => {
+        if (!active) {
+          if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+          return;
+        }
+        objectUrl = url.startsWith("blob:") ? url : null;
+        setAudioPreviewUrl(url);
+      })
+      .catch(() => {
+        if (active) setAudioPreviewUrl(null);
+      });
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [audioDraft.audio_url]);
 
   useEffect(() => {
     let active = true;
@@ -306,12 +335,12 @@ export default function SettingsPage() {
       return;
     }
     setIsUploading(true);
-    const url = await uploadAudioFile(file, file.name);
-    if (url) {
-      setAudioDraft((current) => ({ ...current, audio_url: url }));
+    const key = await uploadAudioFile(file, file.name);
+    if (key) {
+      setAudioDraft((current) => ({ ...current, audio_url: key }));
       setFeedback("Áudio enviado. Salve a configuração para aplicar.");
     } else {
-      setFeedback("Não foi possível enviar o áudio. Confira as permissões do bucket login-music.");
+      setFeedback("Não foi possível enviar o áudio. Confira as permissões do bucket R2 de áudio.");
     }
     setIsUploading(false);
     event.target.value = "";
@@ -351,6 +380,19 @@ export default function SettingsPage() {
     }
     setAudioConfigs(await getAllAudioConfigs());
     setFeedback("Áudio do login atualizado.");
+  }
+
+  async function removeAudio(config: AudioConfig) {
+    if (!config.id || config.is_active) return;
+    setFeedback("");
+    const deleted = await deleteAudioConfig(config.id);
+    if (!deleted) {
+      setFeedback("Não foi possível excluir a configuração de áudio.");
+      return;
+    }
+    if (config.audio_url) await deleteAudioFile(config.audio_url);
+    setAudioConfigs(await getAllAudioConfigs());
+    setFeedback("Áudio excluído.");
   }
 
   if (isLoading)
@@ -698,12 +740,21 @@ export default function SettingsPage() {
                       Editar
                     </button>
                     {!config.is_active && (
-                      <button
-                        className="settings-secondary"
-                        onClick={() => void setActiveAudio(config.id!)}
-                      >
-                        Ativar
-                      </button>
+                      <>
+                        <button
+                          className="settings-secondary"
+                          onClick={() => void setActiveAudio(config.id!)}
+                        >
+                          Ativar
+                        </button>
+                        <button
+                          className="settings-secondary"
+                          onClick={() => void removeAudio(config)}
+                          aria-label={`Excluir ${config.song_name || "faixa"}`}
+                        >
+                          <Trash2 size={15} />
+                        </button>
+                      </>
                     )}
                   </div>
                 </article>
@@ -719,7 +770,7 @@ export default function SettingsPage() {
               <div className="settings-card-heading">
                 <div>
                   <h3>{editingAudioId ? "Editar faixa" : "Nova faixa"}</h3>
-                  <p>O arquivo enviado precisa estar acessível pelo bucket login-music.</p>
+                  <p>O arquivo enviado é armazenado no bucket R2 de áudio de login.</p>
                 </div>
                 <button
                   type="button"
@@ -747,10 +798,10 @@ export default function SettingsPage() {
                     }
                   />
                 </SettingsField>
-                <SettingsField label="URL do áudio">
+                <SettingsField label="Chave do arquivo R2">
                   <Input
                     required
-                    type="url"
+                    type="text"
                     value={audioDraft.audio_url}
                     onChange={(event) =>
                       setAudioDraft((current) => ({ ...current, audio_url: event.target.value }))
@@ -830,8 +881,8 @@ export default function SettingsPage() {
                   </span>
                 </SettingsField>
               </div>
-              {audioDraft.audio_url && (
-                <audio className="audio-preview" controls src={audioDraft.audio_url} />
+              {audioPreviewUrl && (
+                <audio className="audio-preview" controls src={audioPreviewUrl} />
               )}
               <div className="audio-editor-footer">
                 <label className="audio-active-toggle">
