@@ -1,4 +1,4 @@
-import { artistWorkerRequest } from "../features/artists/lib/workerApi";
+import { artistWorkerBlobRequest, artistWorkerRequest } from "../features/artists/lib/workerApi";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 
 const R2_PUBLIC_URL = (
@@ -127,6 +127,23 @@ export async function uploadDjProfileImage(
 export async function createMedia(payload: Record<string, unknown>): Promise<DjMedia> {
   const result = await artistWorkerRequest<Record<string, unknown>>("/api/app/dj-media", { method: "POST", body: JSON.stringify(payload) });
   return mapMedia(result);
+}
+
+export async function getDjMediaPreviewUrl(djId: string, fileKey: string): Promise<string> {
+  if (fileKey.startsWith("blob:") || fileKey.startsWith("http://") || fileKey.startsWith("https://")) {
+    return fileKey;
+  }
+  const blob = await artistWorkerBlobRequest(
+    `/api/app/dj-media/file?dj_id=${encodeURIComponent(djId)}&key=${encodeURIComponent(fileKey)}`,
+  );
+  return URL.createObjectURL(blob);
+}
+
+export async function deleteMedia(mediaId: string): Promise<boolean> {
+  await artistWorkerRequest(`/api/app/dj-media/${encodeURIComponent(mediaId)}`, {
+    method: "DELETE",
+  });
+  return true;
 }
 
 export async function createShareLink(djId: string): Promise<{ share_token: string; expires_at: string }> {

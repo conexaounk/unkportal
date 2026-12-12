@@ -11,13 +11,14 @@ import {
   Plus,
   Search,
   Share2,
+  Trash2,
   Upload,
   X,
 } from "lucide-react";
 import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 import { useAuth } from "../contexts/auth";
-import { createEvent, createMedia, createShareLink as createWorkerShareLink, listDjs, loadDjDetails, saveDj as saveWorkerDj, uploadDjFile, uploadDjProfileImage } from "../services/djWorkerService";
+import { createEvent, createMedia, createShareLink as createWorkerShareLink, deleteMedia, getDjMediaPreviewUrl, listDjs, loadDjDetails, saveDj as saveWorkerDj, uploadDjFile, uploadDjProfileImage } from "../services/djWorkerService";
 
 type DjForm = {
   artist_name: string;
@@ -197,6 +198,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
   const [isSavingDj, setIsSavingDj] = useState(false);
   const [events, setEvents] = useState<DjEvent[]>([]);
   const [media, setMedia] = useState<DjMedia[]>([]);
+  const [mediaPreviewUrls, setMediaPreviewUrls] = useState<Record<string, string>>({});
   const [eventForm, setEventForm] = useState(emptyEventForm);
   const [shareUrl, setShareUrl] = useState("");
   const [copied, setCopied] = useState(false);
@@ -252,6 +254,39 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     });
     return () => { active = false; };
   }, [selectedDj]);
+
+  useEffect(() => {
+    let active = true;
+    const createdUrls: string[] = [];
+    setMediaPreviewUrls({});
+    if (!selectedDj || !media.length) return;
+    void Promise.all(
+      media.map(async (item) => {
+        try {
+          const url = await getDjMediaPreviewUrl(selectedDj.id, item.file_url);
+          if (url.startsWith("blob:")) createdUrls.push(url);
+          return [item.id, url] as const;
+        } catch (error) {
+          console.error("Não foi possível carregar a prévia da mídia:", error);
+          return null;
+        }
+      }),
+    ).then((entries) => {
+      if (!active) {
+        createdUrls.forEach((url) => URL.revokeObjectURL(url));
+        return;
+      }
+      setMediaPreviewUrls(
+        Object.fromEntries(
+          entries.filter((entry): entry is readonly [string, string] => Boolean(entry)),
+        ),
+      );
+    });
+    return () => {
+      active = false;
+      createdUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [media, selectedDj]);
 
   function openCreateForm() {
     setEditingDjId(null);
@@ -452,6 +487,19 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     } catch (error) {
       console.error("Não foi possível enviar a mídia:", error);
       setFeedback({ text: "Não foi possível enviar esse arquivo.", error: true });
+    }
+  }
+
+  async function removeMedia(item: DjMedia) {
+    if (!selectedDj) return;
+    if (!window.confirm(`Excluir o arquivo ${item.file_name}?`)) return;
+    try {
+      await deleteMedia(item.id);
+      setMedia((current) => current.filter((mediaItem) => mediaItem.id !== item.id));
+      setFeedback({ text: "Mídia excluída do D1 e do R2.", error: false });
+    } catch (error) {
+      console.error("Não foi possível excluir a mídia:", error);
+      setFeedback({ text: "Não foi possível excluir essa mídia.", error: true });
     }
   }
 
@@ -828,11 +876,17 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                         className="unk-liquid-tile overflow-hidden rounded-2xl"
                       >
                         {item.file_type === "image" ? (
-                          <img
-                            src={item.file_url}
-                            alt={item.file_name}
-                            className="h-32 w-full object-cover"
-                          />
+                          mediaPreviewUrls[item.id] ? (
+                            <img
+                              src={mediaPreviewUrls[item.id]}
+                              alt={item.file_name}
+                              className="h-32 w-full object-cover"
+                            />
+                          ) : (
+                            <div className="flex h-32 w-full items-center justify-center bg-white/[0.04] text-zinc-300">
+                              <ImageIcon size={26} />
+                            </div>
+                          )
                         ) : (
                           <div className="flex h-32 w-full items-center justify-center bg-white/[0.04] text-zinc-300">
                             <FileText size={26} />
@@ -845,6 +899,25 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                           <span className="mt-0.5 block text-[11px] capitalize text-zinc-400">
                             {item.category}
                           </span>
+                          <div className="mt-3 flex items-center gap-2">
+                            {mediaPreviewUrls[item.id] && (
+                              <a
+                                href={mediaPreviewUrls[item.id]}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-[11px] font-semibold text-white underline"
+                              >
+                                Abrir
+                              </a>
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => void removeMedia(item)}
+                              className="ml-auto inline-flex items-center gap-1 text-[11px] font-semibold text-red-300 hover:text-red-200"
+                            >
+                              <Trash2 size={13} /> Excluir
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
