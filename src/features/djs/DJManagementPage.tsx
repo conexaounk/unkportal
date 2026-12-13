@@ -409,7 +409,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       )}
 
       {/* Faixa de seleção do roster */}
-      <section className="unk-liquid-glass rounded-[26px] p-4 sm:p-5">
+      <section className="rounded-[26px] p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <strong className="text-sm font-bold text-white">{djs.length} talentos</strong>
@@ -436,7 +436,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           </p>
         ) : (
           <div
-            className="mt-4 flex items-stretch gap-2.5 overflow-x-auto pb-1"
+            className="mt-4 flex flex-wrap items-stretch gap-2.5"
             role="group"
             aria-label="Selecionar DJ"
           >
@@ -451,7 +451,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                     setSelectedDj(dj);
                     setTab("overview");
                   }}
-                  className={`flex w-[98px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border px-2.5 py-3 text-center transition ${
+                  className={`flex w-[98px] flex-col items-center justify-center gap-2 rounded-2xl border px-2.5 py-3 text-center transition ${
                     isSelected
                       ? "border-white/30 bg-white/[0.12] text-white shadow-md"
                       : "border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:bg-white/[0.06] hover:text-zinc-100"
