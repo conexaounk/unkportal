@@ -1,6 +1,6 @@
 ## UNK Portal migration
 - Non-artist migrated screens live in `src/views/` and are mounted by thin route files in `src/routes/`; all routes use `ssr: false` because the original code reads browser APIs during render.
-- Use TanStack Router APIs directly for typed links, navigation, route params, and search params.
+- Use a API do TanStack Router diretamente (Link, useNavigate, Route.useParams(), redirect). window.location só serve para montar URLs absolutas de compartilhamento.
 - The database is the user's own Supabase project (UNK Music); its existing schema is the source of truth, so no migrations were replayed.
 
 ## Artist management

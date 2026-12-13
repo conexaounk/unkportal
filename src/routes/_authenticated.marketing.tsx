@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CreativeHub } from "@/features/artists/sections/CreativeHub";
 
-export const Route = createFileRoute("/marketing")({
+export const Route = createFileRoute("/_authenticated/marketing")({
   ssr: false,
   head: () => ({
     meta: [

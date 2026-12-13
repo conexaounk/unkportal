@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ArtistsBoard } from "@/features/artists/sections/ArtistsBoard";
 
-export const Route = createFileRoute("/admin/artistas/")({
+export const Route = createFileRoute("/_authenticated/admin/artistas/")({
   head: () => ({ meta: [{"title": "UNK Portal — Jornada dos artistas"}, {"name": "description", "content": "Lista e acompanhamento dos projetos artísticos da equipe UNK."}, {"property": "og:title", "content": "UNK Portal — Jornada dos artistas"}, {"property": "og:description", "content": "Lista e acompanhamento dos projetos artísticos da equipe UNK."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   ssr: false,
   pendingComponent: () => <p className="p-6 text-muted-foreground">Carregando artistas...</p>,

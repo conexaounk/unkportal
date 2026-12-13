@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ContentSection } from "@/features/artists/sections/ContentSection";
 import { Button } from "@/components/ui/button";
 
-export const Route = createFileRoute("/admin/artistas/$intakeId/conteudo")({
+export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/conteudo")({
   ssr: false,
   head: () => ({ meta: [{"title": "UNK Portal — Conteúdo do artista"}, {"name": "description", "content": "Planejamento de redes sociais do projeto artístico."}, {"property": "og:title", "content": "UNK Portal — Conteúdo do artista"}, {"property": "og:description", "content": "Planejamento de redes sociais do projeto artístico."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   pendingComponent: () => <p className="text-muted-foreground">Carregando conteúdos…</p>,

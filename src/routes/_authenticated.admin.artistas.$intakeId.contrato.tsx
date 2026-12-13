@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { ContractSection } from "@/features/artists/sections/ContractSection";
 
-export const Route = createFileRoute("/admin/artistas/$intakeId/contrato")({
+export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/contrato")({
   head: () => ({
     meta: [
       { title: "UNK Portal — Contrato e acesso do artista" },

@@ -16,7 +16,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
-import { useNavigate } from "@tanstack/react-router";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useAuth } from "../contexts/auth";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
@@ -34,11 +34,6 @@ type DashboardMember = {
   id: string;
   name: string;
   avatarUrl: string | null;
-};
-
-type DashboardPageProps = {
-  onNavigate: (page: string) => void;
-  onOpenDj: (djId: string) => void;
 };
 
 function localDateKey(date: Date) {
@@ -151,30 +146,18 @@ function buildMonthCalendar(reference: Date) {
   return { monthLabel, cells };
 }
 
-function ProfileAvatarButton({
-  member,
-  onClick,
-  size = "md",
-}: {
-  member: DashboardMember;
-  onClick: (id: string) => void;
-  size?: "sm" | "md";
-}) {
+function ProfileAvatar({ member, size = "md" }: { member: DashboardMember; size?: "sm" | "md" }) {
   const dimensions = size === "sm" ? "h-8 w-8 text-[10px]" : "h-10 w-10 text-xs";
   return (
-    <button
-      type="button"
-      title={`Abrir perfil de ${member.name}`}
-      aria-label={`Abrir perfil de ${member.name}`}
-      onClick={() => onClick(member.id)}
-      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-zinc-950 bg-zinc-800 font-bold text-white shadow-md transition hover:z-20 hover:scale-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${dimensions}`}
+    <span
+      className={`flex shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-zinc-950 bg-zinc-800 font-bold text-white shadow-md transition hover:z-20 hover:scale-110 ${dimensions}`}
     >
       {member.avatarUrl ? (
         <img src={member.avatarUrl} alt={member.name} className="h-full w-full object-cover" />
       ) : (
         initials(member.name)
       )}
-    </button>
+    </span>
   );
 }
 
@@ -332,9 +315,10 @@ function TopSummaryCard({
   title,
   subtitle,
   actionLabel,
+  actionTo,
   onAction,
   members,
-  onMemberClick,
+  memberTo,
   paymentItems,
   showAllPayments,
 }: {
@@ -345,9 +329,10 @@ function TopSummaryCard({
   title: string;
   subtitle: string;
   actionLabel: string;
-  onAction: () => void;
+  actionTo?: LinkProps["to"];
+  onAction?: () => void;
   members?: DashboardMember[];
-  onMemberClick?: (id: string) => void;
+  memberTo?: (id: string) => ReactNode;
   paymentItems?: DashboardPayment[];
   showAllPayments?: boolean;
 }) {
@@ -357,14 +342,24 @@ function TopSummaryCard({
       notch={{ width: 118, height: 44 }}
       className="h-[205px] transition-transform duration-200 hover:-translate-y-0.5 lg:h-[220px]"
       notchContent={
-        <button
-          type="button"
-          onClick={onAction}
-          className="flex h-full w-full items-center justify-center gap-1 rounded-full bg-zinc-100 px-3 text-[11px] font-bold text-zinc-950 shadow-md transition hover:bg-white"
-        >
-          <span>{actionLabel}</span>
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </button>
+        actionTo ? (
+          <Link
+            to={actionTo}
+            className="flex h-full w-full items-center justify-center gap-1 rounded-full bg-zinc-100 px-3 text-[11px] font-bold text-zinc-950 shadow-md transition hover:bg-white"
+          >
+            <span>{actionLabel}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </Link>
+        ) : (
+          <button
+            type="button"
+            onClick={onAction}
+            className="flex h-full w-full items-center justify-center gap-1 rounded-full bg-zinc-100 px-3 text-[11px] font-bold text-zinc-950 shadow-md transition hover:bg-white"
+          >
+            <span>{actionLabel}</span>
+            <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        )
       }
     >
       <div className="relative flex h-full flex-col justify-between p-5">
@@ -377,13 +372,11 @@ function TopSummaryCard({
           </span>
         </div>
 
-        {members && onMemberClick ? (
+        {members && memberTo ? (
           <div className="my-1 flex items-center gap-1.5 overflow-x-auto py-0.5">
             {members.length > 0 ? (
               <div className="flex items-center -space-x-2">
-                {members.slice(0, 7).map((member) => (
-                  <ProfileAvatarButton key={member.id} member={member} onClick={onMemberClick} />
-                ))}
+                {members.slice(0, 7).map((member) => memberTo(member.id))}
                 {members.length > 7 && (
                   <span className="flex h-10 w-10 items-center justify-center rounded-full border-2 border-zinc-950 bg-zinc-800 text-[11px] font-bold text-zinc-200">
                     +{members.length - 7}
@@ -558,9 +551,8 @@ function AgendaFeaturedCompositeCard({
   );
 }
 
-export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPageProps) {
+export default function DashboardPage() {
   const { user, signOut } = useAuth();
-  const navigate = useNavigate();
   const [djs, setDjs] = useState<DashboardDj[]>([]);
   const [artists, setArtists] = useState<DashboardArtist[]>([]);
   const [tasks, setTasks] = useState<DashboardTask[]>([]);
@@ -950,13 +942,27 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
               djs.length ? djs.slice(0, 2).map(getDjName).join(" · ") : "Nenhum DJ cadastrado"
             }
             actionLabel="Detalhes"
-            onAction={() => onNavigate("DJs")}
+            actionTo="/djs"
             members={djs.map((dj) => ({
               id: dj.id,
               name: getDjName(dj),
               avatarUrl: dj.avatar_url,
             }))}
-            onMemberClick={onOpenDj}
+            memberTo={(id) => {
+              const member = djs.find((dj) => dj.id === id)!;
+              return (
+                <Link
+                  key={id}
+                  to="/djs/$djId"
+                  params={{ djId: id }}
+                  title={`Abrir perfil de ${getDjName(member)}`}
+                  aria-label={`Abrir perfil de ${getDjName(member)}`}
+                  className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  <ProfileAvatar member={{ id, name: getDjName(member), avatarUrl: member.avatar_url }} />
+                </Link>
+              );
+            }}
           />
 
           <TopSummaryCard
@@ -974,18 +980,27 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                 : "Nenhum artista acompanhado"
             }
             actionLabel="Detalhes"
-            onAction={() => onNavigate("Artistas")}
+            actionTo="/admin/artistas"
             members={artists.map((artist) => ({
               id: artist.id,
               name: artist.artist_name,
               avatarUrl: artist.avatar_url,
             }))}
-            onMemberClick={(id) =>
-              void navigate({
-                to: "/admin/artistas/$intakeId",
-                params: { intakeId: id },
-              })
-            }
+            memberTo={(id) => {
+              const artist = artists.find((item) => item.id === id)!;
+              return (
+                <Link
+                  key={id}
+                  to="/admin/artistas/$intakeId"
+                  params={{ intakeId: id }}
+                  title={`Abrir perfil de ${artist.artist_name}`}
+                  aria-label={`Abrir perfil de ${artist.artist_name}`}
+                  className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                >
+                  <ProfileAvatar member={{ id, name: artist.artist_name, avatarUrl: artist.avatar_url }} />
+                </Link>
+              );
+            }}
           />
 
           <TopSummaryCard
@@ -1023,14 +1038,13 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                     </h2>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onNavigate("Agenda")}
+                  <Link
+                    to="/agenda"
                     className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-zinc-100 backdrop-blur-md transition hover:bg-white/[0.12]"
                   >
                     Abrir agenda
                     <ArrowUpRight className="h-3.5 w-3.5" />
-                  </button>
+                  </Link>
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -1185,15 +1199,14 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                   <Sparkles className="h-4 w-4" />
                 </button>
 
-                <button
-                  type="button"
+                <Link
+                  to="/agenda"
                   title="Abrir agenda completa"
                   aria-label="Abrir agenda completa"
-                  onClick={() => onNavigate("Agenda")}
                   className="text-zinc-700 transition hover:scale-110 hover:text-zinc-950"
                 >
                   <ArrowUpRight className="h-4 w-4" />
-                </button>
+                </Link>
               </>
             }
           />
@@ -1201,15 +1214,14 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
           {/* Card direito: Agenda de eventos + Calendário */}
           <section className="relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] p-5 lg:col-span-1 lg:min-h-[450px]">
             {/* Botão circular + no canto superior direito */}
-            <button
-              type="button"
+            <Link
+              to="/agenda"
               title="Abrir agenda de eventos"
               aria-label="Abrir agenda de eventos"
-              onClick={() => onNavigate("Agenda")}
               className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-zinc-100 text-zinc-950 shadow-lg transition hover:scale-105 hover:bg-white"
             >
               <Plus className="h-5 w-5" strokeWidth={2.4} />
-            </button>
+            </Link>
 
             <div>
               <p className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
@@ -1241,10 +1253,9 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                       : undefined;
 
                     return (
-                      <button
+                      <Link
                         key={cell.key}
-                        type="button"
-                        onClick={() => onNavigate("Agenda")}
+                        to="/agenda"
                         title={tooltip}
                         className={`relative flex h-7 items-center justify-center rounded-lg text-[11px] font-medium transition ${
                           cell.isToday
@@ -1262,7 +1273,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                             }`}
                           />
                         )}
-                      </button>
+                      </Link>
                     );
                   })}
                 </div>
@@ -1286,23 +1297,29 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                 )}
                 <div className="mt-2 flex items-center -space-x-2">
                   {djs.slice(0, 3).map((dj) => (
-                    <ProfileAvatarButton
+                    <Link
                       key={dj.id}
-                      size="sm"
-                      member={{
-                        id: dj.id,
-                        name: getDjName(dj),
-                        avatarUrl: dj.avatar_url,
-                      }}
-                      onClick={onOpenDj}
-                    />
+                      to="/djs/$djId"
+                      params={{ djId: dj.id }}
+                      title={`Abrir perfil de ${getDjName(dj)}`}
+                      aria-label={`Abrir perfil de ${getDjName(dj)}`}
+                      className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                    >
+                      <ProfileAvatar
+                        size="sm"
+                        member={{
+                          id: dj.id,
+                          name: getDjName(dj),
+                          avatarUrl: dj.avatar_url,
+                        }}
+                      />
+                    </Link>
                   ))}
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => onNavigate("Agenda")}
+              <Link
+                to="/agenda"
                 aria-label="Abrir agenda completa de eventos"
                 className="relative h-24 w-36 shrink-0 text-left transition hover:scale-105"
               >
@@ -1343,7 +1360,7 @@ export default function DashboardPage({ onNavigate, onOpenDj }: DashboardPagePro
                       </div>
                     );
                   })}
-              </button>
+              </Link>
             </div>
           </section>
         </main>

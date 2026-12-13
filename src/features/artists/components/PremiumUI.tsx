@@ -14,7 +14,7 @@ import "../artistic-premium.css";
 export function PageHeader({
   title,
   subtitle,
-  back = "/dashboard",
+  back = "/",
 }: {
   title: string;
   subtitle?: string;

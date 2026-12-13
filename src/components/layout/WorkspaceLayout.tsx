@@ -1,7 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, LogOut, Search, Settings } from "lucide-react";
 import { toast } from "sonner";
-import { navItems, workspaceItems } from "../../data/workspaceData";
+import { navItems, settingsItem, workspaceItems } from "../../data/workspaceData";
 import { useAuth } from "../../contexts/auth";
 import { artistWorkerRequest } from "../../features/artists/lib/workerApi";
 
@@ -13,20 +14,20 @@ type SidebarProfile = {
   role: string | null;
 };
 
-const mobileNavItems = [
-  ...navItems,
-  ...workspaceItems,
-  { label: "Configurações", icon: Settings, iconColor: "#a1a1aa" },
-];
+const mobileNavItems = [...navItems, ...workspaceItems, settingsItem];
 
 type WorkspaceLayoutProps = {
-  activeNav: string;
-  onNavigate: (page: string) => void;
   children: ReactNode;
 };
 
-export default function WorkspaceLayout({ activeNav, onNavigate, children }: WorkspaceLayoutProps) {
+export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const { user, signOut } = useAuth();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const allRailItems = [...navItems, ...workspaceItems];
+  const activeNav =
+    [...allRailItems, settingsItem].find(
+      (item) => pathname === item.to || pathname.startsWith(`${String(item.to)}/`),
+    )?.label ?? "Visão geral";
   const [profile, setProfile] = useState<SidebarProfile | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -90,8 +91,6 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
     }
   };
 
-  const allRailItems = [...navItems, ...workspaceItems];
-
   return (
     <div className="relative isolate min-h-screen w-full bg-[#070709] text-zinc-100">
       {/* Glow atmosférico neutro (sem roxo) */}
@@ -105,60 +104,54 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
         <aside className="sticky top-0 hidden h-screen w-[76px] shrink-0 flex-col items-center justify-between border-r border-white/[0.06] bg-[#0b0b0f]/95 py-4 backdrop-blur-xl md:flex">
           {/* Topo: logo UNK em pílula branca */}
           <div className="flex w-full flex-col items-center gap-5">
-            <button
-              type="button"
-              onClick={() => onNavigate("Visão geral")}
-              title="UNK Workspace"
-              // Avatar do rodapé em tom grafite neutro (sem gradiente roxo)
-            ></button>
+            <Link to="/" title="UNK Workspace" className="h-10 w-10" />
 
             {/* Cápsula de ícones de navegação */}
             <div className="flex flex-col items-center gap-1.5 rounded-[22px] border border-white/[0.06] bg-white/[0.03] p-1.5">
               <nav className="flex flex-col items-center gap-1.5" aria-label="Navegação principal">
-                {allRailItems.map(({ label, icon: Icon, iconColor }) => {
-                  const isActive = activeNav === label;
-                  return (
-                    <button
-                      key={label}
-                      type="button"
-                      onClick={() => onNavigate(label)}
-                      title={label}
-                      aria-label={label}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`flex h-10 w-10 items-center justify-center rounded-2xl transition ${
-                        isActive
-                          ? "bg-zinc-100 text-zinc-950 shadow-md"
-                          : "text-zinc-400 hover:bg-white/[0.08] hover:text-white"
-                      }`}
-                    >
+                {allRailItems.map(({ label, to, icon: Icon, iconColor }) => (
+                  <Link
+                    key={label}
+                    to={to}
+                    title={label}
+                    aria-label={label}
+                    className="flex h-10 w-10 items-center justify-center rounded-2xl transition"
+                    activeProps={{
+                      "aria-current": "page",
+                      className: "bg-zinc-100 text-zinc-950 shadow-md",
+                    }}
+                    inactiveProps={{
+                      className: "text-zinc-400 hover:bg-white/[0.08] hover:text-white",
+                    }}
+                  >
+                    {({ isActive }) => (
                       <Icon
                         size={18}
                         strokeWidth={isActive ? 2.1 : 1.75}
                         style={isActive ? { color: "#09090b" } : { color: iconColor }}
                       />
-                    </button>
-                  );
-                })}
+                    )}
+                  </Link>
+                ))}
               </nav>
             </div>
           </div>
 
           {/* Rodapé: Configurações, Sair e Avatar */}
           <div className="flex flex-col items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onNavigate("Configurações")}
-              title="Configurações"
-              aria-label="Configurações"
-              aria-current={activeNav === "Configurações" ? "page" : undefined}
-              className={`flex h-10 w-10 items-center justify-center rounded-2xl transition ${
-                activeNav === "Configurações"
-                  ? "bg-white text-zinc-950 shadow-md"
-                  : "text-zinc-400 hover:bg-white/[0.08] hover:text-white"
-              }`}
+            <Link
+              to={settingsItem.to}
+              title={settingsItem.label}
+              aria-label={settingsItem.label}
+              className="flex h-10 w-10 items-center justify-center rounded-2xl transition"
+              activeProps={{
+                "aria-current": "page",
+                className: "bg-white text-zinc-950 shadow-md",
+              }}
+              inactiveProps={{ className: "text-zinc-400 hover:bg-white/[0.08] hover:text-white" }}
             >
               <Settings size={18} strokeWidth={1.75} />
-            </button>
+            </Link>
 
             <button
               type="button"
@@ -171,9 +164,8 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
               <LogOut size={16} strokeWidth={1.75} />
             </button>
 
-            <button
-              type="button"
-              onClick={() => onNavigate("Configurações")}
+            <Link
+              to={settingsItem.to}
               title={`${accountName} · ${accountRole}`}
               aria-label={`${accountName} · ${accountRole}`}
               className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md transition hover:scale-105"
@@ -187,7 +179,7 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
               ) : (
                 accountInitials
               )}
-            </button>
+            </Link>
           </div>
         </aside>
 
@@ -220,24 +212,23 @@ export default function WorkspaceLayout({ activeNav, onNavigate, children }: Wor
         className="mobile-nav fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-white/10 bg-[#0b0b0f]/95 px-2 py-2 backdrop-blur-xl md:hidden"
         aria-label="Navegação móvel"
       >
-        {mobileNavItems.map(({ label, icon: Icon, iconColor }) => {
-          const isActive = activeNav === label;
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => onNavigate(label)}
-              aria-label={label}
-              aria-current={isActive ? "page" : undefined}
-              className={`flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium transition ${
-                isActive ? "bg-white/10 text-white" : "text-zinc-400"
-              }`}
-            >
-              <Icon style={{ color: isActive ? "#ffffff" : iconColor }} size={17} />
-              <span>{label === "Configurações" ? "Config." : label.split(" ")[0]}</span>
-            </button>
-          );
-        })}
+        {mobileNavItems.map(({ label, to, icon: Icon, iconColor }) => (
+          <Link
+            key={label}
+            to={to}
+            aria-label={label}
+            className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium transition"
+            activeProps={{ "aria-current": "page", className: "bg-white/10 text-white" }}
+            inactiveProps={{ className: "text-zinc-400" }}
+          >
+            {({ isActive }) => (
+              <>
+                <Icon style={{ color: isActive ? "#ffffff" : iconColor }} size={17} />
+                <span>{label === "Configurações" ? "Config." : label.split(" ")[0]}</span>
+              </>
+            )}
+          </Link>
+        ))}
       </nav>
     </div>
   );

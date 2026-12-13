@@ -3,7 +3,7 @@ import { DossierSection, type DossierTab } from "@/features/artists/sections/Dos
 
 const validTabs = new Set<DossierTab>(["generate", "edit", "preview"]);
 
-export const Route = createFileRoute("/admin/artistas/$intakeId/dossie")({
+export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/dossie")({
   ssr: false,
   head: () => ({ meta: [{"title": "UNK Portal — Dossiê do artista"}, {"name": "description", "content": "Direção de marca e identidade do projeto artístico."}, {"property": "og:title", "content": "UNK Portal — Dossiê do artista"}, {"property": "og:description", "content": "Direção de marca e identidade do projeto artístico."}, {"property": "og:type", "content": "website"}, {"name": "twitter:card", "content": "summary"}] }),
   validateSearch: (search: Record<string, unknown>): { tab?: DossierTab } => {
