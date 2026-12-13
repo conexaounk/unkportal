@@ -20,7 +20,7 @@ import {
   ProfileAvatar,
   TopSummaryCard,
 } from "./components/DashboardWidgets";
-import { formatTaskDate, getDjName, getEventDateParts } from "./lib/model";
+import { formatTaskDate, getDjName, getEventDateParts, localDateKey } from "./lib/model";
 import { useDashboard } from "./hooks/useDashboard";
 
 export default function DashboardPage() {

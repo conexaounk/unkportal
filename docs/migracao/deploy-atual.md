@@ -25,8 +25,7 @@ Use `pnpm deploy:preview` para publicar um Worker separado chamado `unkportal-pr
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Build, navegador | Ambiente de build ou `.env` local | Chave publishable pública por desenho; obrigatória pelo client. |
 | `SUPABASE_URL` | Execução, server functions | `vars` do Worker ou painel Cloudflare | Já declarada em `wrangler.jsonc`; usada por `requireSupabaseAuth`. |
 | `SUPABASE_PUBLISHABLE_KEY` | Execução, server functions | `vars` do Worker ou painel Cloudflare | Exigida junto com `SUPABASE_URL` por `requireSupabaseAuth`. |
-| `VITE_UNK_API_URL` | Build | Ambiente de build ou `.env` local | Padrão `https://api.sejaunk.app`. |
-| `VITE_UNK_WORKER_RESOURCES` | Build | Ambiente de build ou `.env` local | Exemplo `projects`. |
+| `VITE_UNK_API_URL` | Build | Ambiente de build ou `.env` local | Validada por Zod; padrão `https://api.sejaunk.app`. |
 | `UNK_API_URL` | Execução, server functions | Opcional; `vars` do Worker ou painel Cloudflare | Sobrescreve a URL da API nas server functions. |
 
 O CI usa valores fictícios para `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`, apenas para permitir o build. O deploy real deve usar as variáveis de build e runtime próprias do ambiente. Não há uso de `LOVABLE_API_KEY` no repositório.

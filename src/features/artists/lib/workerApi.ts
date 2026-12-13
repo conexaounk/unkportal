@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { env } from "@/lib/env";
 
 export class ArtistWorkerError extends Error {
   constructor(
@@ -20,23 +21,23 @@ export async function artistWorkerHeaders(): Promise<Headers> {
   return headers;
 }
 
-const WORKER_BASE_URL = (
-  import.meta.env.VITE_UNK_API_URL?.trim() || "https://api.sejaunk.app"
-).replace(/\/+$/, "");
-
-export function artistWorkerAssetUrl(path: string): string {
+export function artistWorkerAssetUrl(path: string, baseUrl = env.unkApiUrl): string {
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  return WORKER_BASE_URL ? `${WORKER_BASE_URL}${normalizedPath}` : normalizedPath;
+  return `${baseUrl}${normalizedPath}`;
 }
 
-export async function artistWorkerRequest<T>(path: string, init: RequestInit = {}): Promise<T> {
+export async function artistWorkerRequest<T>(
+  path: string,
+  init: RequestInit = {},
+  baseUrl = env.unkApiUrl,
+): Promise<T> {
   const headers = await artistWorkerHeaders();
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   if (init.body && !(init.body instanceof FormData) && !headers.has("content-type")) {
     headers.set("content-type", "application/json");
   }
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = artistWorkerAssetUrl(normalizedPath);
+  const url = artistWorkerAssetUrl(normalizedPath, baseUrl);
   const response = await fetch(url, { ...init, headers });
   let payload: unknown;
   try {
@@ -46,7 +47,7 @@ export async function artistWorkerRequest<T>(path: string, init: RequestInit = {
       throw new ArtistWorkerError("A solicitação não foi concluída.", response.status);
     }
     throw new ArtistWorkerError(
-      `O endpoint ${path} não retornou JSON. Verifique se o Worker em ${WORKER_BASE_URL} está ativo e configurado.`,
+      `O endpoint ${path} não retornou JSON. Verifique se o Worker em ${baseUrl} está ativo e configurado.`,
       response.status,
     );
   }
@@ -66,11 +67,15 @@ export async function artistWorkerRequest<T>(path: string, init: RequestInit = {
   return payload as T;
 }
 
-export async function artistWorkerBlobRequest(path: string, init: RequestInit = {}): Promise<Blob> {
+export async function artistWorkerBlobRequest(
+  path: string,
+  init: RequestInit = {},
+  baseUrl = env.unkApiUrl,
+): Promise<Blob> {
   const headers = await artistWorkerHeaders();
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
-  const url = artistWorkerAssetUrl(normalizedPath);
+  const url = artistWorkerAssetUrl(normalizedPath, baseUrl);
   const response = await fetch(url, { ...init, headers });
   if (!response.ok) {
     let message = "Não foi possível abrir o arquivo.";
