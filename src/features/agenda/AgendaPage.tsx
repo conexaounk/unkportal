@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import {
   CalendarDays,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Clock3,
   FileText,
   ListTodo,
   MapPin,
@@ -57,6 +57,7 @@ type ProjectCalendarRecord = {
 };
 type DjRecord = Pick<Tables<"djs">, "id" | "artist_name" | "full_name">;
 type View = "calendar" | "kanban" | "notes";
+type CalendarMode = "month" | "week" | "day";
 type ItemKind = "event" | "commitment" | "task" | "note";
 type CalendarEntry = {
   id: string;
@@ -71,11 +72,6 @@ type CalendarEntry = {
 };
 
 const WEEKDAYS = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
-const BOARD_COLUMNS = [
-  { id: "todo", label: "A fazer" },
-  { id: "in_progress", label: "Em andamento" },
-  { id: "completed", label: "Concluído" },
-] as const;
 const KIND_LABELS: Record<ItemKind, string> = {
   event: "Evento",
   commitment: "Compromisso",
@@ -92,28 +88,9 @@ function dateTimeInput(date: Date) {
 }
 
 function monthRange(date: Date) {
-  const start = new Date(date.getFullYear(), date.getMonth(), 1);
-  const end = new Date(date.getFullYear(), date.getMonth() + 1, 1);
+  const start = new Date(date.getFullYear(), date.getMonth(), -6);
+  const end = new Date(date.getFullYear(), date.getMonth() + 1, 8);
   return { start: dateKey(start), end: dateKey(end) };
-}
-
-function normalizeBoardStatus(status: string) {
-  const normalized = status.toLowerCase();
-  if (["completed", "complete", "done", "concluído", "concluido"].includes(normalized))
-    return "completed";
-  if (["in_progress", "in progress", "doing", "em andamento"].includes(normalized))
-    return "in_progress";
-  return "todo";
-}
-
-function formatTime(date: Date) {
-  return date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-}
-
-function displayStatus(status: string) {
-  return (
-    BOARD_COLUMNS.find((column) => column.id === normalizeBoardStatus(status))?.label ?? status
-  );
 }
 
 function agendaEntryKind(category: string | null): CalendarEntry["kind"] {
@@ -130,6 +107,13 @@ function localEventDate(date: string) {
 export default function AgendaPage() {
   const { user } = useAuth();
   const [view, setView] = useState<View>("calendar");
+  const [calendarMode, setCalendarMode] = useState<CalendarMode>("week");
+  const [visibleKinds, setVisibleKinds] = useState<Record<CalendarEntry["kind"], boolean>>({
+    event: true,
+    commitment: true,
+    task: true,
+    project: true,
+  });
   const [currentMonth, setCurrentMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1),
   );
@@ -289,9 +273,24 @@ export default function AgendaPage() {
     );
   }, [currentMonth]);
 
-  const selectedDayEntries = entries.filter(
+  const filteredEntries = entries.filter((entry) => visibleKinds[entry.kind]);
+  const selectedDayEntries = filteredEntries.filter(
     (entry) => dateKey(entry.date) === dateKey(selectedDay),
   );
+  const calendarDays = useMemo(() => {
+    if (calendarMode === "month") return monthDays;
+    if (calendarMode === "day") return [selectedDay];
+    const mondayOffset = (selectedDay.getDay() + 6) % 7;
+    const monday = new Date(
+      selectedDay.getFullYear(),
+      selectedDay.getMonth(),
+      selectedDay.getDate() - mondayOffset,
+    );
+    return Array.from(
+      { length: 7 },
+      (_, index) => new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + index),
+    );
+  }, [calendarMode, monthDays, selectedDay]);
   const kanbanItems = agendaItems.filter((item) => item.category?.toLowerCase() !== "note");
   const notes = agendaItems.filter((item) => item.category?.toLowerCase() === "note");
 
@@ -439,264 +438,410 @@ export default function AgendaPage() {
     }
   }
 
+  function changePeriod(direction: number) {
+    if (calendarMode === "month") {
+      changeMonth(direction);
+      return;
+    }
+    const dayStep = calendarMode === "week" ? 7 : 1;
+    const nextDay = new Date(
+      selectedDay.getFullYear(),
+      selectedDay.getMonth(),
+      selectedDay.getDate() + direction * dayStep,
+    );
+    setSelectedDay(nextDay);
+    setCurrentMonth(new Date(nextDay.getFullYear(), nextDay.getMonth(), 1));
+  }
+
+  function goToToday() {
+    const today = new Date();
+    setCurrentMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+    setSelectedDay(today);
+  }
+
   return (
-    <div className="agenda-page">
-      <header className="agenda-header">
-        <div>
-          <p className="agenda-eyebrow">ORGANIZE SEU TEMPO</p>
-          <h1>Agenda</h1>
-          <p className="agenda-subtitle">
-            Eventos, compromissos, tarefas e anotações no mesmo lugar.
+    <div className={`agenda-page ${view === "calendar" ? "agenda-page-calendar" : ""}`}>
+      <aside className="agenda-sidebar">
+        <div className="agenda-sidebar-brand">
+          <span>
+            <CalendarDays size={17} />
+          </span>
+          <div>
+            <strong>UNK</strong>
+            <small>CALENDÁRIO</small>
+          </div>
+        </div>
+        <section className="agenda-mini-calendar" aria-label="Calendário mensal">
+          <header>
+            <h2>{currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}</h2>
+            <div>
+              <button aria-label="Mês anterior" onClick={() => changeMonth(-1)}>
+                <ChevronLeft size={14} />
+              </button>
+              <button aria-label="Próximo mês" onClick={() => changeMonth(1)}>
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          </header>
+          <div className="agenda-mini-grid">
+            {["S", "T", "Q", "Q", "S", "S", "D"].map((day, index) => (
+              <span className="agenda-mini-weekday" key={`${day}-${index}`}>
+                {day}
+              </span>
+            ))}
+            {monthDays.map((day) => {
+              const key = dateKey(day);
+              const hasEntries = filteredEntries.some((entry) => dateKey(entry.date) === key);
+              return (
+                <button
+                  key={key}
+                  aria-label={day.toLocaleDateString("pt-BR", { dateStyle: "full" })}
+                  className={`agenda-mini-day ${day.getMonth() !== currentMonth.getMonth() ? "outside" : ""} ${dateKey(selectedDay) === key ? "selected" : ""} ${dateKey(new Date()) === key ? "today" : ""}`}
+                  onClick={() => {
+                    setSelectedDay(day);
+                    if (day.getMonth() !== currentMonth.getMonth())
+                      setCurrentMonth(new Date(day.getFullYear(), day.getMonth(), 1));
+                  }}
+                >
+                  {day.getDate()}
+                  {hasEntries && <i />}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+        <section className="agenda-sidebar-section">
+          <header>
+            <span>MINHAS AGENDAS</span>
+            <ChevronDown size={14} />
+          </header>
+          {(
+            [
+              ["event", "Eventos"],
+              ["commitment", "Compromissos"],
+              ["task", "Tarefas"],
+              ["project", "Projetos"],
+            ] as const
+          ).map(([kind, label]) => (
+            <label className="agenda-filter-row" key={kind}>
+              <input
+                type="checkbox"
+                checked={visibleKinds[kind]}
+                onChange={(event) =>
+                  setVisibleKinds((current) => ({
+                    ...current,
+                    [kind]: event.currentTarget.checked,
+                  }))
+                }
+              />
+              <i className={`dot-${kind}`} />
+              <span>{label}</span>
+            </label>
+          ))}
+        </section>
+        <section className="agenda-sidebar-section agenda-sidebar-views">
+          <header>
+            <span>VISUALIZAÇÕES</span>
+            <ChevronDown size={14} />
+          </header>
+          <button
+            className={view === "calendar" ? "active" : ""}
+            onClick={() => setView("calendar")}
+          >
+            <CalendarDays size={15} /> Minha agenda
+          </button>
+          <button className={view === "kanban" ? "active" : ""} onClick={() => setView("kanban")}>
+            <ListTodo size={15} /> Kanban <span>{kanbanItems.length}</span>
+          </button>
+          <button className={view === "notes" ? "active" : ""} onClick={() => setView("notes")}>
+            <StickyNote size={15} /> Notas <span>{notes.length}</span>
+          </button>
+        </section>
+        <section className="agenda-sidebar-section agenda-sidebar-categories">
+          <header>
+            <span>CATEGORIAS</span>
+            <ChevronDown size={14} />
+          </header>
+          {(
+            [
+              ["event", "Eventos"],
+              ["commitment", "Compromissos"],
+              ["task", "Tarefas"],
+              ["project", "Projetos"],
+            ] as const
+          ).map(([kind, label]) => (
+            <p key={kind}>
+              <i className={`dot-${kind}`} />
+              {label}
+              <span>{entries.filter((entry) => entry.kind === kind).length}</span>
+            </p>
+          ))}
+        </section>
+      </aside>
+      <main className="agenda-workspace">
+        <header className="agenda-header">
+          <div>
+            <p className="agenda-eyebrow">ORGANIZE SEU TEMPO</p>
+            <h1>
+              {view === "calendar" ? "Minha agenda" : view === "kanban" ? "Kanban" : "Anotações"}
+            </h1>
+            <p className="agenda-subtitle">
+              {view === "calendar"
+                ? `${selectedDayEntries.length} itens em ${selectedDay.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}`
+                : "Eventos, compromissos, tarefas e anotações no mesmo lugar."}
+            </p>
+          </div>
+          <button
+            className="agenda-primary"
+            onClick={() =>
+              openCreateDialog(view === "kanban" ? "task" : view === "notes" ? "note" : "event")
+            }
+          >
+            <Plus size={17} /> Novo item
+          </button>
+        </header>
+        {view === "calendar" && (
+          <div className="agenda-calendar-toolbar">
+            <div className="agenda-period-controls">
+              <div className="agenda-month-nav">
+                <button aria-label="Período anterior" onClick={() => changePeriod(-1)}>
+                  <ChevronLeft size={18} />
+                </button>
+                <button aria-label="Próximo período" onClick={() => changePeriod(1)}>
+                  <ChevronRight size={18} />
+                </button>
+                <h2>
+                  {calendarMode === "month"
+                    ? currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })
+                    : calendarMode === "week"
+                      ? `${calendarDays[0].toLocaleDateString("pt-BR", { day: "numeric", month: "short" })} – ${calendarDays[6].toLocaleDateString("pt-BR", { day: "numeric", month: "short", year: "numeric" })}`
+                      : selectedDay.toLocaleDateString("pt-BR", {
+                          weekday: "long",
+                          day: "numeric",
+                          month: "long",
+                          year: "numeric",
+                        })}
+                </h2>
+              </div>
+              <button className="agenda-today" onClick={goToToday}>
+                Hoje
+              </button>
+            </div>
+            <div
+              className="agenda-calendar-modes"
+              role="tablist"
+              aria-label="Período do calendário"
+            >
+              {(["month", "week", "day"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  role="tab"
+                  aria-selected={calendarMode === mode}
+                  className={calendarMode === mode ? "active" : ""}
+                  onClick={() => setCalendarMode(mode)}
+                >
+                  {mode === "month" ? "Mês" : mode === "week" ? "Semana" : "Dia"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {feedback && (
+          <p className="agenda-feedback" role="status">
+            {feedback}
           </p>
-        </div>
-        <button
-          className="agenda-primary"
-          onClick={() =>
-            openCreateDialog(view === "kanban" ? "task" : view === "notes" ? "note" : "event")
-          }
-        >
-          <Plus size={17} /> Novo item
-        </button>
-      </header>
-
-      <div className="agenda-tabs" role="tablist" aria-label="Visualizações da agenda">
-        <button
-          role="tab"
-          aria-selected={view === "calendar"}
-          className={view === "calendar" ? "active" : ""}
-          onClick={() => setView("calendar")}
-        >
-          <CalendarDays size={16} /> Calendário
-        </button>
-        <button
-          role="tab"
-          aria-selected={view === "kanban"}
-          className={view === "kanban" ? "active" : ""}
-          onClick={() => setView("kanban")}
-        >
-          <ListTodo size={16} /> Kanban <span>{kanbanItems.length}</span>
-        </button>
-        <button
-          role="tab"
-          aria-selected={view === "notes"}
-          className={view === "notes" ? "active" : ""}
-          onClick={() => setView("notes")}
-        >
-          <StickyNote size={16} /> Notas <span>{notes.length}</span>
-        </button>
-      </div>
-
-      {feedback && (
-        <p className="agenda-feedback" role="status">
-          {feedback}
-        </p>
-      )}
-      {dataNotice && (
-        <p className="agenda-notice" role="status">
-          {dataNotice}
-        </p>
-      )}
-      {loadError ? (
-        <div className="agenda-empty" role="alert">
-          {loadError}
-        </div>
-      ) : isLoading ? (
-        <div className="agenda-empty" role="status">
-          Carregando agenda...
-        </div>
-      ) : (
-        <>
-          {view === "calendar" && (
-            <div className="agenda-calendar-layout">
-              <section className="agenda-panel agenda-calendar-panel">
-                <div className="agenda-calendar-toolbar">
-                  <div className="agenda-month-nav">
-                    <button aria-label="Mês anterior" onClick={() => changeMonth(-1)}>
-                      <ChevronLeft size={18} />
-                    </button>
-                    <h2>
-                      {currentMonth.toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
-                    </h2>
-                    <button aria-label="Próximo mês" onClick={() => changeMonth(1)}>
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                  <button
-                    className="agenda-today"
-                    onClick={() => {
-                      const today = new Date();
-                      setCurrentMonth(new Date(today.getFullYear(), today.getMonth(), 1));
-                      setSelectedDay(today);
-                    }}
-                  >
-                    Hoje
-                  </button>
-                </div>
-                <div className="agenda-calendar-grid">
+        )}
+        {dataNotice && (
+          <p className="agenda-notice" role="status">
+            {dataNotice}
+          </p>
+        )}
+        {loadError ? (
+          <div className="agenda-empty" role="alert">
+            {loadError}
+          </div>
+        ) : isLoading ? (
+          <div className="agenda-empty" role="status">
+            Carregando agenda...
+          </div>
+        ) : (
+          <>
+            {view === "calendar" &&
+              (calendarMode === "month" ? (
+                <div className="agenda-calendar-grid agenda-month-grid">
                   {WEEKDAYS.map((day) => (
                     <span className="agenda-weekday" key={day}>
                       {day}
                     </span>
                   ))}
-                  {monthDays.map((day) => {
+                  {calendarDays.map((day) => {
                     const key = dateKey(day);
-                    const dayEntries = entries.filter((entry) => dateKey(entry.date) === key);
+                    const dayEntries = filteredEntries.filter(
+                      (entry) => dateKey(entry.date) === key,
+                    );
                     return (
                       <button
                         key={key}
                         className={`agenda-day ${day.getMonth() !== currentMonth.getMonth() ? "outside" : ""} ${dateKey(selectedDay) === key ? "selected" : ""} ${dateKey(new Date()) === key ? "today" : ""}`}
                         onClick={() => {
                           setSelectedDay(day);
-                          if (day.getMonth() !== currentMonth.getMonth())
+                          if (
+                            day.getMonth() !== currentMonth.getMonth() ||
+                            day.getFullYear() !== currentMonth.getFullYear()
+                          ) {
                             setCurrentMonth(new Date(day.getFullYear(), day.getMonth(), 1));
+                          }
                         }}
                       >
                         <span className="agenda-day-number">{day.getDate()}</span>
-                        <span className="agenda-day-dots" aria-label={`${dayEntries.length} itens`}>
-                          {dayEntries.slice(0, 3).map((entry) => (
-                            <i className={`dot-${entry.kind}`} key={entry.id} />
+                        <span className="agenda-month-events">
+                          {dayEntries.slice(0, 2).map((entry) => (
+                            <span
+                              className={`agenda-month-event entry-${entry.kind}`}
+                              key={entry.id}
+                            >
+                              {entry.title}
+                            </span>
                           ))}
                         </span>
-                        {dayEntries.length > 0 && <small>{dayEntries.length}</small>}
+                        {dayEntries.length > 2 && <small>+{dayEntries.length - 2}</small>}
                       </button>
                     );
                   })}
                 </div>
-                <div className="agenda-legend">
-                  <span>
-                    <i className="dot-event" /> Eventos
-                  </span>
-                  <span>
-                    <i className="dot-commitment" /> Compromissos
-                  </span>
-                  <span>
-                    <i className="dot-project" /> Projetos
-                  </span>
-                </div>
-              </section>
-
-              <aside className="agenda-panel agenda-day-panel">
-                <div className="agenda-day-heading">
-                  <div>
-                    <p className="agenda-eyebrow">COMPROMISSOS DO DIA</p>
-                    <h2>
-                      {selectedDay.toLocaleDateString("pt-BR", { day: "numeric", month: "long" })}
-                    </h2>
+              ) : (
+                <section
+                  className={`agenda-timeline ${calendarMode === "day" ? "single-day" : ""}`}
+                >
+                  <div className="agenda-timeline-head">
+                    <span />
+                    <div className="agenda-day-headers">
+                      {calendarDays.map((day) => (
+                        <button
+                          key={dateKey(day)}
+                          className={dateKey(selectedDay) === dateKey(day) ? "selected" : ""}
+                          onClick={() => {
+                            setSelectedDay(day);
+                            if (
+                              day.getMonth() !== currentMonth.getMonth() ||
+                              day.getFullYear() !== currentMonth.getFullYear()
+                            ) {
+                              setCurrentMonth(new Date(day.getFullYear(), day.getMonth(), 1));
+                            }
+                          }}
+                        >
+                          <span>
+                            {day.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "")}
+                          </span>
+                          <strong>{day.getDate()}</strong>
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <button
-                    className="agenda-icon-button"
-                    aria-label="Criar compromisso"
-                    onClick={() => openCreateDialog("commitment")}
-                  >
-                    <Plus size={18} />
+                  <div className="agenda-timeline-body">
+                    <div className="agenda-time-labels">
+                      {Array.from({ length: 14 }, (_, index) => index + 7).map((hour) => (
+                        <span key={hour}>{String(hour).padStart(2, "0")}:00</span>
+                      ))}
+                    </div>
+                    <div className="agenda-day-columns">
+                      {calendarDays.map((day) => {
+                        const dayEntries = filteredEntries.filter(
+                          (entry) => dateKey(entry.date) === dateKey(day),
+                        );
+                        return (
+                          <div className="agenda-timeline-column" key={dateKey(day)}>
+                            <div className="agenda-hour-lines" />
+                            {dayEntries.map((entry) => {
+                              const hour = entry.time ? Number(entry.time.slice(0, 2)) : 9;
+                              const minute = entry.time ? Number(entry.time.slice(3, 5)) : 0;
+                              const top = Math.max(0, (hour - 7) * 58 + (minute * 58) / 60 + 5);
+                              return (
+                                <article
+                                  className={`agenda-timeline-event entry-${entry.kind}`}
+                                  key={entry.id}
+                                  style={{ top }}
+                                >
+                                  <strong>{entry.title}</strong>
+                                  <span>
+                                    {entry.time ||
+                                      (entry.kind === "task" ? "Tarefa" : "Dia inteiro")}
+                                  </span>
+                                  {entry.location && (
+                                    <small>
+                                      <MapPin size={11} />
+                                      {entry.location}
+                                    </small>
+                                  )}
+                                </article>
+                              );
+                            })}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </section>
+              ))}
+
+            {view === "kanban" && (
+              <AgendaKanbanBoard
+                tasks={kanbanItems}
+                onCreate={createAgendaTask}
+                onMove={updateItemStatus}
+              />
+            )}
+
+            {view === "notes" && (
+              <section className="agenda-notes-panel">
+                <div className="agenda-notes-heading">
+                  <div>
+                    <p className="agenda-eyebrow">SEU PLANNER</p>
+                    <h2>Anotações</h2>
+                    <p>Ideias, lembretes e referências para não perder de vista.</p>
+                  </div>
+                  <button className="agenda-secondary" onClick={() => openCreateDialog("note")}>
+                    <Plus size={16} /> Nova anotação
                   </button>
                 </div>
-                <p className="agenda-day-year">
-                  {selectedDay.toLocaleDateString("pt-BR", { weekday: "long", year: "numeric" })}
-                </p>
-                {selectedDayEntries.length ? (
-                  <div className="agenda-entry-list">
-                    {selectedDayEntries.map((entry) => (
-                      <article className={`agenda-entry entry-${entry.kind}`} key={entry.id}>
-                        <div className="agenda-entry-time">
-                          {entry.time || (entry.kind === "task" ? "Tarefa" : "Dia todo")}
-                        </div>
-                        <div className="agenda-entry-content">
-                          <span className="agenda-entry-type">
-                            {entry.kind === "project"
-                              ? "PROJETO"
-                              : entry.kind === "event"
-                                ? "EVENTO"
-                                : entry.kind === "commitment"
-                                  ? "COMPROMISSO"
-                                  : "TAREFA"}
+                {notes.length ? (
+                  <div className="agenda-notes-grid">
+                    {notes.map((note) => (
+                      <button
+                        className="agenda-note-card"
+                        key={note.id}
+                        onClick={() => openEditNote(note)}
+                      >
+                        <div>
+                          <StickyNote size={17} />
+                          <span>
+                            {new Date(note.updated_at).toLocaleDateString("pt-BR", {
+                              day: "2-digit",
+                              month: "short",
+                            })}
                           </span>
-                          <strong>{entry.title}</strong>
-                          {entry.description && <p>{entry.description}</p>}
-                          {entry.location && (
-                            <span className="agenda-entry-meta">
-                              <MapPin size={13} /> {entry.location}
-                            </span>
-                          )}
-                          {entry.djNames?.length ? (
-                            <span className="agenda-entry-meta">{entry.djNames.join(", ")}</span>
-                          ) : null}
                         </div>
-                        <span className="agenda-entry-status">{displayStatus(entry.status)}</span>
-                      </article>
+                        <h3>{note.title}</h3>
+                        <p>{note.description || "Sem detalhes adicionais."}</p>
+                      </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="agenda-empty agenda-day-empty">
-                    <CalendarDays size={24} />
-                    <strong>Nada marcado para este dia</strong>
-                    <span>Adicione um evento ou compromisso para organizar sua agenda.</span>
-                    <button onClick={() => openCreateDialog("commitment")}>
-                      <Plus size={15} /> Adicionar compromisso
+                  <div className="agenda-empty agenda-notes-empty">
+                    <FileText size={26} />
+                    <strong>Seu planner está vazio</strong>
+                    <span>Registre ideias e lembretes para consultar depois.</span>
+                    <button onClick={() => openCreateDialog("note")}>
+                      <Plus size={15} /> Criar primeira anotação
                     </button>
                   </div>
                 )}
-              </aside>
-            </div>
-          )}
-
-          {view === "kanban" && (
-            <AgendaKanbanBoard
-              tasks={kanbanItems}
-              onCreate={createAgendaTask}
-              onMove={updateItemStatus}
-            />
-          )}
-
-          {view === "notes" && (
-            <section className="agenda-notes-panel">
-              <div className="agenda-notes-heading">
-                <div>
-                  <p className="agenda-eyebrow">SEU PLANNER</p>
-                  <h2>Anotações</h2>
-                  <p>Ideias, lembretes e referências para não perder de vista.</p>
-                </div>
-                <button className="agenda-secondary" onClick={() => openCreateDialog("note")}>
-                  <Plus size={16} /> Nova anotação
-                </button>
-              </div>
-              {notes.length ? (
-                <div className="agenda-notes-grid">
-                  {notes.map((note) => (
-                    <button
-                      className="agenda-note-card"
-                      key={note.id}
-                      onClick={() => openEditNote(note)}
-                    >
-                      <div>
-                        <StickyNote size={17} />
-                        <span>
-                          {new Date(note.updated_at).toLocaleDateString("pt-BR", {
-                            day: "2-digit",
-                            month: "short",
-                          })}
-                        </span>
-                      </div>
-                      <h3>{note.title}</h3>
-                      <p>{note.description || "Sem detalhes adicionais."}</p>
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <div className="agenda-empty agenda-notes-empty">
-                  <FileText size={26} />
-                  <strong>Seu planner está vazio</strong>
-                  <span>Registre ideias e lembretes para consultar depois.</span>
-                  <button onClick={() => openCreateDialog("note")}>
-                    <Plus size={15} /> Criar primeira anotação
-                  </button>
-                </div>
-              )}
-            </section>
-          )}
-        </>
-      )}
-
+              </section>
+            )}
+          </>
+        )}
+      </main>
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="agenda-dialog">
           <DialogHeader>
