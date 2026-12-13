@@ -232,7 +232,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
       </div>
 
       <nav
-        className="fixed bottom-4 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1 overflow-x-auto rounded-[24px] border border-white/15 bg-zinc-900/75 p-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:flex"
+        className="fixed bottom-4 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1 overflow-x-auto rounded-[24px] border border-white/15 bg-zinc-900/75 px-[21px] py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:flex"
         aria-label="Navegação principal"
         onMouseMove={(event) => dockMouseX.set(event.clientX)}
         onMouseLeave={() => dockMouseX.set(Number.NEGATIVE_INFINITY)}
