@@ -192,14 +192,26 @@ export default function Login() {
       const email = username.includes("@") ? username : `${username}@unk.com`;
       const { error } = await signIn(email, password);
       if (error) {
-        setFormError(typeof error === "string" ? error : "Usuário ou senha inválidos.");
-        toast.error("Acesso negado", { description: "Verifique seu usuário e sua senha." });
+        const authError = error as Error & { code?: string; status?: number };
+        const isConnectionError =
+          authError.name === "AuthRetryableFetchError" || authError.status === 0;
+        const message = isConnectionError
+          ? "Não foi possível conectar ao serviço de autenticação. Verifique a conexão e tente novamente."
+          : authError.code === "invalid_credentials"
+            ? "Usuário ou senha inválidos."
+            : "Não foi possível autenticar. Tente novamente.";
+        setFormError(message);
+        toast.error(isConnectionError ? "Falha de conexão" : "Não foi possível entrar", {
+          description: message,
+        });
         setIsLoading(false);
       }
     } catch {
+      const message =
+        "Não foi possível conectar ao serviço de autenticação. Verifique a conexão e tente novamente.";
       setIsLoading(false);
-      setFormError("Falha na autenticação. Tente novamente.");
-      toast.error("Erro", { description: "Falha na autenticação. Tente novamente." });
+      setFormError(message);
+      toast.error("Falha de conexão", { description: message });
     }
   };
 
