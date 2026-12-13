@@ -373,14 +373,26 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-white"
-        >
-          <Plus size={16} />
-          <span>Cadastrar DJ</span>
-        </button>
+        <div className="flex w-full min-w-0 gap-3 sm:w-auto">
+          <div className="unk-liquid-input flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 sm:w-64 sm:flex-none">
+            <Search size={15} className="shrink-0 text-zinc-400" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar DJ"
+              aria-label="Buscar DJ"
+              className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-white"
+          >
+            <Plus size={16} />
+            <span>Cadastrar DJ</span>
+          </button>
+        </div>
       </header>
 
       {/* Feedback alinhado */}
@@ -412,21 +424,9 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       <section className="rounded-[26px] p-4 sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <strong className="text-sm font-bold text-white">{djs.length} talentos</strong>
             <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
               {visibleDjs.length} exibidos
             </span>
-          </div>
-
-          <div className="unk-liquid-input flex h-10 w-full items-center gap-2 rounded-xl px-3 sm:w-64">
-            <Search size={15} className="shrink-0 text-zinc-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar DJ"
-              aria-label="Buscar DJ"
-              className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
-            />
           </div>
         </div>
 
