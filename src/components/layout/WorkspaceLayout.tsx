@@ -332,7 +332,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         </motion.svg>
       )}
       <nav
-        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1.5 overflow-visible rounded-[24px] border border-white/80 bg-white/90 px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] backdrop-blur-2xl md:flex"
+        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1.5 overflow-visible rounded-[24px] border border-[rgba(0,0,0,0.17)] bg-[rgba(0,0,0,0.15)] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] backdrop-blur-2xl md:flex"
         aria-label="Navegação principal"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
