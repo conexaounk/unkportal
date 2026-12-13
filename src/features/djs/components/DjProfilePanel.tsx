@@ -1,6 +1,5 @@
 import type { Dispatch, FormEvent, SetStateAction, ChangeEvent } from "react";
 import {
-  ArrowRight,
   CalendarDays,
   CalendarPlus,
   Check,
@@ -62,10 +61,10 @@ export function DjProfilePanel({
   formatDate: (value: string) => string;
 }) {
   return (
-    <section className="unk-liquid-glass overflow-hidden rounded-[28px]">
+    <section className="unk-liquid-glass my-[-27px] overflow-hidden rounded-[28px] py-px">
       {selectedDj ? (
         <>
-          <div className="relative flex flex-col gap-5 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="relative flex flex-col gap-5 border-b border-white/10 px-5 py-[31px] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-[31px]">
             {selectedDj.background_image_url && (
               <div
                 aria-hidden
@@ -100,14 +99,6 @@ export function DjProfilePanel({
                 )}
               </div>
               <div className="min-w-0 space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-200">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      selectedDj.is_active ? "bg-emerald-400" : "bg-zinc-500"
-                    }`}
-                  />
-                  {selectedDj.is_active ? "Ativo no roster" : "Inativo"}
-                </span>
                 <h2 className="truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   {getDjName(selectedDj)}
                 </h2>
@@ -173,9 +164,9 @@ export function DjProfilePanel({
           </div>
 
           {tab === "overview" && (
-            <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 lg:grid-cols-3">
-              <div className="unk-liquid-tile rounded-2xl p-5 lg:col-span-2">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="grid grid-cols-1 gap-0 px-5 py-[78px] sm:px-6 sm:py-[78px] lg:grid-cols-3">
+              <div className="unk-liquid-tile my-[-52px] mx-[-16px] rounded-2xl px-[11px] py-[37px] lg:col-span-2">
+                <div className="my-0 flex items-center justify-between border-b border-white/10 pb-3">
                   <span className="text-sm font-semibold text-white">
                     Informações profissionais
                   </span>
@@ -215,27 +206,6 @@ export function DjProfilePanel({
                     </strong>
                   </div>
                 </div>
-              </div>
-              <div className="unk-liquid-tile flex flex-col justify-between rounded-2xl p-5">
-                <div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                    PRÓXIMA AÇÃO
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-white">
-                    Complete o presskit de {getDjName(selectedDj)}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                    Adicione fotos, logo e backdrop para deixar o material pronto para produtores.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTab("media")}
-                  className="mt-5 inline-flex h-10 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.12]"
-                >
-                  <span>Gerenciar mídias</span>
-                  <ArrowRight size={14} />
-                </button>
               </div>
             </div>
           )}

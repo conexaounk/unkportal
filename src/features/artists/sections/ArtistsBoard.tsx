@@ -17,7 +17,6 @@ import { artistsQuery } from "../hooks/useArtists";
 import { journeySteps } from "../lib/journey";
 import { ArtistAvatar } from "../components/ArtistAvatar";
 import { StatusBadge } from "../components/StatusBadge";
-import { NewIntakeForm } from "../components/NewIntakeForm";
 import type { ArtistSummary } from "../lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -111,10 +110,6 @@ export function ArtistsBoard() {
               );
             })}
           </div>
-
-          <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-zinc-400">
-            {list.length} artista{list.length === 1 ? "" : "s"} na jornada
-          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -138,8 +133,6 @@ export function ArtistsBoard() {
               Cadastrar artista
             </Link>
           </Button>
-
-          <NewIntakeForm />
         </div>
       </header>
 
@@ -191,16 +184,7 @@ export function ArtistsBoard() {
           <div className={cn("flex flex-col gap-6", spotlightArtist && "lg:col-span-7")}>
             {/* Seção superior: Artistas recentes (cards em leque sobrepostos) */}
             <section>
-              <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-xl font-extrabold tracking-tight text-white">
-                  Artistas recentes
-                </h2>
-                <span className="text-xs text-zinc-400">
-                  Clique em um card para visualizar ao lado
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 pt-2 sm:grid-cols-2 xl:grid-cols-4">
+              <div className="flex flex-wrap gap-3 pt-2">
                 {recentArtists.map((artist) => {
                   const isSelected = spotlightArtist?.id === artist.id;
                   const stepName = journeySteps[artist.stage] ?? `Etapa ${artist.stage + 1}`;
@@ -212,7 +196,7 @@ export function ArtistsBoard() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       className={cn(
-                        "relative min-w-0 transition-transform duration-200 hover:-translate-y-1",
+                        "relative w-[98px] shrink-0 transition-transform duration-200 hover:-translate-y-1",
                         isSelected && "z-10",
                       )}
                     >
@@ -220,6 +204,8 @@ export function ArtistsBoard() {
                         role="button"
                         tabIndex={0}
                         aria-pressed={isSelected}
+                        aria-label={`${artist.artist_name}, ${stepName}`}
+                        title={`${artist.genre || "Artista UNK"} · ${stepName}`}
                         onClick={() => setSelectedId(artist.id)}
                         onKeyDown={(e) => {
                           if (e.key === "Enter" || e.key === " ") {
@@ -228,62 +214,25 @@ export function ArtistsBoard() {
                           }
                         }}
                         className={cn(
-                          "unk-liquid-glass flex h-60 w-full cursor-pointer flex-col justify-between overflow-hidden rounded-[24px] border-white/10 bg-[#101113] p-3 text-left transition",
+                          "unk-liquid-glass flex h-24 w-[98px] cursor-pointer flex-col items-center justify-center gap-2 overflow-hidden rounded-2xl border-white/10 bg-[#101113] px-0 py-3 text-center transition",
                           isSelected
                             ? "border-white/35 bg-[#1a1b1f] shadow-2xl"
                             : "hover:border-white/25 hover:bg-[#17181b]",
                         )}
                       >
-                        {/* Topo do mini-card */}
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <ArtistAvatar name={artist.artist_name} url={artist.avatarUrl} />
-                            <div className="min-w-0">
-                              <p className="truncate text-[11px] font-bold text-white">
-                                {artist.artist_name}
-                              </p>
-                              <p className="truncate text-[10px] text-zinc-400">
-                                {artist.genre || "Artista UNK"}
-                              </p>
-                            </div>
-                          </div>
-
-                          <Link
-                            to="/admin/artistas/$intakeId"
-                            params={{ intakeId: artist.id }}
-                            onClick={(e) => e.stopPropagation()}
-                            aria-label={`Abrir dossiê de ${artist.artist_name}`}
-                            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-zinc-950 transition hover:bg-white"
-                          >
-                            <ArrowUpRight size={13} />
-                          </Link>
-                        </div>
-
-                        {/* Área visual central */}
-                        <div className="relative my-2 flex flex-1 items-center justify-center overflow-hidden rounded-2xl border border-white/10 bg-[#090a0c]">
-                          {artist.avatarUrl ? (
-                            <img
-                              src={artist.avatarUrl}
-                              alt={artist.artist_name}
-                              className="h-full w-full object-cover opacity-85"
-                            />
-                          ) : (
-                            <Disc3 size={34} className="text-zinc-500" />
-                          )}
-                          <span className="absolute left-2 top-2 rounded-full border border-white/15 bg-zinc-950/75 px-2 py-0.5 font-mono text-[9px] font-bold uppercase text-zinc-200 backdrop-blur-md">
-                            #{String(artist.stage + 1).padStart(2, "0")}
-                          </span>
-                        </div>
-
-                        {/* Pílulas de rodapé */}
-                        <div className="flex items-center justify-between gap-1.5">
-                          <span className="truncate rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-1 text-[10px] font-semibold text-zinc-200">
-                            {stepName}
-                          </span>
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.08] text-white">
-                            <Sparkles size={12} />
-                          </span>
-                        </div>
+                        <ArtistAvatar name={artist.artist_name} url={artist.avatarUrl} size={48} />
+                        <span className="max-w-full truncate text-xs font-semibold leading-tight text-white">
+                          {artist.artist_name}
+                        </span>
+                        <Link
+                          to="/admin/artistas/$intakeId"
+                          params={{ intakeId: artist.id }}
+                          onClick={(e) => e.stopPropagation()}
+                          aria-label={`Abrir dossiê de ${artist.artist_name}`}
+                          className="absolute right-1 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-zinc-100 text-zinc-950 transition hover:bg-white"
+                        >
+                          <ArrowUpRight size={12} />
+                        </Link>
                       </div>
                     </motion.div>
                   );

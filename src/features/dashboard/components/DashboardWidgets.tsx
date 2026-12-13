@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Bell, CalendarDays, Clock3, Loader2, LogOut } from "lucide-react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { WorkspaceProfileContext } from "@/components/layout/WorkspaceProfileContext";
 import {
   formatCurrency,
   getEventDateParts,
@@ -37,22 +38,42 @@ export function DashboardHeader({
   isSigningOut: boolean;
   onSignOut: () => void;
 }) {
+  const profile = useContext(WorkspaceProfileContext);
+
   return (
     <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="min-w-0">
-        <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            {greeting}, {greetingName}
-          </h1>
-          {welcomePhrase ? (
-            <span className="line-clamp-1 text-xs text-zinc-400">{welcomePhrase}</span>
+      <div className="flex min-w-0 items-center gap-3">
+        <Link
+          to="/configuracoes"
+          title={`${profile.name} · Perfil`}
+          aria-label={`${profile.name} · Perfil`}
+          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md"
+        >
+          {profile.avatarUrl ? (
+            <img
+              src={profile.avatarUrl}
+              alt={profile.name}
+              className="h-full w-full object-cover"
+            />
           ) : (
-            welcomePhraseError && (
-              <span role="status" className="text-xs text-rose-300">
-                {welcomePhraseError}
-              </span>
-            )
+            profile.initials
           )}
+        </Link>
+        <div className="min-w-0">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              {greeting}, {greetingName}
+            </h1>
+            {welcomePhrase ? (
+              <span className="line-clamp-1 text-xs text-zinc-400">“{welcomePhrase}”</span>
+            ) : (
+              welcomePhraseError && (
+                <span role="status" className="text-xs text-rose-300">
+                  {welcomePhraseError}
+                </span>
+              )
+            )}
+          </div>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">
@@ -300,7 +321,7 @@ function NotchCard({
       )}
       <div className="relative z-10 h-full overflow-hidden rounded-[28px]">{children}</div>
       <div
-        className="absolute bottom-0 right-0 z-10 pl-2 pt-2"
+        className="absolute bottom-0 right-0 z-10 my-0 pl-2 pt-2"
         style={{ width: notchWidth, height: notch.height }}
       >
         {notchContent}
@@ -313,7 +334,6 @@ export function TopSummaryCard({
   gradientId,
   icon,
   badgeText,
-  eyebrow,
   title,
   subtitle,
   actionLabel,
@@ -323,13 +343,13 @@ export function TopSummaryCard({
   memberTo,
   paymentItems,
   showAllPayments,
+  contentClassName = "p-5",
 }: {
   gradientId: string;
   icon: ReactNode;
   badgeText: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
+  title?: string;
+  subtitle?: string;
   actionLabel: string;
   actionTo?: LinkProps["to"];
   onAction?: () => void;
@@ -337,6 +357,7 @@ export function TopSummaryCard({
   memberTo?: (id: string) => ReactNode;
   paymentItems?: DashboardPayment[];
   showAllPayments?: boolean;
+  contentClassName?: string;
 }) {
   return (
     <NotchCard
@@ -364,7 +385,7 @@ export function TopSummaryCard({
         )
       }
     >
-      <div className="relative flex h-full flex-col justify-between p-5">
+      <div className={`relative flex h-full flex-col justify-between ${contentClassName}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="unk-liquid-tile flex h-9 w-9 items-center justify-center rounded-xl text-zinc-100">
             {icon}
@@ -413,13 +434,12 @@ export function TopSummaryCard({
             </div>
           )
         )}
-        <div className="max-w-[65%]">
-          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-            {eyebrow}
-          </p>
-          <h2 className="mt-0.5 truncate text-base font-bold tracking-tight text-white">{title}</h2>
-          <p className="mt-0.5 truncate text-[11px] text-zinc-400">{subtitle}</p>
-        </div>
+        {members && (
+          <div className="max-w-[65%]">
+            <h2 className="truncate text-base font-bold tracking-tight text-white">{title}</h2>
+            <p className="mt-0.5 truncate text-[11px] text-zinc-400">{subtitle}</p>
+          </div>
+        )}
       </div>
     </NotchCard>
   );
@@ -467,7 +487,7 @@ export function AgendaFeaturedCompositeCard({
       {path ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 backdrop-blur-[28px] backdrop-saturate-[140%]"
+          className="pointer-events-none absolute inset-0 -mx-px px-px backdrop-blur-[28px] backdrop-saturate-[140%]"
           style={{
             clipPath: `path('${path}')`,
             filter: "drop-shadow(0 22px 40px rgba(0, 0, 0, 0.6))",
@@ -496,16 +516,12 @@ export function AgendaFeaturedCompositeCard({
       )}
       <div
         className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6"
-        style={
-          isDesktop
-            ? { paddingBottom: leftBoxHeight + 20, paddingRight: rightPillWidth + 18 }
-            : undefined
-        }
+        style={isDesktop ? { paddingBottom: leftBoxHeight + 20, paddingRight: 123 } : undefined}
       >
         {mainContent}
       </div>
       <div
-        className={`relative z-10 flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
+        className={`relative z-10 -my-[120px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-[22px] text-zinc-950 shadow-2xl backdrop-blur-xl ${
           isDesktop ? "absolute bottom-0 left-0" : "mx-3"
         }`}
         style={isDesktop ? { width: leftBoxWidth - 10, height: leftBoxHeight - 10 } : undefined}

@@ -192,14 +192,26 @@ export default function Login() {
       const email = username.includes("@") ? username : `${username}@unk.com`;
       const { error } = await signIn(email, password);
       if (error) {
-        setFormError(typeof error === "string" ? error : "Usuário ou senha inválidos.");
-        toast.error("Acesso negado", { description: "Verifique seu usuário e sua senha." });
+        const authError = error as Error & { code?: string; status?: number };
+        const isConnectionError =
+          authError.name === "AuthRetryableFetchError" || authError.status === 0;
+        const message = isConnectionError
+          ? "Não foi possível conectar ao serviço de autenticação. Verifique a conexão e tente novamente."
+          : authError.code === "invalid_credentials"
+            ? "Usuário ou senha inválidos."
+            : "Não foi possível autenticar. Tente novamente.";
+        setFormError(message);
+        toast.error(isConnectionError ? "Falha de conexão" : "Não foi possível entrar", {
+          description: message,
+        });
         setIsLoading(false);
       }
     } catch {
+      const message =
+        "Não foi possível conectar ao serviço de autenticação. Verifique a conexão e tente novamente.";
       setIsLoading(false);
-      setFormError("Falha na autenticação. Tente novamente.");
-      toast.error("Erro", { description: "Falha na autenticação. Tente novamente." });
+      setFormError(message);
+      toast.error("Falha de conexão", { description: message });
     }
   };
 
@@ -520,7 +532,7 @@ export default function Login() {
                       setPassword(e.target.value);
                       if (formError) setFormError("");
                     }}
-                    className="h-12 min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#111215] shadow-none outline-none ring-0 placeholder:text-[#111215]/30 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                    className="h-12 min-w-0 flex-1 border-0 bg-white text-[15px] text-[#111215] shadow-none outline-none ring-0 placeholder:text-[#111215]/30 focus:bg-black focus:text-white focus:placeholder:text-white/30 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
                   />
                   <button
                     type="button"

@@ -366,24 +366,33 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 pb-24 text-zinc-100 sm:px-6 lg:px-8">
       {/* Cabeçalho da página */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 text-[9px]">
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
-            CASTING · ROSTER
-          </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             DJs
           </h1>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-white"
-        >
-          <Plus size={16} />
-          <span>Cadastrar DJ</span>
-        </button>
+        <div className="flex w-full min-w-0 gap-3 sm:w-auto">
+          <div className="unk-liquid-input flex h-10 min-w-0 flex-1 items-center gap-2 rounded-xl px-3 sm:w-64 sm:flex-none">
+            <Search size={15} className="shrink-0 text-zinc-400" />
+            <input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Buscar DJ"
+              aria-label="Buscar DJ"
+              className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-full bg-zinc-100 px-5 text-xs font-bold text-zinc-950 shadow-sm transition hover:bg-white"
+          >
+            <Plus size={16} />
+            <span>Cadastrar DJ</span>
+          </button>
+        </div>
       </header>
 
       {/* Feedback alinhado */}
@@ -412,24 +421,12 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       )}
 
       {/* Faixa de seleção do roster */}
-      <section className="unk-liquid-glass rounded-[26px] p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <section className="my-[-6px] rounded-[26px] px-4 py-[18px] sm:px-5">
+        <div className="my-[-13px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
-            <strong className="text-sm font-bold text-white">{djs.length} talentos</strong>
             <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
               {visibleDjs.length} exibidos
             </span>
-          </div>
-
-          <div className="unk-liquid-input flex h-10 w-full items-center gap-2 rounded-xl px-3 sm:w-64">
-            <Search size={15} className="shrink-0 text-zinc-400" />
-            <input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Buscar DJ"
-              aria-label="Buscar DJ"
-              className="w-full bg-transparent text-xs text-white placeholder:text-zinc-500 focus:outline-none"
-            />
           </div>
         </div>
 
@@ -439,7 +436,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           </p>
         ) : (
           <div
-            className="mt-4 flex items-stretch gap-2.5 overflow-x-auto pb-1"
+            className="mt-[-33px] mb-[5px] flex flex-wrap items-start justify-center gap-[15px]"
             role="group"
             aria-label="Selecionar DJ"
           >
@@ -454,7 +451,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                     setSelectedDj(dj);
                     setTab("overview");
                   }}
-                  className={`flex w-[98px] shrink-0 flex-col items-center justify-center gap-2 rounded-2xl border px-2.5 py-3 text-center transition ${
+                  className={`flex w-[98px] flex-col items-center justify-center gap-2 rounded-2xl border px-0 py-3 text-center transition ${
                     isSelected
                       ? "border-white/30 bg-white/[0.12] text-white shadow-md"
                       : "border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:bg-white/[0.06] hover:text-zinc-100"
