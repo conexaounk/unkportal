@@ -83,8 +83,7 @@ function createEnv(options: { proposalStatus?: string; batchChanges?: number } =
   };
   const env = {
     DB: database,
-    ARTIST_FILES: bucket,
-    DJ_PRESSKIT: bucket,
+    FILES: bucket,
     SUPABASE_URL: "https://example.supabase.co",
     SUPABASE_PUBLISHABLE_KEY: "test-key",
   } satisfies ArtistWorkerEnv;

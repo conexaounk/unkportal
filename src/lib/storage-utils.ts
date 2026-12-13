@@ -13,16 +13,16 @@ function fileUrl(key: string): string {
 }
 
 export const getDJAvatarUrl = async (djName: string): Promise<string | null> =>
-  djName ? fileUrl(`${getDJSlug(djName)}/avatars`) : null;
+  djName ? fileUrl(`dj-media/${getDJSlug(djName)}/avatars`) : null;
 
 export const getAvatarBucketPath = (djName: string): string =>
-  djName ? fileUrl(`${getDJSlug(djName)}/avatars`) : "";
+  djName ? fileUrl(`dj-media/${getDJSlug(djName)}/avatars`) : "";
 
 export const getPresskitBucketPath = (djName: string): string =>
-  djName ? fileUrl(`${getDJSlug(djName)}/presskit`) : "";
+  djName ? fileUrl(`dj-media/${getDJSlug(djName)}/presskit`) : "";
 
 export const buildAvatarUrl = (djName: string, fileName: string): string =>
-  fileUrl(`${getDJSlug(djName)}/avatars/${fileName}`);
+  fileUrl(`dj-media/${getDJSlug(djName)}/avatars/${fileName}`);
 
 export const buildPresskitUrl = (djName: string, category: string, fileName: string): string =>
-  fileUrl(`${getDJSlug(djName)}/${category}/${fileName}`);
+  fileUrl(`dj-media/${getDJSlug(djName)}/${category}/${fileName}`);

@@ -103,7 +103,7 @@ export async function createEvent(payload: Record<string, unknown>): Promise<DjE
 
 export async function uploadDjFile(djId: string, file: File, prefix = "media"): Promise<string> {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-  const key = `${djId}/${prefix}/${crypto.randomUUID()}-${safeName}`;
+  const key = `dj-media/${djId}/${prefix}/${crypto.randomUUID()}-${safeName}`;
   const form = new FormData();
   form.set("key", key);
   form.set("file", file, file.name);
@@ -116,7 +116,7 @@ export async function uploadDjProfileImage(
   file: File,
   type: "avatar" | "background",
 ): Promise<string> {
-  const key = `profile/${djId}/${type}/${crypto.randomUUID()}.jpg`;
+  const key = `avatar-djs/${djId}/${type}/${crypto.randomUUID()}.jpg`;
   const form = new FormData();
   form.set("key", key);
   form.set("file", file, file.name);

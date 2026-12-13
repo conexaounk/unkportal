@@ -16,12 +16,8 @@
   ],
   "r2_buckets": [
     {
-      "binding": "ARTIST_FILES",
+      "binding": "FILES",
       "bucket_name": "unk-music",
-    },
-    {
-      "binding": "DJ_PRESSKIT",
-      "bucket_name": "dj-presskit",
     },
   ],
 }

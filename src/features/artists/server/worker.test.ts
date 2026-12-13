@@ -53,8 +53,7 @@ function createEnv() {
   };
   const env = {
     DB: database,
-    ARTIST_FILES: bucket,
-    DJ_PRESSKIT: bucket,
+    FILES: bucket,
   } satisfies ArtistWorkerEnv;
   return { env, writes };
 }

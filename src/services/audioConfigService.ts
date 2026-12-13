@@ -5,7 +5,7 @@ export interface AudioConfig {
   profile_id?: string | null;
   song_name: string;
   composer: string;
-  /** Chave persistente no R2, normalmente login-audio/...; mantemos o nome por compatibilidade com D1. */
+  /** Chave persistente no bucket unk-music, normalmente audio/... . */
   audio_url: string;
   audio_duration?: number | null;
   trim_start?: number | null;
@@ -108,7 +108,7 @@ export async function deleteAudioConfig(configId: string): Promise<boolean> {
 export async function uploadAudioFile(file: File, fileName: string): Promise<string | null> {
   try {
     const safeName = fileName.replace(/[^a-zA-Z0-9._-]+/g, "-").slice(-180) || "audio";
-    const key = `login-audio/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
+    const key = `audio/${Date.now()}-${crypto.randomUUID()}-${safeName}`;
     const form = new FormData();
     form.set("key", key);
     form.set("file", file);
@@ -125,7 +125,7 @@ export async function uploadAudioFile(file: File, fileName: string): Promise<str
 
 export async function resolveAudioPreview(audioKey: string): Promise<string> {
   if (audioKey.startsWith("blob:")) return audioKey;
-  if (!audioKey.startsWith("login-audio/")) {
+  if (!audioKey.startsWith("audio/") && !audioKey.startsWith("login-audio/")) {
     throw new Error("A configuração de áudio não possui uma chave R2 válida.");
   }
   const blob = await artistWorkerBlobRequest(
@@ -135,7 +135,11 @@ export async function resolveAudioPreview(audioKey: string): Promise<string> {
 }
 
 export async function deleteAudioFile(audioKey: string): Promise<boolean> {
-  if (!audioKey || audioKey.startsWith("blob:") || !audioKey.startsWith("login-audio/")) {
+  if (
+    !audioKey ||
+    audioKey.startsWith("blob:") ||
+    (!audioKey.startsWith("audio/") && !audioKey.startsWith("login-audio/"))
+  ) {
     return false;
   }
   try {

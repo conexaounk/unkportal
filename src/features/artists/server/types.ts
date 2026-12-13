@@ -33,8 +33,7 @@ export interface R2Bucket {
 
 export interface ArtistWorkerEnv {
   DB: D1Database;
-  ARTIST_FILES: R2Bucket;
-  DJ_PRESSKIT: R2Bucket;
+  FILES: R2Bucket;
   SUPABASE_URL?: string;
   SUPABASE_PUBLISHABLE_KEY?: string;
   VITE_SUPABASE_URL?: string;
