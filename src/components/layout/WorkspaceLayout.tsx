@@ -69,7 +69,7 @@ function DockRouteLink({
         <Icon size={21} style={{ color: isActive ? "#fff" : item.iconColor }} />
       </motion.span>
       {isActive && <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-white/80" />}
-      <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         {item.label}
       </span>
     </Link>
@@ -232,7 +232,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
       </div>
 
       <nav
-        className="fixed bottom-4 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1 overflow-x-auto rounded-[24px] border border-white/15 bg-zinc-900/75 px-[21px] py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:flex"
+        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1 overflow-visible rounded-[24px] border border-white/15 bg-zinc-900/75 px-[21px] py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:flex"
         aria-label="Navegação principal"
         onMouseMove={(event) => dockMouseX.set(event.clientX)}
         onMouseLeave={() => dockMouseX.set(Number.NEGATIVE_INFINITY)}
