@@ -515,13 +515,17 @@ export function AgendaFeaturedCompositeCard({
         />
       )}
       <div
-        className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6"
-        style={isDesktop ? { paddingBottom: leftBoxHeight + 20, paddingRight: 123 } : undefined}
+        className="relative z-10 -my-[19px] flex h-full flex-col justify-between p-5 sm:p-6"
+        style={
+          isDesktop
+            ? { paddingTop: 33, paddingBottom: leftBoxHeight - 3, paddingRight: 123 }
+            : undefined
+        }
       >
         {mainContent}
       </div>
       <div
-        className={`relative z-10 -my-[120px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
+        className={`relative z-10 -my-[162px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-[rgba(29,27,31,0.22)] px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
           isDesktop ? "absolute bottom-0 left-0" : "mx-3"
         }`}
         style={isDesktop ? { width: leftBoxWidth - 10, height: leftBoxHeight - 10 } : undefined}
@@ -529,7 +533,11 @@ export function AgendaFeaturedCompositeCard({
         {aiChatContent}
       </div>
       <div
-        className={`z-10 ${isDesktop ? "absolute bottom-0 right-0 pl-2 pt-2" : "mx-3 mb-3"}`}
+        className={`z-10 ${
+          isDesktop
+            ? "absolute bottom-0 right-0 mt-[18px] mb-[18px] pl-2 pt-9 pb-[17px]"
+            : "mx-3 mb-3"
+        }`}
         style={isDesktop ? { width: rightPillWidth, height: rightPillHeight } : undefined}
       >
         <div className="flex h-full w-full flex-row items-center justify-around rounded-full border border-white/40 bg-zinc-100/95 py-2 text-zinc-900 shadow-2xl backdrop-blur-xl sm:flex-col">

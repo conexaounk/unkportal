@@ -299,9 +299,8 @@ export default function DashboardPage() {
             }
             aiChatContent={
               <div className="flex h-full flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-2">
+                <div className="my-[10px] flex items-center justify-between gap-2">
                   <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1 text-[10px] font-bold text-white">
-                    <Sparkles className="h-3 w-3 text-lime-300" />
                     Assistente UNK
                   </span>
                   <span className="shrink-0 font-mono text-[10px] font-bold text-zinc-600">
@@ -331,7 +330,7 @@ export default function DashboardPage() {
                     event.preventDefault();
                     answerAssistant(assistantPrompt);
                   }}
-                  className="w-full rounded-2xl border border-zinc-900/15 bg-white/70 p-1.5 transition-colors focus-within:border-zinc-900/40"
+                  className="w-full rounded-2xl border border-zinc-900/15 bg-white p-1.5 transition-colors focus-within:border-zinc-900/40"
                 >
                   <textarea
                     value={assistantPrompt}

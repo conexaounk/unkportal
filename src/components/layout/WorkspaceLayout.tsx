@@ -236,7 +236,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
   return (
     <div className="relative isolate min-h-screen w-full bg-[#070709] text-zinc-100">
-      <div className="relative z-10 flex min-h-screen w-full pb-24">
+      <div className="relative z-10 my-[6px] flex min-h-screen w-full pb-0">
         <main className="main-content min-w-0 flex-1">
           {activeNav !== "Visão geral" && (
             <header className="topbar">
