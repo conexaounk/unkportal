@@ -163,7 +163,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         <div className="absolute bottom-0 right-10 h-[26rem] w-[30rem] rounded-full bg-zinc-400/[0.025] blur-[130px]" />
       </div>
 
-      <div className="relative z-10 flex min-h-screen w-full pb-20 md:pb-24">
+      <div className="relative z-10 flex min-h-screen w-full pb-24">
         <main className="main-content min-w-0 flex-1">
           {activeNav !== "Visão geral" && (
             <header className="topbar">
@@ -256,22 +256,31 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
       {/* Navegação móvel */}
       <nav
-        className="mobile-nav fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-white/10 bg-[#0b0b0f]/95 px-2 py-2 backdrop-blur-xl md:hidden"
+        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0 overflow-visible rounded-[24px] border border-white/15 bg-zinc-900/75 px-2 py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:hidden"
         aria-label="Navegação móvel"
       >
         {mobileNavItems.map(({ label, to, icon: Icon, iconColor }) => (
           <Link
             key={label}
             to={to}
+            title={label}
             aria-label={label}
-            className="flex flex-col items-center gap-0.5 rounded-xl px-2 py-1 text-[10px] font-medium transition"
-            activeProps={{ "aria-current": "page", className: "bg-white/10 text-white" }}
-            inactiveProps={{ className: "text-zinc-400" }}
+            className="group relative flex h-12 w-8 shrink-0 items-center justify-center rounded-2xl text-zinc-400 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            activeProps={{ "aria-current": "page", className: "bg-white/15" }}
           >
             {({ isActive }) => (
               <>
-                <Icon style={{ color: isActive ? "#ffffff" : iconColor }} size={17} />
-                <span>{label === "Configurações" ? "Config." : label.split(" ")[0]}</span>
+                <Icon
+                  className={`transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-125 group-active:-translate-y-1 group-active:scale-125 ${isActive ? "-translate-y-1 scale-110" : ""}`}
+                  style={{ color: isActive ? "#ffffff" : iconColor }}
+                  size={18}
+                />
+                {isActive && (
+                  <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-white/80" />
+                )}
+                <span className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  {label}
+                </span>
               </>
             )}
           </Link>
