@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   AnimatePresence,
   motion,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
   type MotionValue,
@@ -25,54 +26,100 @@ type SidebarProfile = {
 
 const mobileNavItems = [...navItems.slice(1), navItems[0]!, ...workspaceItems, settingsItem];
 type WorkspaceItem = (typeof navItems)[number];
+type GenieTransition = { path: string; id: number };
+
+function createGeniePath(button: HTMLAnchorElement) {
+  const origin = button.getBoundingClientRect();
+  const target = document.querySelector<HTMLElement>(".main-content")?.getBoundingClientRect();
+  const x = origin.left + origin.width / 2;
+  const y = origin.top + origin.height / 2;
+  const targetY = Math.max(24, y - 60);
+  const targetWidth = target
+    ? Math.min(target.width * 0.72, 110)
+    : Math.min(window.innerWidth * 0.72, 110);
+  const originHalfWidth = Math.max(origin.width / 2, 16);
+  const targetHalfWidth = targetWidth / 2;
+  const left = Math.max(12, Math.min(window.innerWidth - 12, x - targetHalfWidth));
+  const right = Math.max(12, Math.min(window.innerWidth - 12, x + targetHalfWidth));
+  const controlY = targetY + (y - targetY) * 0.55;
+
+  return [
+    `M ${x - originHalfWidth} ${y}`,
+    `C ${x - originHalfWidth} ${controlY}, ${left} ${controlY}, ${left} ${targetY}`,
+    `L ${right} ${targetY}`,
+    `C ${right} ${controlY}, ${x + originHalfWidth} ${controlY}, ${x + originHalfWidth} ${y}`,
+    "Z",
+  ].join(" ");
+}
 
 function DockRouteLink({
   item,
   pathname,
   mouseX,
-  onActivate,
+  onSelect,
+  reduceMotion,
+  compact = false,
 }: {
   item: WorkspaceItem;
   pathname: string;
   mouseX: MotionValue<number>;
-  onActivate: (isActive: boolean) => void;
+  onSelect: (button: HTMLAnchorElement, isActive: boolean) => void;
+  reduceMotion: boolean;
+  compact?: boolean;
 }) {
-  const linkRef = useRef<HTMLAnchorElement>(null);
+  const slotRef = useRef<HTMLDivElement>(null);
   const distance = useTransform(mouseX, (value) => {
-    const bounds = linkRef.current?.getBoundingClientRect();
-    return bounds ? value - bounds.left - bounds.width / 2 : 100;
+    const bounds = slotRef.current?.getBoundingClientRect();
+    return bounds ? value - bounds.left - bounds.width / 2 : Number.POSITIVE_INFINITY;
   });
-  const scale = useSpring(useTransform(distance, [-100, 0, 100], [1, 1.42, 1]), {
-    mass: 0.1,
-    stiffness: 180,
-    damping: 14,
-  });
+  const spring = { mass: 0.12, stiffness: 210, damping: 16 };
+  const scale = useSpring(
+    useTransform(distance, [-112, -56, 0, 56, 112], [1, 1.1, 1.52, 1.1, 1]),
+    spring,
+  );
+  const lift = useSpring(
+    useTransform(distance, [-112, -56, 0, 56, 112], [0, -3, -9, -3, 0]),
+    spring,
+  );
+  const zIndex = useTransform(scale, (value) => Math.round(value * 10));
   const Icon = item.icon;
   const isActive = pathname === item.to || pathname.startsWith(`${String(item.to)}/`);
 
   return (
-    <Link
-      ref={linkRef}
-      to={item.to}
-      title={item.label}
-      aria-label={item.label}
-      aria-current={isActive ? "page" : undefined}
-      onClick={(event) => {
-        if (isActive) event.preventDefault();
-        onActivate(isActive);
-      }}
-      className={`group relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl transition-colors ${
-        isActive ? "bg-white/15" : "hover:bg-white/10"
-      }`}
+    <motion.div
+      ref={slotRef}
+      className={`group relative flex h-12 shrink-0 items-center justify-center ${compact ? "w-8" : "w-12"}`}
+      style={{ zIndex: reduceMotion ? 1 : zIndex }}
     >
-      <motion.span style={{ scale }} className="flex items-center justify-center">
-        <Icon size={21} style={{ color: isActive ? "#fff" : item.iconColor }} />
-      </motion.span>
-      {isActive && <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-white/80" />}
+      <Link
+        to={item.to}
+        title={item.label}
+        aria-label={item.label}
+        aria-current={isActive ? "page" : undefined}
+        onClick={(event) => {
+          if (isActive) event.preventDefault();
+          onSelect(event.currentTarget, isActive);
+        }}
+        className={`relative flex h-12 w-full shrink-0 items-center justify-center rounded-2xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+          isActive ? "bg-white/15" : "hover:bg-white/10"
+        }`}
+      >
+        <motion.span
+          style={{
+            scale: reduceMotion ? 1 : scale,
+            y: reduceMotion ? 0 : lift,
+            transformOrigin: "center bottom",
+          }}
+          className="flex items-center justify-center"
+        >
+          <Icon size={compact ? 18 : 21} style={{ color: isActive ? "#fff" : item.iconColor }} />
+        </motion.span>
+        {isActive && <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-white/80" />}
+      </Link>
       <span className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         {item.label}
       </span>
-    </Link>
+    </motion.div>
   );
 }
 
@@ -92,8 +139,39 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const [profile, setProfile] = useState<SidebarProfile | null>(null);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const [minimizedPath, setMinimizedPath] = useState<string | null>(null);
-  const dockMouseX = useMotionValue(Number.NEGATIVE_INFINITY);
+  const dockMouseX = useMotionValue(Number.POSITIVE_INFINITY);
+  const reduceMotion = Boolean(useReducedMotion());
+  const gradientId = useId().replaceAll(":", "");
+  const [genieTransition, setGenieTransition] = useState<GenieTransition | null>(null);
+  const transitionTimer = useRef<number | null>(null);
+  const transitionId = useRef(0);
   const isMinimized = minimizedPath === pathname;
+
+  useEffect(
+    () => () => {
+      if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+    },
+    [],
+  );
+
+  function selectDockItem(button: HTMLAnchorElement, isActive: boolean) {
+    if (
+      !reduceMotion &&
+      !isActive &&
+      window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      if (transitionTimer.current !== null) window.clearTimeout(transitionTimer.current);
+      transitionId.current += 1;
+      setGenieTransition({ path: createGeniePath(button), id: transitionId.current });
+      transitionTimer.current = window.setTimeout(() => setGenieTransition(null), 190);
+    }
+
+    if (isActive) {
+      setMinimizedPath(isMinimized ? null : pathname);
+    } else {
+      setMinimizedPath(null);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -157,12 +235,6 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
   return (
     <div className="relative isolate min-h-screen w-full bg-[#070709] text-zinc-100">
-      {/* Glow atmosférico neutro (sem roxo) */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 z-0 overflow-hidden">
-        <div className="absolute -top-40 left-1/4 h-[32rem] w-[42rem] rounded-full bg-white/[0.03] blur-[140px]" />
-        <div className="absolute bottom-0 right-10 h-[26rem] w-[30rem] rounded-full bg-zinc-400/[0.025] blur-[130px]" />
-      </div>
-
       <div className="relative z-10 flex min-h-screen w-full pb-24">
         <main className="main-content min-w-0 flex-1">
           {activeNav !== "Visão geral" && (
@@ -231,11 +303,42 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         </main>
       </div>
 
+      {genieTransition && (
+        <motion.svg
+          key={genieTransition.id}
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-50 size-full print:hidden"
+          viewBox={`0 0 ${window.innerWidth} ${window.innerHeight}`}
+          preserveAspectRatio="none"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: [0, 0.25, 0] }}
+          transition={{ duration: 0.19, ease: "easeOut" }}
+        >
+          <defs>
+            <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+              <stop offset="0%" stopColor="var(--app-info-solid)" stopOpacity="0" />
+              <stop offset="100%" stopColor="var(--app-info-solid)" stopOpacity="0.34" />
+            </linearGradient>
+          </defs>
+          <motion.path
+            d={genieTransition.path}
+            fill={`url(#${gradientId})`}
+            stroke="var(--app-info-solid)"
+            strokeOpacity="0.3"
+            strokeWidth="1.5"
+            initial={{ pathLength: 0 }}
+            animate={{ pathLength: 1 }}
+            transition={{ duration: 0.16, ease: "easeOut" }}
+          />
+        </motion.svg>
+      )}
       <nav
         className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1 overflow-visible rounded-[24px] border border-white/15 bg-zinc-900/75 px-[21px] py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:flex"
         aria-label="Navegação principal"
-        onMouseMove={(event) => dockMouseX.set(event.clientX)}
-        onMouseLeave={() => dockMouseX.set(Number.NEGATIVE_INFINITY)}
+        onPointerMove={(event) => {
+          if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
+        }}
+        onPointerLeave={() => dockMouseX.set(Number.POSITIVE_INFINITY)}
       >
         {dockItems.map((item) => (
           <DockRouteLink
@@ -243,13 +346,8 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             item={item}
             pathname={pathname}
             mouseX={dockMouseX}
-            onActivate={(isActive) => {
-              if (isActive) {
-                setMinimizedPath(isMinimized ? null : pathname);
-              } else {
-                setMinimizedPath(null);
-              }
-            }}
+            onSelect={selectDockItem}
+            reduceMotion={reduceMotion}
           />
         ))}
       </nav>
@@ -258,32 +356,23 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
       <nav
         className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0 overflow-visible rounded-[24px] border border-white/15 bg-zinc-900/75 px-2 py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:hidden"
         aria-label="Navegação móvel"
+        onPointerMove={(event) => {
+          if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
+        }}
+        onPointerLeave={() => dockMouseX.set(Number.POSITIVE_INFINITY)}
       >
-        {mobileNavItems.map(({ label, to, icon: Icon, iconColor }) => (
-          <Link
-            key={label}
-            to={to}
-            title={label}
-            aria-label={label}
-            className="group relative flex h-12 w-8 shrink-0 items-center justify-center rounded-2xl text-zinc-400 transition-colors hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-            activeProps={{ "aria-current": "page", className: "bg-white/15" }}
-          >
-            {({ isActive }) => (
-              <>
-                <Icon
-                  className={`transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-125 group-active:-translate-y-1 group-active:scale-125 ${isActive ? "-translate-y-1 scale-110" : ""}`}
-                  style={{ color: isActive ? "#ffffff" : iconColor }}
-                  size={18}
-                />
-                {isActive && (
-                  <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-white/80" />
-                )}
-                <span className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                  {label}
-                </span>
-              </>
-            )}
-          </Link>
+        {mobileNavItems.map((item) => (
+          <DockRouteLink
+            key={item.label}
+            item={item}
+            pathname={pathname}
+            mouseX={dockMouseX}
+            onSelect={(button, isActive) => {
+              if (!isActive) selectDockItem(button, isActive);
+            }}
+            reduceMotion={reduceMotion}
+            compact
+          />
         ))}
       </nav>
     </div>
