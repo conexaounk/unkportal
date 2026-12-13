@@ -88,34 +88,33 @@ function DockRouteLink({
   return (
     <motion.div
       ref={slotRef}
-      className={`group relative flex h-12 shrink-0 items-center justify-center ${compact ? "w-8" : "w-12"}`}
+      className={`group relative flex shrink-0 items-center justify-center ${compact ? "h-10 w-10" : "h-12 w-12"}`}
       style={{ zIndex: reduceMotion ? 1 : zIndex }}
     >
-      <Link
-        to={item.to}
-        title={item.label}
-        aria-label={item.label}
-        aria-current={isActive ? "page" : undefined}
-        onClick={(event) => {
-          if (isActive) event.preventDefault();
-          onSelect(event.currentTarget, isActive);
+      <motion.div
+        className="h-full w-full"
+        style={{
+          scale: reduceMotion ? 1 : scale,
+          y: reduceMotion ? 0 : lift,
+          transformOrigin: "center bottom",
         }}
-        className={`relative flex h-12 w-full shrink-0 items-center justify-center rounded-2xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
-          isActive ? "bg-white/15" : "hover:bg-white/10"
-        }`}
       >
-        <motion.span
-          style={{
-            scale: reduceMotion ? 1 : scale,
-            y: reduceMotion ? 0 : lift,
-            transformOrigin: "center bottom",
+        <Link
+          to={item.to}
+          title={item.label}
+          aria-label={item.label}
+          aria-current={isActive ? "page" : undefined}
+          onClick={(event) => {
+            if (isActive) event.preventDefault();
+            onSelect(event.currentTarget, isActive);
           }}
-          className="flex items-center justify-center"
+          style={{ backgroundColor: item.iconColor }}
+          className="relative flex h-full w-full items-center justify-center rounded-[16px] border border-white/50 shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),0_7px_14px_rgba(0,0,0,0.22)] transition-[filter,box-shadow] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
         >
-          <Icon size={compact ? 18 : 21} style={{ color: isActive ? "#fff" : item.iconColor }} />
-        </motion.span>
-        {isActive && <span className="absolute -bottom-1 h-1 w-1 rounded-full bg-white/80" />}
-      </Link>
+          <Icon size={compact ? 18 : 21} className="text-white drop-shadow-sm" />
+          {isActive && <span className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-zinc-900" />}
+        </Link>
+      </motion.div>
       <span className="pointer-events-none absolute -top-9 left-1/2 z-50 -translate-x-1/2 whitespace-nowrap rounded-md border border-white/10 bg-zinc-900 px-2 py-1 text-[10px] text-white opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
         {item.label}
       </span>
@@ -333,7 +332,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         </motion.svg>
       )}
       <nav
-        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1 overflow-visible rounded-[24px] border border-white/15 bg-zinc-900/75 px-[21px] py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:flex"
+        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-1.5 overflow-visible rounded-[24px] border border-white/80 bg-white/90 px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] backdrop-blur-2xl md:flex"
         aria-label="Navegação principal"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
@@ -354,7 +353,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
       {/* Navegação móvel */}
       <nav
-        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0 overflow-visible rounded-[24px] border border-white/15 bg-zinc-900/75 px-2 py-2.5 shadow-[0_12px_48px_rgba(0,0,0,0.55)] backdrop-blur-2xl md:hidden"
+        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0.5 overflow-x-auto overflow-y-hidden rounded-[24px] border border-white/80 bg-white/90 px-2 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] backdrop-blur-2xl md:hidden"
         aria-label="Navegação móvel"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
