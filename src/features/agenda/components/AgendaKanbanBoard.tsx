@@ -1,10 +1,24 @@
 import { CalendarDays, Plus, X } from "lucide-react";
 import { useRef, useState, type FocusEvent, type FormEvent } from "react";
-import type { DashboardTask } from "../lib/model";
-import { formatTaskDate } from "../lib/model";
+import type { Tables } from "@/integrations/supabase/types";
+
+type AgendaKanbanTask = Pick<
+  Tables<"agenda_items">,
+  "id" | "title" | "date" | "status" | "category"
+>;
 
 type BoardStatus = "todo" | "in_progress" | "completed";
 type BoardColumn = { id: BoardStatus; label: string; color: string };
+
+function formatTaskDueDate(value: string) {
+  return new Date(value)
+    .toLocaleDateString("pt-BR", {
+      day: "2-digit",
+      month: "short",
+      timeZone: "America/Sao_Paulo",
+    })
+    .replace(".", "");
+}
 
 const boardColumns: BoardColumn[] = [
   { id: "todo", label: "A fazer", color: "bg-amber-300" },
@@ -129,10 +143,10 @@ function KanbanColumn({
   onMove,
 }: {
   column: BoardColumn;
-  tasks: DashboardTask[];
-  allTasks: DashboardTask[];
+  tasks: AgendaKanbanTask[];
+  allTasks: AgendaKanbanTask[];
   onCreate: (title: string, status: BoardStatus) => Promise<boolean>;
-  onMove: (task: DashboardTask, status: BoardStatus) => Promise<boolean>;
+  onMove: (task: AgendaKanbanTask, status: BoardStatus) => Promise<boolean>;
 }) {
   return (
     <section
@@ -170,7 +184,7 @@ function KanbanColumn({
               </span>
               <span className="ml-auto inline-flex items-center gap-1 normal-case tracking-normal text-zinc-400">
                 <CalendarDays className="h-3 w-3" />
-                {formatTaskDate(task.date)}
+                {formatTaskDueDate(task.date)}
               </span>
             </div>
             <h4
@@ -206,14 +220,14 @@ function KanbanColumn({
   );
 }
 
-export function DashboardAgendaKanban({
+export function AgendaKanbanBoard({
   tasks,
   onCreate,
   onMove,
 }: {
-  tasks: DashboardTask[];
+  tasks: AgendaKanbanTask[];
   onCreate: (title: string, status: BoardStatus) => Promise<boolean>;
-  onMove: (task: DashboardTask, status: BoardStatus) => Promise<boolean>;
+  onMove: (task: AgendaKanbanTask, status: BoardStatus) => Promise<boolean>;
 }) {
   return (
     <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain pb-1 sm:grid sm:grid-cols-3 sm:overflow-visible sm:snap-none">

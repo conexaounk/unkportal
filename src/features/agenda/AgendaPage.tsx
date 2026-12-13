@@ -30,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { AgendaKanbanBoard } from "./components/AgendaKanbanBoard";
 import "./AgendaPage.css";
 
 type AgendaRecord = Tables<"agenda_items">;
@@ -376,18 +377,41 @@ export default function AgendaPage() {
     await loadData();
   }
 
-  async function updateItemStatus(item: AgendaRecord, status: string) {
-    if (!user) return;
+  async function createAgendaTask(title: string, status: string) {
+    if (!user) return false;
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 7);
+    try {
+      const task = await createAppResource<AgendaRecord>(appWorkerResource("agenda"), {
+        title,
+        description: null,
+        date: dueDate.toISOString(),
+        category: "task",
+        status,
+      });
+      setAgendaItems((items) => [task, ...items]);
+      setFeedback("Tarefa criada.");
+      return true;
+    } catch (error) {
+      console.error("Não foi possível criar a tarefa:", error);
+      setFeedback("Não foi possível criar a tarefa. Confira as permissões de acesso.");
+      return false;
+    }
+  }
+
+  async function updateItemStatus(item: Pick<AgendaRecord, "id">, status: string) {
+    if (!user) return false;
     try {
       await updateAppResource<AgendaRecord>(appWorkerResource("agenda"), item.id, { status });
     } catch (error) {
       console.error("Não foi possível atualizar o status:", error);
       setFeedback("Não foi possível mover o item no Kanban. Confira as permissões de acesso.");
-      return;
+      return false;
     }
     setAgendaItems((items) =>
       items.map((current) => (current.id === item.id ? { ...current, status } : current)),
     );
+    return true;
   }
 
   async function deleteNote(item: AgendaRecord) {
@@ -617,82 +641,11 @@ export default function AgendaPage() {
           )}
 
           {view === "kanban" && (
-            <div className="agenda-kanban">
-              {BOARD_COLUMNS.map((column) => {
-                const columnItems = kanbanItems.filter(
-                  (item) => normalizeBoardStatus(item.status) === column.id,
-                );
-                return (
-                  <section
-                    className="agenda-kanban-column"
-                    key={column.id}
-                    onDragOver={(event) => event.preventDefault()}
-                    onDrop={(event) => {
-                      event.preventDefault();
-                      const item = kanbanItems.find(
-                        (candidate) => candidate.id === event.dataTransfer.getData("text/plain"),
-                      );
-                      if (item) void updateItemStatus(item, column.id);
-                    }}
-                  >
-                    <header>
-                      <div>
-                        <span className={`kanban-dot ${column.id}`} />
-                        <h2>{column.label}</h2>
-                      </div>
-                      <span className="kanban-count">{columnItems.length}</span>
-                    </header>
-                    {columnItems.length ? (
-                      <div className="agenda-kanban-list">
-                        {columnItems.map((item) => (
-                          <article
-                            className="agenda-task-card"
-                            key={item.id}
-                            draggable
-                            onDragStart={(event) =>
-                              event.dataTransfer.setData("text/plain", item.id)
-                            }
-                          >
-                            <div className="agenda-task-top">
-                              <span>
-                                {item.category === "commitment" || item.category === "meeting"
-                                  ? "COMPROMISSO"
-                                  : "TAREFA"}
-                              </span>
-                              <span>
-                                <Clock3 size={12} />{" "}
-                                {new Date(item.date).toLocaleDateString("pt-BR", {
-                                  day: "2-digit",
-                                  month: "short",
-                                })}
-                              </span>
-                            </div>
-                            <h3>{item.title}</h3>
-                            {item.description && <p>{item.description}</p>}
-                            <label className="agenda-status-control">
-                              Mover para
-                              <select
-                                aria-label={`Status de ${item.title}`}
-                                value={normalizeBoardStatus(item.status)}
-                                onChange={(event) =>
-                                  void updateItemStatus(item, event.target.value)
-                                }
-                              >
-                                <option value="todo">A fazer</option>
-                                <option value="in_progress">Em andamento</option>
-                                <option value="completed">Concluído</option>
-                              </select>
-                            </label>
-                          </article>
-                        ))}
-                      </div>
-                    ) : (
-                      <div className="agenda-column-empty">Nenhum item por aqui.</div>
-                    )}
-                  </section>
-                );
-              })}
-            </div>
+            <AgendaKanbanBoard
+              tasks={kanbanItems}
+              onCreate={createAgendaTask}
+              onMove={updateItemStatus}
+            />
           )}
 
           {view === "notes" && (
