@@ -300,7 +300,6 @@ export default function ProducersPage() {
     <div className="management-page producers-management-page">
       <section className="management-header">
         <div>
-          <p className="eyebrow">WORKSPACE · GESTÃO</p>
           <h1>Produtores</h1>
           <p className="page-subtitle">
             Centralize os parceiros comerciais, contatos e condições de operação da UNK.
@@ -323,27 +322,6 @@ export default function ProducersPage() {
           </button>
         </div>
       )}
-      <section className="producer-overview">
-        <div>
-          <span className="hero-kicker">
-            <span className="live-dot" /> BASE COMERCIAL
-          </span>
-          <h2>
-            Relações que
-            <br />
-            <i>movem a operação.</i>
-          </h2>
-          <p>Tenha os dados essenciais dos produtores acessíveis para cada contratação e evento.</p>
-        </div>
-        <div className="producer-overview-stat">
-          <strong>{producers.length}</strong>
-          <span>
-            produtores
-            <br />
-            cadastrados
-          </span>
-        </div>
-      </section>
       <section className="metric-grid producer-metrics">
         <div className="metric-card metric-featured">
           <div className="metric-icon">
