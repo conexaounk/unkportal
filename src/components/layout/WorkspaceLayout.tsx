@@ -23,7 +23,7 @@ type SidebarProfile = {
   role: string | null;
 };
 
-const mobileNavItems = [...navItems, ...workspaceItems, settingsItem];
+const mobileNavItems = [...navItems.slice(1), navItems[0]!, ...workspaceItems, settingsItem];
 type WorkspaceItem = (typeof navItems)[number];
 
 function DockRouteLink({
