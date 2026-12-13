@@ -108,8 +108,10 @@ function DockRouteLink({
             if (isActive) event.preventDefault();
             onSelect(event.currentTarget, isActive);
           }}
-          style={{ backgroundColor: item.iconColor }}
-          className="relative flex h-full w-full items-center justify-center rounded-[16px] border border-white/50 shadow-[inset_0_1px_2px_rgba(255,255,255,0.35),0_7px_14px_rgba(0,0,0,0.22)] transition-[filter,box-shadow] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400"
+          style={{ backgroundColor: isActive ? item.iconColor : "rgba(255, 255, 255, 0.07)" }}
+          className={`relative flex h-full w-full items-center justify-center rounded-[16px] border shadow-[inset_0_1px_2px_rgba(255,255,255,0.15),0_7px_14px_rgba(0,0,0,0.22)] transition-[filter,box-shadow] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-sky-400 ${
+            isActive ? "border-white/50" : "border-white/15"
+          }`}
         >
           <Icon size={compact ? 18 : 21} className="text-white drop-shadow-sm" />
           {isActive && <span className="absolute -bottom-1.5 h-1 w-1 rounded-full bg-zinc-900" />}
@@ -353,7 +355,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
       {/* Navegação móvel */}
       <nav
-        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0.5 overflow-x-auto overflow-y-hidden rounded-[24px] border border-white/80 bg-white/90 px-2 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] backdrop-blur-2xl md:hidden"
+        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0.5 overflow-x-auto overflow-y-hidden rounded-[24px] border border-[rgba(255,255,255,0.17)] bg-[rgba(0,0,0,0.15)] px-2 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.15)] backdrop-blur-2xl md:hidden"
         aria-label="Navegação móvel"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
