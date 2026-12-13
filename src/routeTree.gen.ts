@@ -9,72 +9,40 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as SplatRouteImport } from './routes/$'
-import { Route as AgendaRouteImport } from './routes/agenda'
-import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
-import { Route as DashboardRouteImport } from './routes/dashboard'
-import { Route as DjsRouteImport } from './routes/djs'
-import { Route as FinanceiroRouteImport } from './routes/financeiro'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as MarketingRouteImport } from './routes/marketing'
-import { Route as ProdutoresRouteImport } from './routes/produtores'
-import { Route as ProjetosRouteImport } from './routes/projetos'
-import { Route as AdminArtistasRouteImport } from './routes/admin.artistas'
-import { Route as DjsIndexRouteImport } from './routes/djs.index'
-import { Route as DjsDjIdRouteImport } from './routes/djs.$djId'
+import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated.index'
+import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated.agenda'
+import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authenticated.configuracoes'
+import { Route as AuthenticatedDjsRouteImport } from './routes/_authenticated.djs'
+import { Route as AuthenticatedFinanceiroRouteImport } from './routes/_authenticated.financeiro'
+import { Route as AuthenticatedMarketingRouteImport } from './routes/_authenticated.marketing'
+import { Route as AuthenticatedProdutoresRouteImport } from './routes/_authenticated.produtores'
+import { Route as AuthenticatedProjetosRouteImport } from './routes/_authenticated.projetos'
 import { Route as PortalArtistaRouteImport } from './routes/portal.artista'
 import { Route as PresskitTokenRouteImport } from './routes/presskit.$token'
 import { Route as PropostaTokenRouteImport } from './routes/proposta.$token'
-import { Route as AdminArtistasIndexRouteImport } from './routes/admin.artistas.index'
-import { Route as AdminArtistasIntakeIdRouteImport } from './routes/admin.artistas.$intakeId'
-import { Route as AdminArtistasNovoRouteImport } from './routes/admin.artistas.novo'
+import { Route as AuthenticatedAdminArtistasRouteImport } from './routes/_authenticated.admin.artistas'
+import { Route as AuthenticatedDjsIndexRouteImport } from './routes/_authenticated.djs.index'
+import { Route as AuthenticatedDjsDjIdRouteImport } from './routes/_authenticated.djs.$djId'
 import { Route as DirecaoConviteTokenRouteImport } from './routes/direcao.convite.$token'
-import { Route as AdminArtistasIntakeIdIndexRouteImport } from './routes/admin.artistas.$intakeId.index'
-import { Route as AdminArtistasIntakeIdCadastroRouteImport } from './routes/admin.artistas.$intakeId.cadastro'
-import { Route as AdminArtistasIntakeIdConteudoRouteImport } from './routes/admin.artistas.$intakeId.conteudo'
-import { Route as AdminArtistasIntakeIdContratoRouteImport } from './routes/admin.artistas.$intakeId.contrato'
-import { Route as AdminArtistasIntakeIdCrescimentoRouteImport } from './routes/admin.artistas.$intakeId.crescimento'
-import { Route as AdminArtistasIntakeIdDossieRouteImport } from './routes/admin.artistas.$intakeId.dossie'
-import { Route as AdminArtistasIntakeIdEntregasRouteImport } from './routes/admin.artistas.$intakeId.entregas'
-import { Route as AdminArtistasIntakeIdPropostaRouteImport } from './routes/admin.artistas.$intakeId.proposta'
-import { Route as AdminArtistasIntakeIdRespostasRouteImport } from './routes/admin.artistas.$intakeId.respostas'
-import { Route as AdminArtistasIntakeIdStudioRouteImport } from './routes/admin.artistas.$intakeId.studio'
-import { Route as AdminArtistasIntakeIdWorkspaceRouteImport } from './routes/admin.artistas.$intakeId.workspace'
+import { Route as AuthenticatedAdminArtistasIndexRouteImport } from './routes/_authenticated.admin.artistas.index'
+import { Route as AuthenticatedAdminArtistasIntakeIdRouteImport } from './routes/_authenticated.admin.artistas.$intakeId'
+import { Route as AuthenticatedAdminArtistasNovoRouteImport } from './routes/_authenticated.admin.artistas.novo'
+import { Route as AuthenticatedAdminArtistasIntakeIdIndexRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.index'
+import { Route as AuthenticatedAdminArtistasIntakeIdCadastroRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.cadastro'
+import { Route as AuthenticatedAdminArtistasIntakeIdConteudoRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.conteudo'
+import { Route as AuthenticatedAdminArtistasIntakeIdContratoRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.contrato'
+import { Route as AuthenticatedAdminArtistasIntakeIdCrescimentoRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.crescimento'
+import { Route as AuthenticatedAdminArtistasIntakeIdDossieRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.dossie'
+import { Route as AuthenticatedAdminArtistasIntakeIdEntregasRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.entregas'
+import { Route as AuthenticatedAdminArtistasIntakeIdPropostaRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.proposta'
+import { Route as AuthenticatedAdminArtistasIntakeIdRespostasRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.respostas'
+import { Route as AuthenticatedAdminArtistasIntakeIdStudioRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.studio'
+import { Route as AuthenticatedAdminArtistasIntakeIdWorkspaceRouteImport } from './routes/_authenticated.admin.artistas.$intakeId.workspace'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const SplatRoute = SplatRouteImport.update({
-  id: '/$',
-  path: '/$',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AgendaRoute = AgendaRouteImport.update({
-  id: '/agenda',
-  path: '/agenda',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
-  id: '/configuracoes',
-  path: '/configuracoes',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DashboardRoute = DashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DjsRoute = DjsRouteImport.update({
-  id: '/djs',
-  path: '/djs',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const FinanceiroRoute = FinanceiroRouteImport.update({
-  id: '/financeiro',
-  path: '/financeiro',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -82,35 +50,46 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const MarketingRoute = MarketingRouteImport.update({
-  id: '/marketing',
-  path: '/marketing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProdutoresRoute = ProdutoresRouteImport.update({
-  id: '/produtores',
-  path: '/produtores',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProjetosRoute = ProjetosRouteImport.update({
-  id: '/projetos',
-  path: '/projetos',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AdminArtistasRoute = AdminArtistasRouteImport.update({
-  id: '/admin/artistas',
-  path: '/admin/artistas',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DjsIndexRoute = DjsIndexRouteImport.update({
+const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => DjsRoute,
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
-const DjsDjIdRoute = DjsDjIdRouteImport.update({
-  id: '/$djId',
-  path: '/$djId',
-  getParentRoute: () => DjsRoute,
+const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedConfiguracoesRoute =
+  AuthenticatedConfiguracoesRouteImport.update({
+    id: '/configuracoes',
+    path: '/configuracoes',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedDjsRoute = AuthenticatedDjsRouteImport.update({
+  id: '/djs',
+  path: '/djs',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedFinanceiroRoute = AuthenticatedFinanceiroRouteImport.update({
+  id: '/financeiro',
+  path: '/financeiro',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedMarketingRoute = AuthenticatedMarketingRouteImport.update({
+  id: '/marketing',
+  path: '/marketing',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedProdutoresRoute = AuthenticatedProdutoresRouteImport.update({
+  id: '/produtores',
+  path: '/produtores',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedProjetosRoute = AuthenticatedProjetosRouteImport.update({
+  id: '/projetos',
+  path: '/projetos',
+  getParentRoute: () => AuthenticatedRoute,
 } as any)
 const PortalArtistaRoute = PortalArtistaRouteImport.update({
   id: '/portal/artista',
@@ -127,216 +106,228 @@ const PropostaTokenRoute = PropostaTokenRouteImport.update({
   path: '/proposta/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminArtistasIndexRoute = AdminArtistasIndexRouteImport.update({
+const AuthenticatedAdminArtistasRoute =
+  AuthenticatedAdminArtistasRouteImport.update({
+    id: '/admin/artistas',
+    path: '/admin/artistas',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedDjsIndexRoute = AuthenticatedDjsIndexRouteImport.update({
   id: '/',
   path: '/',
-  getParentRoute: () => AdminArtistasRoute,
+  getParentRoute: () => AuthenticatedDjsRoute,
 } as any)
-const AdminArtistasIntakeIdRoute = AdminArtistasIntakeIdRouteImport.update({
-  id: '/$intakeId',
-  path: '/$intakeId',
-  getParentRoute: () => AdminArtistasRoute,
-} as any)
-const AdminArtistasNovoRoute = AdminArtistasNovoRouteImport.update({
-  id: '/novo',
-  path: '/novo',
-  getParentRoute: () => AdminArtistasRoute,
+const AuthenticatedDjsDjIdRoute = AuthenticatedDjsDjIdRouteImport.update({
+  id: '/$djId',
+  path: '/$djId',
+  getParentRoute: () => AuthenticatedDjsRoute,
 } as any)
 const DirecaoConviteTokenRoute = DirecaoConviteTokenRouteImport.update({
   id: '/direcao/convite/$token',
   path: '/direcao/convite/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AdminArtistasIntakeIdIndexRoute =
-  AdminArtistasIntakeIdIndexRouteImport.update({
+const AuthenticatedAdminArtistasIndexRoute =
+  AuthenticatedAdminArtistasIndexRouteImport.update({
     id: '/',
     path: '/',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasRoute,
   } as any)
-const AdminArtistasIntakeIdCadastroRoute =
-  AdminArtistasIntakeIdCadastroRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdRoute =
+  AuthenticatedAdminArtistasIntakeIdRouteImport.update({
+    id: '/$intakeId',
+    path: '/$intakeId',
+    getParentRoute: () => AuthenticatedAdminArtistasRoute,
+  } as any)
+const AuthenticatedAdminArtistasNovoRoute =
+  AuthenticatedAdminArtistasNovoRouteImport.update({
+    id: '/novo',
+    path: '/novo',
+    getParentRoute: () => AuthenticatedAdminArtistasRoute,
+  } as any)
+const AuthenticatedAdminArtistasIntakeIdIndexRoute =
+  AuthenticatedAdminArtistasIntakeIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
+  } as any)
+const AuthenticatedAdminArtistasIntakeIdCadastroRoute =
+  AuthenticatedAdminArtistasIntakeIdCadastroRouteImport.update({
     id: '/cadastro',
     path: '/cadastro',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdConteudoRoute =
-  AdminArtistasIntakeIdConteudoRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdConteudoRoute =
+  AuthenticatedAdminArtistasIntakeIdConteudoRouteImport.update({
     id: '/conteudo',
     path: '/conteudo',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdContratoRoute =
-  AdminArtistasIntakeIdContratoRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdContratoRoute =
+  AuthenticatedAdminArtistasIntakeIdContratoRouteImport.update({
     id: '/contrato',
     path: '/contrato',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdCrescimentoRoute =
-  AdminArtistasIntakeIdCrescimentoRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdCrescimentoRoute =
+  AuthenticatedAdminArtistasIntakeIdCrescimentoRouteImport.update({
     id: '/crescimento',
     path: '/crescimento',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdDossieRoute =
-  AdminArtistasIntakeIdDossieRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdDossieRoute =
+  AuthenticatedAdminArtistasIntakeIdDossieRouteImport.update({
     id: '/dossie',
     path: '/dossie',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdEntregasRoute =
-  AdminArtistasIntakeIdEntregasRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdEntregasRoute =
+  AuthenticatedAdminArtistasIntakeIdEntregasRouteImport.update({
     id: '/entregas',
     path: '/entregas',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdPropostaRoute =
-  AdminArtistasIntakeIdPropostaRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdPropostaRoute =
+  AuthenticatedAdminArtistasIntakeIdPropostaRouteImport.update({
     id: '/proposta',
     path: '/proposta',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdRespostasRoute =
-  AdminArtistasIntakeIdRespostasRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdRespostasRoute =
+  AuthenticatedAdminArtistasIntakeIdRespostasRouteImport.update({
     id: '/respostas',
     path: '/respostas',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdStudioRoute =
-  AdminArtistasIntakeIdStudioRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdStudioRoute =
+  AuthenticatedAdminArtistasIntakeIdStudioRouteImport.update({
     id: '/studio',
     path: '/studio',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
-const AdminArtistasIntakeIdWorkspaceRoute =
-  AdminArtistasIntakeIdWorkspaceRouteImport.update({
+const AuthenticatedAdminArtistasIntakeIdWorkspaceRoute =
+  AuthenticatedAdminArtistasIntakeIdWorkspaceRouteImport.update({
     id: '/workspace',
     path: '/workspace',
-    getParentRoute: () => AdminArtistasIntakeIdRoute,
+    getParentRoute: () => AuthenticatedAdminArtistasIntakeIdRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
-  '/$': typeof SplatRoute
-  '/agenda': typeof AgendaRoute
-  '/configuracoes': typeof ConfiguracoesRoute
-  '/dashboard': typeof DashboardRoute
-  '/djs': typeof DjsRouteWithChildren
-  '/financeiro': typeof FinanceiroRoute
+  '/': typeof AuthenticatedIndexRoute
   '/login': typeof LoginRoute
-  '/marketing': typeof MarketingRoute
-  '/produtores': typeof ProdutoresRoute
-  '/projetos': typeof ProjetosRoute
-  '/admin/artistas': typeof AdminArtistasRouteWithChildren
-  '/djs/$djId': typeof DjsDjIdRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/djs': typeof AuthenticatedDjsRouteWithChildren
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/marketing': typeof AuthenticatedMarketingRoute
+  '/produtores': typeof AuthenticatedProdutoresRoute
+  '/projetos': typeof AuthenticatedProjetosRoute
   '/portal/artista': typeof PortalArtistaRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
-  '/djs/': typeof DjsIndexRoute
-  '/admin/artistas/$intakeId': typeof AdminArtistasIntakeIdRouteWithChildren
-  '/admin/artistas/novo': typeof AdminArtistasNovoRoute
+  '/admin/artistas': typeof AuthenticatedAdminArtistasRouteWithChildren
+  '/djs/$djId': typeof AuthenticatedDjsDjIdRoute
   '/direcao/convite/$token': typeof DirecaoConviteTokenRoute
-  '/admin/artistas/': typeof AdminArtistasIndexRoute
-  '/admin/artistas/$intakeId/cadastro': typeof AdminArtistasIntakeIdCadastroRoute
-  '/admin/artistas/$intakeId/conteudo': typeof AdminArtistasIntakeIdConteudoRoute
-  '/admin/artistas/$intakeId/contrato': typeof AdminArtistasIntakeIdContratoRoute
-  '/admin/artistas/$intakeId/crescimento': typeof AdminArtistasIntakeIdCrescimentoRoute
-  '/admin/artistas/$intakeId/dossie': typeof AdminArtistasIntakeIdDossieRoute
-  '/admin/artistas/$intakeId/entregas': typeof AdminArtistasIntakeIdEntregasRoute
-  '/admin/artistas/$intakeId/proposta': typeof AdminArtistasIntakeIdPropostaRoute
-  '/admin/artistas/$intakeId/respostas': typeof AdminArtistasIntakeIdRespostasRoute
-  '/admin/artistas/$intakeId/studio': typeof AdminArtistasIntakeIdStudioRoute
-  '/admin/artistas/$intakeId/workspace': typeof AdminArtistasIntakeIdWorkspaceRoute
-  '/admin/artistas/$intakeId/': typeof AdminArtistasIntakeIdIndexRoute
+  '/djs/': typeof AuthenticatedDjsIndexRoute
+  '/admin/artistas/$intakeId': typeof AuthenticatedAdminArtistasIntakeIdRouteWithChildren
+  '/admin/artistas/novo': typeof AuthenticatedAdminArtistasNovoRoute
+  '/admin/artistas/': typeof AuthenticatedAdminArtistasIndexRoute
+  '/admin/artistas/$intakeId/cadastro': typeof AuthenticatedAdminArtistasIntakeIdCadastroRoute
+  '/admin/artistas/$intakeId/conteudo': typeof AuthenticatedAdminArtistasIntakeIdConteudoRoute
+  '/admin/artistas/$intakeId/contrato': typeof AuthenticatedAdminArtistasIntakeIdContratoRoute
+  '/admin/artistas/$intakeId/crescimento': typeof AuthenticatedAdminArtistasIntakeIdCrescimentoRoute
+  '/admin/artistas/$intakeId/dossie': typeof AuthenticatedAdminArtistasIntakeIdDossieRoute
+  '/admin/artistas/$intakeId/entregas': typeof AuthenticatedAdminArtistasIntakeIdEntregasRoute
+  '/admin/artistas/$intakeId/proposta': typeof AuthenticatedAdminArtistasIntakeIdPropostaRoute
+  '/admin/artistas/$intakeId/respostas': typeof AuthenticatedAdminArtistasIntakeIdRespostasRoute
+  '/admin/artistas/$intakeId/studio': typeof AuthenticatedAdminArtistasIntakeIdStudioRoute
+  '/admin/artistas/$intakeId/workspace': typeof AuthenticatedAdminArtistasIntakeIdWorkspaceRoute
+  '/admin/artistas/$intakeId/': typeof AuthenticatedAdminArtistasIntakeIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
-  '/$': typeof SplatRoute
-  '/agenda': typeof AgendaRoute
-  '/configuracoes': typeof ConfiguracoesRoute
-  '/dashboard': typeof DashboardRoute
-  '/financeiro': typeof FinanceiroRoute
   '/login': typeof LoginRoute
-  '/marketing': typeof MarketingRoute
-  '/produtores': typeof ProdutoresRoute
-  '/projetos': typeof ProjetosRoute
-  '/djs/$djId': typeof DjsDjIdRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
+  '/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/marketing': typeof AuthenticatedMarketingRoute
+  '/produtores': typeof AuthenticatedProdutoresRoute
+  '/projetos': typeof AuthenticatedProjetosRoute
   '/portal/artista': typeof PortalArtistaRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
-  '/djs': typeof DjsIndexRoute
-  '/admin/artistas/novo': typeof AdminArtistasNovoRoute
+  '/': typeof AuthenticatedIndexRoute
+  '/djs/$djId': typeof AuthenticatedDjsDjIdRoute
   '/direcao/convite/$token': typeof DirecaoConviteTokenRoute
-  '/admin/artistas': typeof AdminArtistasIndexRoute
-  '/admin/artistas/$intakeId/cadastro': typeof AdminArtistasIntakeIdCadastroRoute
-  '/admin/artistas/$intakeId/conteudo': typeof AdminArtistasIntakeIdConteudoRoute
-  '/admin/artistas/$intakeId/contrato': typeof AdminArtistasIntakeIdContratoRoute
-  '/admin/artistas/$intakeId/crescimento': typeof AdminArtistasIntakeIdCrescimentoRoute
-  '/admin/artistas/$intakeId/dossie': typeof AdminArtistasIntakeIdDossieRoute
-  '/admin/artistas/$intakeId/entregas': typeof AdminArtistasIntakeIdEntregasRoute
-  '/admin/artistas/$intakeId/proposta': typeof AdminArtistasIntakeIdPropostaRoute
-  '/admin/artistas/$intakeId/respostas': typeof AdminArtistasIntakeIdRespostasRoute
-  '/admin/artistas/$intakeId/studio': typeof AdminArtistasIntakeIdStudioRoute
-  '/admin/artistas/$intakeId/workspace': typeof AdminArtistasIntakeIdWorkspaceRoute
-  '/admin/artistas/$intakeId': typeof AdminArtistasIntakeIdIndexRoute
+  '/djs': typeof AuthenticatedDjsIndexRoute
+  '/admin/artistas/novo': typeof AuthenticatedAdminArtistasNovoRoute
+  '/admin/artistas': typeof AuthenticatedAdminArtistasIndexRoute
+  '/admin/artistas/$intakeId/cadastro': typeof AuthenticatedAdminArtistasIntakeIdCadastroRoute
+  '/admin/artistas/$intakeId/conteudo': typeof AuthenticatedAdminArtistasIntakeIdConteudoRoute
+  '/admin/artistas/$intakeId/contrato': typeof AuthenticatedAdminArtistasIntakeIdContratoRoute
+  '/admin/artistas/$intakeId/crescimento': typeof AuthenticatedAdminArtistasIntakeIdCrescimentoRoute
+  '/admin/artistas/$intakeId/dossie': typeof AuthenticatedAdminArtistasIntakeIdDossieRoute
+  '/admin/artistas/$intakeId/entregas': typeof AuthenticatedAdminArtistasIntakeIdEntregasRoute
+  '/admin/artistas/$intakeId/proposta': typeof AuthenticatedAdminArtistasIntakeIdPropostaRoute
+  '/admin/artistas/$intakeId/respostas': typeof AuthenticatedAdminArtistasIntakeIdRespostasRoute
+  '/admin/artistas/$intakeId/studio': typeof AuthenticatedAdminArtistasIntakeIdStudioRoute
+  '/admin/artistas/$intakeId/workspace': typeof AuthenticatedAdminArtistasIntakeIdWorkspaceRoute
+  '/admin/artistas/$intakeId': typeof AuthenticatedAdminArtistasIntakeIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
-  '/$': typeof SplatRoute
-  '/agenda': typeof AgendaRoute
-  '/configuracoes': typeof ConfiguracoesRoute
-  '/dashboard': typeof DashboardRoute
-  '/djs': typeof DjsRouteWithChildren
-  '/financeiro': typeof FinanceiroRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
-  '/marketing': typeof MarketingRoute
-  '/produtores': typeof ProdutoresRoute
-  '/projetos': typeof ProjetosRoute
-  '/admin/artistas': typeof AdminArtistasRouteWithChildren
-  '/djs/$djId': typeof DjsDjIdRoute
+  '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
+  '/_authenticated/configuracoes': typeof AuthenticatedConfiguracoesRoute
+  '/_authenticated/djs': typeof AuthenticatedDjsRouteWithChildren
+  '/_authenticated/financeiro': typeof AuthenticatedFinanceiroRoute
+  '/_authenticated/marketing': typeof AuthenticatedMarketingRoute
+  '/_authenticated/produtores': typeof AuthenticatedProdutoresRoute
+  '/_authenticated/projetos': typeof AuthenticatedProjetosRoute
   '/portal/artista': typeof PortalArtistaRoute
   '/presskit/$token': typeof PresskitTokenRoute
   '/proposta/$token': typeof PropostaTokenRoute
-  '/djs/': typeof DjsIndexRoute
-  '/admin/artistas/$intakeId': typeof AdminArtistasIntakeIdRouteWithChildren
-  '/admin/artistas/novo': typeof AdminArtistasNovoRoute
+  '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/admin/artistas': typeof AuthenticatedAdminArtistasRouteWithChildren
+  '/_authenticated/djs/$djId': typeof AuthenticatedDjsDjIdRoute
   '/direcao/convite/$token': typeof DirecaoConviteTokenRoute
-  '/admin/artistas/': typeof AdminArtistasIndexRoute
-  '/admin/artistas/$intakeId/cadastro': typeof AdminArtistasIntakeIdCadastroRoute
-  '/admin/artistas/$intakeId/conteudo': typeof AdminArtistasIntakeIdConteudoRoute
-  '/admin/artistas/$intakeId/contrato': typeof AdminArtistasIntakeIdContratoRoute
-  '/admin/artistas/$intakeId/crescimento': typeof AdminArtistasIntakeIdCrescimentoRoute
-  '/admin/artistas/$intakeId/dossie': typeof AdminArtistasIntakeIdDossieRoute
-  '/admin/artistas/$intakeId/entregas': typeof AdminArtistasIntakeIdEntregasRoute
-  '/admin/artistas/$intakeId/proposta': typeof AdminArtistasIntakeIdPropostaRoute
-  '/admin/artistas/$intakeId/respostas': typeof AdminArtistasIntakeIdRespostasRoute
-  '/admin/artistas/$intakeId/studio': typeof AdminArtistasIntakeIdStudioRoute
-  '/admin/artistas/$intakeId/workspace': typeof AdminArtistasIntakeIdWorkspaceRoute
-  '/admin/artistas/$intakeId/': typeof AdminArtistasIntakeIdIndexRoute
+  '/_authenticated/djs/': typeof AuthenticatedDjsIndexRoute
+  '/_authenticated/admin/artistas/$intakeId': typeof AuthenticatedAdminArtistasIntakeIdRouteWithChildren
+  '/_authenticated/admin/artistas/novo': typeof AuthenticatedAdminArtistasNovoRoute
+  '/_authenticated/admin/artistas/': typeof AuthenticatedAdminArtistasIndexRoute
+  '/_authenticated/admin/artistas/$intakeId/cadastro': typeof AuthenticatedAdminArtistasIntakeIdCadastroRoute
+  '/_authenticated/admin/artistas/$intakeId/conteudo': typeof AuthenticatedAdminArtistasIntakeIdConteudoRoute
+  '/_authenticated/admin/artistas/$intakeId/contrato': typeof AuthenticatedAdminArtistasIntakeIdContratoRoute
+  '/_authenticated/admin/artistas/$intakeId/crescimento': typeof AuthenticatedAdminArtistasIntakeIdCrescimentoRoute
+  '/_authenticated/admin/artistas/$intakeId/dossie': typeof AuthenticatedAdminArtistasIntakeIdDossieRoute
+  '/_authenticated/admin/artistas/$intakeId/entregas': typeof AuthenticatedAdminArtistasIntakeIdEntregasRoute
+  '/_authenticated/admin/artistas/$intakeId/proposta': typeof AuthenticatedAdminArtistasIntakeIdPropostaRoute
+  '/_authenticated/admin/artistas/$intakeId/respostas': typeof AuthenticatedAdminArtistasIntakeIdRespostasRoute
+  '/_authenticated/admin/artistas/$intakeId/studio': typeof AuthenticatedAdminArtistasIntakeIdStudioRoute
+  '/_authenticated/admin/artistas/$intakeId/workspace': typeof AuthenticatedAdminArtistasIntakeIdWorkspaceRoute
+  '/_authenticated/admin/artistas/$intakeId/': typeof AuthenticatedAdminArtistasIntakeIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$'
+    | '/login'
     | '/agenda'
     | '/configuracoes'
-    | '/dashboard'
     | '/djs'
     | '/financeiro'
-    | '/login'
     | '/marketing'
     | '/produtores'
     | '/projetos'
-    | '/admin/artistas'
-    | '/djs/$djId'
     | '/portal/artista'
     | '/presskit/$token'
     | '/proposta/$token'
+    | '/admin/artistas'
+    | '/djs/$djId'
+    | '/direcao/convite/$token'
     | '/djs/'
     | '/admin/artistas/$intakeId'
     | '/admin/artistas/novo'
-    | '/direcao/convite/$token'
     | '/admin/artistas/'
     | '/admin/artistas/$intakeId/cadastro'
     | '/admin/artistas/$intakeId/conteudo'
@@ -351,23 +342,21 @@ export interface FileRouteTypes {
     | '/admin/artistas/$intakeId/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/'
-    | '/$'
+    | '/login'
     | '/agenda'
     | '/configuracoes'
-    | '/dashboard'
     | '/financeiro'
-    | '/login'
     | '/marketing'
     | '/produtores'
     | '/projetos'
-    | '/djs/$djId'
     | '/portal/artista'
     | '/presskit/$token'
     | '/proposta/$token'
+    | '/'
+    | '/djs/$djId'
+    | '/direcao/convite/$token'
     | '/djs'
     | '/admin/artistas/novo'
-    | '/direcao/convite/$token'
     | '/admin/artistas'
     | '/admin/artistas/$intakeId/cadastro'
     | '/admin/artistas/$intakeId/conteudo'
@@ -382,53 +371,42 @@ export interface FileRouteTypes {
     | '/admin/artistas/$intakeId'
   id:
     | '__root__'
-    | '/'
-    | '/$'
-    | '/agenda'
-    | '/configuracoes'
-    | '/dashboard'
-    | '/djs'
-    | '/financeiro'
+    | '/_authenticated'
     | '/login'
-    | '/marketing'
-    | '/produtores'
-    | '/projetos'
-    | '/admin/artistas'
-    | '/djs/$djId'
+    | '/_authenticated/agenda'
+    | '/_authenticated/configuracoes'
+    | '/_authenticated/djs'
+    | '/_authenticated/financeiro'
+    | '/_authenticated/marketing'
+    | '/_authenticated/produtores'
+    | '/_authenticated/projetos'
     | '/portal/artista'
     | '/presskit/$token'
     | '/proposta/$token'
-    | '/djs/'
-    | '/admin/artistas/$intakeId'
-    | '/admin/artistas/novo'
+    | '/_authenticated/'
+    | '/_authenticated/admin/artistas'
+    | '/_authenticated/djs/$djId'
     | '/direcao/convite/$token'
-    | '/admin/artistas/'
-    | '/admin/artistas/$intakeId/cadastro'
-    | '/admin/artistas/$intakeId/conteudo'
-    | '/admin/artistas/$intakeId/contrato'
-    | '/admin/artistas/$intakeId/crescimento'
-    | '/admin/artistas/$intakeId/dossie'
-    | '/admin/artistas/$intakeId/entregas'
-    | '/admin/artistas/$intakeId/proposta'
-    | '/admin/artistas/$intakeId/respostas'
-    | '/admin/artistas/$intakeId/studio'
-    | '/admin/artistas/$intakeId/workspace'
-    | '/admin/artistas/$intakeId/'
+    | '/_authenticated/djs/'
+    | '/_authenticated/admin/artistas/$intakeId'
+    | '/_authenticated/admin/artistas/novo'
+    | '/_authenticated/admin/artistas/'
+    | '/_authenticated/admin/artistas/$intakeId/cadastro'
+    | '/_authenticated/admin/artistas/$intakeId/conteudo'
+    | '/_authenticated/admin/artistas/$intakeId/contrato'
+    | '/_authenticated/admin/artistas/$intakeId/crescimento'
+    | '/_authenticated/admin/artistas/$intakeId/dossie'
+    | '/_authenticated/admin/artistas/$intakeId/entregas'
+    | '/_authenticated/admin/artistas/$intakeId/proposta'
+    | '/_authenticated/admin/artistas/$intakeId/respostas'
+    | '/_authenticated/admin/artistas/$intakeId/studio'
+    | '/_authenticated/admin/artistas/$intakeId/workspace'
+    | '/_authenticated/admin/artistas/$intakeId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
-  SplatRoute: typeof SplatRoute
-  AgendaRoute: typeof AgendaRoute
-  ConfiguracoesRoute: typeof ConfiguracoesRoute
-  DashboardRoute: typeof DashboardRoute
-  DjsRoute: typeof DjsRouteWithChildren
-  FinanceiroRoute: typeof FinanceiroRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
-  MarketingRoute: typeof MarketingRoute
-  ProdutoresRoute: typeof ProdutoresRoute
-  ProjetosRoute: typeof ProjetosRoute
-  AdminArtistasRoute: typeof AdminArtistasRouteWithChildren
   PortalArtistaRoute: typeof PortalArtistaRoute
   PresskitTokenRoute: typeof PresskitTokenRoute
   PropostaTokenRoute: typeof PropostaTokenRoute
@@ -437,53 +415,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
       fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/$': {
-      id: '/$'
-      path: '/$'
-      fullPath: '/$'
-      preLoaderRoute: typeof SplatRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/agenda': {
-      id: '/agenda'
-      path: '/agenda'
-      fullPath: '/agenda'
-      preLoaderRoute: typeof AgendaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/configuracoes': {
-      id: '/configuracoes'
-      path: '/configuracoes'
-      fullPath: '/configuracoes'
-      preLoaderRoute: typeof ConfiguracoesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/dashboard': {
-      id: '/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof DashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/djs': {
-      id: '/djs'
-      path: '/djs'
-      fullPath: '/djs'
-      preLoaderRoute: typeof DjsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/financeiro': {
-      id: '/financeiro'
-      path: '/financeiro'
-      fullPath: '/financeiro'
-      preLoaderRoute: typeof FinanceiroRouteImport
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -493,47 +429,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/marketing': {
-      id: '/marketing'
+    '/_authenticated/': {
+      id: '/_authenticated/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/agenda': {
+      id: '/_authenticated/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AuthenticatedAgendaRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/configuracoes': {
+      id: '/_authenticated/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof AuthenticatedConfiguracoesRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/djs': {
+      id: '/_authenticated/djs'
+      path: '/djs'
+      fullPath: '/djs'
+      preLoaderRoute: typeof AuthenticatedDjsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/financeiro': {
+      id: '/_authenticated/financeiro'
+      path: '/financeiro'
+      fullPath: '/financeiro'
+      preLoaderRoute: typeof AuthenticatedFinanceiroRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/marketing': {
+      id: '/_authenticated/marketing'
       path: '/marketing'
       fullPath: '/marketing'
-      preLoaderRoute: typeof MarketingRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedMarketingRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/produtores': {
-      id: '/produtores'
+    '/_authenticated/produtores': {
+      id: '/_authenticated/produtores'
       path: '/produtores'
       fullPath: '/produtores'
-      preLoaderRoute: typeof ProdutoresRouteImport
-      parentRoute: typeof rootRouteImport
+      preLoaderRoute: typeof AuthenticatedProdutoresRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
-    '/projetos': {
-      id: '/projetos'
+    '/_authenticated/projetos': {
+      id: '/_authenticated/projetos'
       path: '/projetos'
       fullPath: '/projetos'
-      preLoaderRoute: typeof ProjetosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/admin/artistas': {
-      id: '/admin/artistas'
-      path: '/admin/artistas'
-      fullPath: '/admin/artistas'
-      preLoaderRoute: typeof AdminArtistasRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/djs/': {
-      id: '/djs/'
-      path: '/'
-      fullPath: '/djs/'
-      preLoaderRoute: typeof DjsIndexRouteImport
-      parentRoute: typeof DjsRoute
-    }
-    '/djs/$djId': {
-      id: '/djs/$djId'
-      path: '/$djId'
-      fullPath: '/djs/$djId'
-      preLoaderRoute: typeof DjsDjIdRouteImport
-      parentRoute: typeof DjsRoute
+      preLoaderRoute: typeof AuthenticatedProjetosRouteImport
+      parentRoute: typeof AuthenticatedRoute
     }
     '/portal/artista': {
       id: '/portal/artista'
@@ -556,26 +506,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PropostaTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/artistas/': {
-      id: '/admin/artistas/'
+    '/_authenticated/admin/artistas': {
+      id: '/_authenticated/admin/artistas'
+      path: '/admin/artistas'
+      fullPath: '/admin/artistas'
+      preLoaderRoute: typeof AuthenticatedAdminArtistasRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/djs/': {
+      id: '/_authenticated/djs/'
       path: '/'
-      fullPath: '/admin/artistas/'
-      preLoaderRoute: typeof AdminArtistasIndexRouteImport
-      parentRoute: typeof AdminArtistasRoute
+      fullPath: '/djs/'
+      preLoaderRoute: typeof AuthenticatedDjsIndexRouteImport
+      parentRoute: typeof AuthenticatedDjsRoute
     }
-    '/admin/artistas/$intakeId': {
-      id: '/admin/artistas/$intakeId'
-      path: '/$intakeId'
-      fullPath: '/admin/artistas/$intakeId'
-      preLoaderRoute: typeof AdminArtistasIntakeIdRouteImport
-      parentRoute: typeof AdminArtistasRoute
-    }
-    '/admin/artistas/novo': {
-      id: '/admin/artistas/novo'
-      path: '/novo'
-      fullPath: '/admin/artistas/novo'
-      preLoaderRoute: typeof AdminArtistasNovoRouteImport
-      parentRoute: typeof AdminArtistasRoute
+    '/_authenticated/djs/$djId': {
+      id: '/_authenticated/djs/$djId'
+      path: '/$djId'
+      fullPath: '/djs/$djId'
+      preLoaderRoute: typeof AuthenticatedDjsDjIdRouteImport
+      parentRoute: typeof AuthenticatedDjsRoute
     }
     '/direcao/convite/$token': {
       id: '/direcao/convite/$token'
@@ -584,160 +534,215 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DirecaoConviteTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/artistas/$intakeId/': {
-      id: '/admin/artistas/$intakeId/'
+    '/_authenticated/admin/artistas/': {
+      id: '/_authenticated/admin/artistas/'
+      path: '/'
+      fullPath: '/admin/artistas/'
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasRoute
+    }
+    '/_authenticated/admin/artistas/$intakeId': {
+      id: '/_authenticated/admin/artistas/$intakeId'
+      path: '/$intakeId'
+      fullPath: '/admin/artistas/$intakeId'
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasRoute
+    }
+    '/_authenticated/admin/artistas/novo': {
+      id: '/_authenticated/admin/artistas/novo'
+      path: '/novo'
+      fullPath: '/admin/artistas/novo'
+      preLoaderRoute: typeof AuthenticatedAdminArtistasNovoRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasRoute
+    }
+    '/_authenticated/admin/artistas/$intakeId/': {
+      id: '/_authenticated/admin/artistas/$intakeId/'
       path: '/'
       fullPath: '/admin/artistas/$intakeId/'
-      preLoaderRoute: typeof AdminArtistasIntakeIdIndexRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdIndexRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/cadastro': {
-      id: '/admin/artistas/$intakeId/cadastro'
+    '/_authenticated/admin/artistas/$intakeId/cadastro': {
+      id: '/_authenticated/admin/artistas/$intakeId/cadastro'
       path: '/cadastro'
       fullPath: '/admin/artistas/$intakeId/cadastro'
-      preLoaderRoute: typeof AdminArtistasIntakeIdCadastroRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdCadastroRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/conteudo': {
-      id: '/admin/artistas/$intakeId/conteudo'
+    '/_authenticated/admin/artistas/$intakeId/conteudo': {
+      id: '/_authenticated/admin/artistas/$intakeId/conteudo'
       path: '/conteudo'
       fullPath: '/admin/artistas/$intakeId/conteudo'
-      preLoaderRoute: typeof AdminArtistasIntakeIdConteudoRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdConteudoRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/contrato': {
-      id: '/admin/artistas/$intakeId/contrato'
+    '/_authenticated/admin/artistas/$intakeId/contrato': {
+      id: '/_authenticated/admin/artistas/$intakeId/contrato'
       path: '/contrato'
       fullPath: '/admin/artistas/$intakeId/contrato'
-      preLoaderRoute: typeof AdminArtistasIntakeIdContratoRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdContratoRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/crescimento': {
-      id: '/admin/artistas/$intakeId/crescimento'
+    '/_authenticated/admin/artistas/$intakeId/crescimento': {
+      id: '/_authenticated/admin/artistas/$intakeId/crescimento'
       path: '/crescimento'
       fullPath: '/admin/artistas/$intakeId/crescimento'
-      preLoaderRoute: typeof AdminArtistasIntakeIdCrescimentoRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdCrescimentoRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/dossie': {
-      id: '/admin/artistas/$intakeId/dossie'
+    '/_authenticated/admin/artistas/$intakeId/dossie': {
+      id: '/_authenticated/admin/artistas/$intakeId/dossie'
       path: '/dossie'
       fullPath: '/admin/artistas/$intakeId/dossie'
-      preLoaderRoute: typeof AdminArtistasIntakeIdDossieRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdDossieRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/entregas': {
-      id: '/admin/artistas/$intakeId/entregas'
+    '/_authenticated/admin/artistas/$intakeId/entregas': {
+      id: '/_authenticated/admin/artistas/$intakeId/entregas'
       path: '/entregas'
       fullPath: '/admin/artistas/$intakeId/entregas'
-      preLoaderRoute: typeof AdminArtistasIntakeIdEntregasRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdEntregasRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/proposta': {
-      id: '/admin/artistas/$intakeId/proposta'
+    '/_authenticated/admin/artistas/$intakeId/proposta': {
+      id: '/_authenticated/admin/artistas/$intakeId/proposta'
       path: '/proposta'
       fullPath: '/admin/artistas/$intakeId/proposta'
-      preLoaderRoute: typeof AdminArtistasIntakeIdPropostaRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdPropostaRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/respostas': {
-      id: '/admin/artistas/$intakeId/respostas'
+    '/_authenticated/admin/artistas/$intakeId/respostas': {
+      id: '/_authenticated/admin/artistas/$intakeId/respostas'
       path: '/respostas'
       fullPath: '/admin/artistas/$intakeId/respostas'
-      preLoaderRoute: typeof AdminArtistasIntakeIdRespostasRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdRespostasRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/studio': {
-      id: '/admin/artistas/$intakeId/studio'
+    '/_authenticated/admin/artistas/$intakeId/studio': {
+      id: '/_authenticated/admin/artistas/$intakeId/studio'
       path: '/studio'
       fullPath: '/admin/artistas/$intakeId/studio'
-      preLoaderRoute: typeof AdminArtistasIntakeIdStudioRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdStudioRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
-    '/admin/artistas/$intakeId/workspace': {
-      id: '/admin/artistas/$intakeId/workspace'
+    '/_authenticated/admin/artistas/$intakeId/workspace': {
+      id: '/_authenticated/admin/artistas/$intakeId/workspace'
       path: '/workspace'
       fullPath: '/admin/artistas/$intakeId/workspace'
-      preLoaderRoute: typeof AdminArtistasIntakeIdWorkspaceRouteImport
-      parentRoute: typeof AdminArtistasIntakeIdRoute
+      preLoaderRoute: typeof AuthenticatedAdminArtistasIntakeIdWorkspaceRouteImport
+      parentRoute: typeof AuthenticatedAdminArtistasIntakeIdRoute
     }
   }
 }
 
-interface DjsRouteChildren {
-  DjsDjIdRoute: typeof DjsDjIdRoute
-  DjsIndexRoute: typeof DjsIndexRoute
+interface AuthenticatedDjsRouteChildren {
+  AuthenticatedDjsDjIdRoute: typeof AuthenticatedDjsDjIdRoute
+  AuthenticatedDjsIndexRoute: typeof AuthenticatedDjsIndexRoute
 }
 
-const DjsRouteChildren: DjsRouteChildren = {
-  DjsDjIdRoute: DjsDjIdRoute,
-  DjsIndexRoute: DjsIndexRoute,
+const AuthenticatedDjsRouteChildren: AuthenticatedDjsRouteChildren = {
+  AuthenticatedDjsDjIdRoute: AuthenticatedDjsDjIdRoute,
+  AuthenticatedDjsIndexRoute: AuthenticatedDjsIndexRoute,
 }
 
-const DjsRouteWithChildren = DjsRoute._addFileChildren(DjsRouteChildren)
+const AuthenticatedDjsRouteWithChildren =
+  AuthenticatedDjsRoute._addFileChildren(AuthenticatedDjsRouteChildren)
 
-interface AdminArtistasIntakeIdRouteChildren {
-  AdminArtistasIntakeIdCadastroRoute: typeof AdminArtistasIntakeIdCadastroRoute
-  AdminArtistasIntakeIdConteudoRoute: typeof AdminArtistasIntakeIdConteudoRoute
-  AdminArtistasIntakeIdContratoRoute: typeof AdminArtistasIntakeIdContratoRoute
-  AdminArtistasIntakeIdCrescimentoRoute: typeof AdminArtistasIntakeIdCrescimentoRoute
-  AdminArtistasIntakeIdDossieRoute: typeof AdminArtistasIntakeIdDossieRoute
-  AdminArtistasIntakeIdEntregasRoute: typeof AdminArtistasIntakeIdEntregasRoute
-  AdminArtistasIntakeIdPropostaRoute: typeof AdminArtistasIntakeIdPropostaRoute
-  AdminArtistasIntakeIdRespostasRoute: typeof AdminArtistasIntakeIdRespostasRoute
-  AdminArtistasIntakeIdStudioRoute: typeof AdminArtistasIntakeIdStudioRoute
-  AdminArtistasIntakeIdWorkspaceRoute: typeof AdminArtistasIntakeIdWorkspaceRoute
-  AdminArtistasIntakeIdIndexRoute: typeof AdminArtistasIntakeIdIndexRoute
+interface AuthenticatedAdminArtistasIntakeIdRouteChildren {
+  AuthenticatedAdminArtistasIntakeIdCadastroRoute: typeof AuthenticatedAdminArtistasIntakeIdCadastroRoute
+  AuthenticatedAdminArtistasIntakeIdConteudoRoute: typeof AuthenticatedAdminArtistasIntakeIdConteudoRoute
+  AuthenticatedAdminArtistasIntakeIdContratoRoute: typeof AuthenticatedAdminArtistasIntakeIdContratoRoute
+  AuthenticatedAdminArtistasIntakeIdCrescimentoRoute: typeof AuthenticatedAdminArtistasIntakeIdCrescimentoRoute
+  AuthenticatedAdminArtistasIntakeIdDossieRoute: typeof AuthenticatedAdminArtistasIntakeIdDossieRoute
+  AuthenticatedAdminArtistasIntakeIdEntregasRoute: typeof AuthenticatedAdminArtistasIntakeIdEntregasRoute
+  AuthenticatedAdminArtistasIntakeIdPropostaRoute: typeof AuthenticatedAdminArtistasIntakeIdPropostaRoute
+  AuthenticatedAdminArtistasIntakeIdRespostasRoute: typeof AuthenticatedAdminArtistasIntakeIdRespostasRoute
+  AuthenticatedAdminArtistasIntakeIdStudioRoute: typeof AuthenticatedAdminArtistasIntakeIdStudioRoute
+  AuthenticatedAdminArtistasIntakeIdWorkspaceRoute: typeof AuthenticatedAdminArtistasIntakeIdWorkspaceRoute
+  AuthenticatedAdminArtistasIntakeIdIndexRoute: typeof AuthenticatedAdminArtistasIntakeIdIndexRoute
 }
 
-const AdminArtistasIntakeIdRouteChildren: AdminArtistasIntakeIdRouteChildren = {
-  AdminArtistasIntakeIdCadastroRoute: AdminArtistasIntakeIdCadastroRoute,
-  AdminArtistasIntakeIdConteudoRoute: AdminArtistasIntakeIdConteudoRoute,
-  AdminArtistasIntakeIdContratoRoute: AdminArtistasIntakeIdContratoRoute,
-  AdminArtistasIntakeIdCrescimentoRoute: AdminArtistasIntakeIdCrescimentoRoute,
-  AdminArtistasIntakeIdDossieRoute: AdminArtistasIntakeIdDossieRoute,
-  AdminArtistasIntakeIdEntregasRoute: AdminArtistasIntakeIdEntregasRoute,
-  AdminArtistasIntakeIdPropostaRoute: AdminArtistasIntakeIdPropostaRoute,
-  AdminArtistasIntakeIdRespostasRoute: AdminArtistasIntakeIdRespostasRoute,
-  AdminArtistasIntakeIdStudioRoute: AdminArtistasIntakeIdStudioRoute,
-  AdminArtistasIntakeIdWorkspaceRoute: AdminArtistasIntakeIdWorkspaceRoute,
-  AdminArtistasIntakeIdIndexRoute: AdminArtistasIntakeIdIndexRoute,
-}
+const AuthenticatedAdminArtistasIntakeIdRouteChildren: AuthenticatedAdminArtistasIntakeIdRouteChildren =
+  {
+    AuthenticatedAdminArtistasIntakeIdCadastroRoute:
+      AuthenticatedAdminArtistasIntakeIdCadastroRoute,
+    AuthenticatedAdminArtistasIntakeIdConteudoRoute:
+      AuthenticatedAdminArtistasIntakeIdConteudoRoute,
+    AuthenticatedAdminArtistasIntakeIdContratoRoute:
+      AuthenticatedAdminArtistasIntakeIdContratoRoute,
+    AuthenticatedAdminArtistasIntakeIdCrescimentoRoute:
+      AuthenticatedAdminArtistasIntakeIdCrescimentoRoute,
+    AuthenticatedAdminArtistasIntakeIdDossieRoute:
+      AuthenticatedAdminArtistasIntakeIdDossieRoute,
+    AuthenticatedAdminArtistasIntakeIdEntregasRoute:
+      AuthenticatedAdminArtistasIntakeIdEntregasRoute,
+    AuthenticatedAdminArtistasIntakeIdPropostaRoute:
+      AuthenticatedAdminArtistasIntakeIdPropostaRoute,
+    AuthenticatedAdminArtistasIntakeIdRespostasRoute:
+      AuthenticatedAdminArtistasIntakeIdRespostasRoute,
+    AuthenticatedAdminArtistasIntakeIdStudioRoute:
+      AuthenticatedAdminArtistasIntakeIdStudioRoute,
+    AuthenticatedAdminArtistasIntakeIdWorkspaceRoute:
+      AuthenticatedAdminArtistasIntakeIdWorkspaceRoute,
+    AuthenticatedAdminArtistasIntakeIdIndexRoute:
+      AuthenticatedAdminArtistasIntakeIdIndexRoute,
+  }
 
-const AdminArtistasIntakeIdRouteWithChildren =
-  AdminArtistasIntakeIdRoute._addFileChildren(
-    AdminArtistasIntakeIdRouteChildren,
+const AuthenticatedAdminArtistasIntakeIdRouteWithChildren =
+  AuthenticatedAdminArtistasIntakeIdRoute._addFileChildren(
+    AuthenticatedAdminArtistasIntakeIdRouteChildren,
   )
 
-interface AdminArtistasRouteChildren {
-  AdminArtistasIntakeIdRoute: typeof AdminArtistasIntakeIdRouteWithChildren
-  AdminArtistasNovoRoute: typeof AdminArtistasNovoRoute
-  AdminArtistasIndexRoute: typeof AdminArtistasIndexRoute
+interface AuthenticatedAdminArtistasRouteChildren {
+  AuthenticatedAdminArtistasIntakeIdRoute: typeof AuthenticatedAdminArtistasIntakeIdRouteWithChildren
+  AuthenticatedAdminArtistasNovoRoute: typeof AuthenticatedAdminArtistasNovoRoute
+  AuthenticatedAdminArtistasIndexRoute: typeof AuthenticatedAdminArtistasIndexRoute
 }
 
-const AdminArtistasRouteChildren: AdminArtistasRouteChildren = {
-  AdminArtistasIntakeIdRoute: AdminArtistasIntakeIdRouteWithChildren,
-  AdminArtistasNovoRoute: AdminArtistasNovoRoute,
-  AdminArtistasIndexRoute: AdminArtistasIndexRoute,
+const AuthenticatedAdminArtistasRouteChildren: AuthenticatedAdminArtistasRouteChildren =
+  {
+    AuthenticatedAdminArtistasIntakeIdRoute:
+      AuthenticatedAdminArtistasIntakeIdRouteWithChildren,
+    AuthenticatedAdminArtistasNovoRoute: AuthenticatedAdminArtistasNovoRoute,
+    AuthenticatedAdminArtistasIndexRoute: AuthenticatedAdminArtistasIndexRoute,
+  }
+
+const AuthenticatedAdminArtistasRouteWithChildren =
+  AuthenticatedAdminArtistasRoute._addFileChildren(
+    AuthenticatedAdminArtistasRouteChildren,
+  )
+
+interface AuthenticatedRouteChildren {
+  AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
+  AuthenticatedConfiguracoesRoute: typeof AuthenticatedConfiguracoesRoute
+  AuthenticatedDjsRoute: typeof AuthenticatedDjsRouteWithChildren
+  AuthenticatedFinanceiroRoute: typeof AuthenticatedFinanceiroRoute
+  AuthenticatedMarketingRoute: typeof AuthenticatedMarketingRoute
+  AuthenticatedProdutoresRoute: typeof AuthenticatedProdutoresRoute
+  AuthenticatedProjetosRoute: typeof AuthenticatedProjetosRoute
+  AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
+  AuthenticatedAdminArtistasRoute: typeof AuthenticatedAdminArtistasRouteWithChildren
 }
 
-const AdminArtistasRouteWithChildren = AdminArtistasRoute._addFileChildren(
-  AdminArtistasRouteChildren,
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
+  AuthenticatedConfiguracoesRoute: AuthenticatedConfiguracoesRoute,
+  AuthenticatedDjsRoute: AuthenticatedDjsRouteWithChildren,
+  AuthenticatedFinanceiroRoute: AuthenticatedFinanceiroRoute,
+  AuthenticatedMarketingRoute: AuthenticatedMarketingRoute,
+  AuthenticatedProdutoresRoute: AuthenticatedProdutoresRoute,
+  AuthenticatedProjetosRoute: AuthenticatedProjetosRoute,
+  AuthenticatedIndexRoute: AuthenticatedIndexRoute,
+  AuthenticatedAdminArtistasRoute: AuthenticatedAdminArtistasRouteWithChildren,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
-  SplatRoute: SplatRoute,
-  AgendaRoute: AgendaRoute,
-  ConfiguracoesRoute: ConfiguracoesRoute,
-  DashboardRoute: DashboardRoute,
-  DjsRoute: DjsRouteWithChildren,
-  FinanceiroRoute: FinanceiroRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
-  MarketingRoute: MarketingRoute,
-  ProdutoresRoute: ProdutoresRoute,
-  ProjetosRoute: ProjetosRoute,
-  AdminArtistasRoute: AdminArtistasRouteWithChildren,
   PortalArtistaRoute: PortalArtistaRoute,
   PresskitTokenRoute: PresskitTokenRoute,
   PropostaTokenRoute: PropostaTokenRoute,

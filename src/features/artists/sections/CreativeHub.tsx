@@ -4,7 +4,6 @@ import { ArrowUp, FolderPlus, MessageCircle, Plus, Sparkles } from "lucide-react
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { WorkspacePage } from "@/components/WorkspaceHome";
 import { artistsQuery } from "../hooks/useArtists";
 import { artistWorkerRequest } from "../lib/workerApi";
 
@@ -109,8 +108,7 @@ export function CreativeHub() {
   };
 
   return (
-    <WorkspacePage activeNav="Marketing">
-      <main className="min-h-[calc(100vh-4rem)] bg-[#070709] px-4 py-5 text-zinc-100 sm:px-6 lg:px-8">
+    <main className="min-h-[calc(100vh-4rem)] bg-[#070709] px-4 py-5 text-zinc-100 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-[1500px] space-y-5">
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -180,7 +178,6 @@ export function CreativeHub() {
             </section>
           </div>
         </div>
-      </main>
-    </WorkspacePage>
+  </main>
   );
 }

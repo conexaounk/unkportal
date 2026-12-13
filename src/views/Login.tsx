@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from '@/lib/router-compat';
-import { useNavigate } from '@/lib/router-hooks';
+import { useNavigate } from '@tanstack/react-router';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import {
@@ -248,7 +247,7 @@ export default function Login() {
 
   /* Redireciona quando autenticado */
   useEffect(() => {
-    if (!isAuthLoading && user) navigate('/dashboard', { replace: true });
+    if (!isAuthLoading && user) navigate({ to: '/', replace: true });
   }, [user, isAuthLoading, navigate]);
 
   /* Volume / mute */
