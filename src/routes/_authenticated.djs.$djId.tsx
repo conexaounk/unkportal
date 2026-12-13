@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import DJManagementPage from "@/views/DJManagementPage";
+import DJManagementPage from "@/features/djs/DJManagementPage";
 
 export const Route = createFileRoute("/_authenticated/djs/$djId")({
   ssr: false,

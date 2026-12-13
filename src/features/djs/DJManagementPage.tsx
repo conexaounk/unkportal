@@ -15,7 +15,6 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "@/features/djs/lib/types";
 import { useAuth } from "@/features/auth/auth";
 import {
@@ -93,6 +92,16 @@ const emptyEventForm = { event_name: "", event_date: "", location: "", fee: "" }
 
 function getDjName(dj: DjRecord) {
   return dj.artist_name || dj.full_name;
+}
+
+function getDjInitials(dj: DjRecord) {
+  return getDjName(dj)
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 }
 
 function getStatusLabel(status: string | null) {
@@ -677,11 +686,17 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                       isSelected ? "border-white" : "border-white/15"
                     }`}
                   >
-                    <img
-                      src={dj.avatar_url || images.djFour}
-                      alt={getDjName(dj)}
-                      className="h-full w-full object-cover"
-                    />
+                    {dj.avatar_url ? (
+                      <img
+                        src={dj.avatar_url}
+                        alt={getDjName(dj)}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-full w-full items-center justify-center bg-zinc-800 text-xs font-bold text-white">
+                        {getDjInitials(dj)}
+                      </span>
+                    )}
                   </span>
                   <span className="w-full truncate text-xs font-semibold leading-tight">
                     {getDjName(dj)}
@@ -722,11 +737,17 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
 
               <div className="relative z-10 flex min-w-0 items-center gap-4 sm:gap-5">
                 <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20 bg-zinc-900 shadow-lg sm:h-24 sm:w-24">
-                  <img
-                    src={selectedDj.avatar_url || images.djFour}
-                    alt={getDjName(selectedDj)}
-                    className="h-full w-full object-cover"
-                  />
+                  {selectedDj.avatar_url ? (
+                    <img
+                      src={selectedDj.avatar_url}
+                      alt={getDjName(selectedDj)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="flex h-full w-full items-center justify-center bg-zinc-800 text-xl font-bold text-white">
+                      {getDjInitials(selectedDj)}
+                    </span>
+                  )}
                 </div>
 
                 <div className="min-w-0 space-y-1.5">
