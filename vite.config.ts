@@ -74,7 +74,7 @@ export default defineConfig(({ command }) => ({
       : []),
     react(),
     VitePWA({
-      registerType: "autoUpdate",
+      registerType: "prompt",
       injectRegister: "auto",
       includeAssets: ["favicon.ico", "icon-192.png", "icon-512.png"],
       manifest: {
@@ -115,7 +115,6 @@ export default defineConfig(({ command }) => ({
         navigateFallback: "/",
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
       },
       devOptions: {
         enabled: false,

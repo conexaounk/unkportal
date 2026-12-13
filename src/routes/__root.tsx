@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "sonner";
 import { AuthProvider } from "@/features/auth/AuthContext";
+import { PwaUpdatePrompt } from "@/components/PwaUpdatePrompt";
 import { reportError } from "../lib/report-error";
 
 function NotFoundComponent() {
@@ -145,6 +146,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <AuthProvider>
         <Outlet />
+        <PwaUpdatePrompt />
         <Toaster position="top-right" richColors />
       </AuthProvider>
     </QueryClientProvider>
