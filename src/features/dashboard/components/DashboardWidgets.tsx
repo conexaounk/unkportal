@@ -76,7 +76,7 @@ export function DashboardHeader({
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
         <div className="flex h-11 items-center gap-2.5 rounded-full border border-white/[0.05] bg-black/40 px-4 text-xs font-semibold text-zinc-100">
           <CalendarDays className="h-4 w-4 text-zinc-300" />
           <span className="capitalize">{dateLabel}</span>
