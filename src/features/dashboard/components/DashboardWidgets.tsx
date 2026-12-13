@@ -461,7 +461,7 @@ export function AgendaFeaturedCompositeCard({
   const notchRadius = 16;
   const rightPillWidth = 58;
   const rightPillHeight = Math.min(200, Math.max(146, height * 0.44));
-  const leftBoxHeight = Math.min(134, Math.max(112, height * 0.29));
+  const leftBoxHeight = Math.min(190, Math.max(170, height * 0.42));
   const leftBoxWidth = Math.max(250, width - rightPillWidth - 36);
   const path =
     isDesktop && width > 0 && height > 0
@@ -521,7 +521,7 @@ export function AgendaFeaturedCompositeCard({
         {mainContent}
       </div>
       <div
-        className={`relative z-10 -my-[120px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-[22px] text-zinc-950 shadow-2xl backdrop-blur-xl ${
+        className={`relative z-10 -my-[120px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
           isDesktop ? "absolute bottom-0 left-0" : "mx-3"
         }`}
         style={isDesktop ? { width: leftBoxWidth - 10, height: leftBoxHeight - 10 } : undefined}
