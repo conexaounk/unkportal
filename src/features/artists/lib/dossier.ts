@@ -77,47 +77,6 @@ export const generatedDossierSchema = z.object({
 
 export type GeneratedDossier = z.infer<typeof generatedDossierSchema>;
 
-const str = { type: "string" } as const;
-const obj = (properties: Record<string, unknown>) => ({
-  type: "object",
-  properties,
-  required: Object.keys(properties),
-  additionalProperties: false,
-});
-const arr = (items: Record<string, unknown>) => ({ type: "array", items });
-
-export const generatedDossierJsonSchema: Record<string, unknown> = obj({
-  subtitle: str,
-  city: str,
-  genre: str,
-  summary: str,
-  story: str,
-  positioning: str,
-  audience: str,
-  promise: str,
-  personality: str,
-  tone: str,
-  visualDirection: str,
-  avoid: str,
-  palette: arr(obj({ name: str, hex: str })),
-  diagnosis: arr(
-    obj({
-      title: str,
-      current: str,
-      recommendation: str,
-      priority: { type: "string", enum: ["alta", "média", "baixa"] },
-    }),
-  ),
-  bios: arr(obj({ title: str, text: str })),
-  actions: arr(obj({ title: str, description: str, due: str, owner: str })),
-  storyChapters: arr(obj({ title: str, show: str, audienceGets: str })),
-  channels: arr(obj({ channel: str, changes: str, role: str })),
-  contentPlan: arr(obj({ day: str, theme: str, format: str, objective: str })),
-  roadmap: arr(obj({ phase: str, deliverables: str, owners: str })),
-  metrics: arr(obj({ name: str, method: str, target: str })),
-  strategyNotes: obj({ management: str, weeklyRoutine: str, scopeLimits: str }),
-});
-
 const FALLBACK_HEX = "#8B5CF6";
 
 export function normalizeHex(hex: string): string {
