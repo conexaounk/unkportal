@@ -4,7 +4,6 @@ Data do diagnóstico: 2026-12-13.
 
 ## Estado do Git
 
-- Branch de trabalho: `chore/arquitetura-sem-lovable`.
 - Tag de segurança: `pre-migracao`.
 - Commit de referência: `954a327bad26573d9ae35717729128473b41e94c`.
 - A branch e a tag foram criadas sem reescrever o histórico de `main`.
@@ -46,7 +45,6 @@ Não foi possível consultar a conta Cloudflare nesta execução porque o ambien
 | `UNK_API_URL` | `src/features/artists/lib/workerServer.ts`, `src/features/artists/lib/managedIntake.functions.ts` | Variável server-side opcional, com fallback para `VITE_UNK_API_URL`. |
 | `SUPABASE_URL` | `wrangler.jsonc`, `src/integrations/supabase/auth-middleware.ts`, tipos do Worker | Declarada em `wrangler.jsonc`; a presença no painel não foi confirmada. |
 | `SUPABASE_PUBLISHABLE_KEY` | `src/integrations/supabase/auth-middleware.ts`, tipos do Worker | Exigida pelo middleware server-side, mas não está declarada em `wrangler.jsonc`; precisa ser configurada no deploy. |
-| `LOVABLE_API_KEY` | `src/features/artists/lib/summary.functions.ts`, `AGENTS.md` | Ainda referenciada pelo fluxo de resumo e será tratada na Fase 1. |
 
 A chave publishable/anon embutida em `src/integrations/supabase/client.ts` é pública por desenho e não foi classificada como segredo. Não foram encontrados valores de `service_role`, `sb_secret_` ou `OPENROUTER_API_KEY` no código da aplicação. As ocorrências de `service_role` e `sb_secret_` retornadas pela busca estão em documentação de segurança e validação de formato, não em credenciais.
 
@@ -57,14 +55,13 @@ O endpoint existe no Worker `api-unk-music`, em `POST /api/hermes/generate`; por
 Contrato observado:
 
 - autenticação: administrador de intake via Bearer token;
-- entrada JSON: `{ intakeId: string UUID, task: "instagram" | "branding", answers?: string com até 30000 caracteres, notes?: string com até 4000 caracteres }`;
+- entrada JSON: `{ intakeId: string UUID, task: "instagram" | "branding" | "summary", answers?: string com até 30.000 caracteres, notes?: string com até 4.000 caracteres }`;
 - `task: "instagram"`: saída `{ idea: { title, description, caption, script, hashtags } }`;
 - `task: "branding"`: saída `{ dossier: object }`, limitada a 120.000 bytes;
-- o Worker consulta o artista, contrato e dossiê no D1, remove dados de contato do contexto e chama o serviço Hermes configurado no próprio Worker.
+- `task: "summary"`: exige `answers` entre 20 e 30.000 caracteres e retorna `{ summary: string }`, com 1 a 12.000 caracteres e 3 a 5 parágrafos;
+- o Worker valida a sessão e o acesso administrativo, consulta o cadastro no D1 e chama o serviço Hermes configurado no próprio Worker.
 
 ## Divergências registradas
 
 - O prompt informa que o deploy é ambíguo; o código confirma a ambiguidade entre `pages_build_output_dir` e o Worker Nitro Cloudflare.
-- O prompt informa que o endpoint Hermes precisa ser descoberto; ele está implementado no Worker associado.
-- O prompt informa que há 15 arquivos com Lovable; a busca atual encontrou referências em 15 arquivos de código/configuração, além do lockfile. A contagem exata depende de incluir ou excluir arquivos gerados e documentação.
 - O prompt informa que o shim é usado por três arquivos específicos. Isso será confirmado por importações reais na Fase 1, sem alterar `src/routeTree.gen.ts` nem `src/integrations/supabase/types.ts` manualmente.
