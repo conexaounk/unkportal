@@ -384,7 +384,7 @@ export default function DashboardPage() {
           />
 
           {/* Card direito: Agenda de eventos + Calendário */}
-          <section className="relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] p-5 lg:col-span-1 lg:min-h-[450px]">
+          <section className="relative mx-[14px] flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-[53px] py-5 lg:col-span-1 lg:min-h-[450px]">
             {/* Botão circular + no canto superior direito */}
             <Link
               to="/agenda"
@@ -407,7 +407,7 @@ export default function DashboardPage() {
               </p>
 
               {/* Grade compacta de calendário mensal */}
-              <div className="unk-liquid-tile mt-4 rounded-2xl p-3">
+              <div className="unk-liquid-tile mt-4 ml-[-25px] mr-[-33px] rounded-2xl px-[14px] py-3">
                 <div className="grid grid-cols-7 gap-1 text-center font-mono text-[9px] font-bold uppercase text-zinc-500">
                   {["D", "S", "T", "Q", "Q", "S", "S"].map((weekday, idx) => (
                     <span key={`${weekday}-${idx}`}>{weekday}</span>
