@@ -15,12 +15,12 @@ import {
   X,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/auth";
-import type { Tables } from "../integrations/supabase/types";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   appWorkerResource,
   createAppResource,
   listAppResources,
-} from "../features/app/lib/workerApi";
+} from "@/features/app/lib/workerApi";
 
 type Project = Pick<
   Tables<"user_projects">,
