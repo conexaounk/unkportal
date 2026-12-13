@@ -1,15 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import {
-  ArrowRight,
-  Check,
-  Mail,
-  MapPin,
-  Phone,
-  Search,
-  ShieldAlert,
-  Users,
-  X,
-} from "lucide-react";
+import { ArrowRight, Mail, Phone, Search, ShieldAlert, X } from "lucide-react";
 
 import { artistWorkerRequest } from "@/features/artists/lib/workerApi";
 import type { EditableProducer, Producer } from "./lib/model";
@@ -322,40 +312,6 @@ export default function ProducersPage() {
           </button>
         </div>
       )}
-      <section className="metric-grid producer-metrics">
-        <div className="metric-card metric-featured">
-          <div className="metric-icon">
-            <Users size={18} />
-          </div>
-          <span>Total de produtores</span>
-          <strong>{producers.length}</strong>
-          <small>cadastros na base</small>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon soft-peach">
-            <MapPin size={18} />
-          </div>
-          <span>Cidades atendidas</span>
-          <strong>
-            {new Set(producers.map((producer) => `${producer.city}-${producer.state}`)).size}
-          </strong>
-          <small className="neutral-small">localizações únicas</small>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon soft-blue">
-            <Check size={18} />
-          </div>
-          <span>Com contato</span>
-          <strong>
-            {
-              producers.filter(
-                (producer) => producer.email || producer.contact_phone || producer.commercial_phone,
-              ).length
-            }
-          </strong>
-          <small className="neutral-small">cadastros acionáveis</small>
-        </div>
-      </section>
       <div className="management-toolbar">
         <div>
           <span className="eyebrow">CADASTROS</span>

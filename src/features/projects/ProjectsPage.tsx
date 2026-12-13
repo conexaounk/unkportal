@@ -1,9 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
-  Clock3,
   FolderKanban,
   Grid2X2,
   ListMusic,
@@ -11,7 +8,6 @@ import {
   Plus,
   Search,
   SlidersHorizontal,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/auth";
@@ -159,7 +155,6 @@ export default function ProjectsPage() {
     <div className="management-page">
       <section className="management-header">
         <div>
-          <p className="eyebrow">WORKSPACE · PROJETOS</p>
           <h1>Projetos</h1>
           <p className="page-subtitle">
             Acompanhe cada parceria da primeira conversa à entrega final.
@@ -170,44 +165,6 @@ export default function ProjectsPage() {
         </button>
       </section>
       {actionError && <p role="alert">{actionError}</p>}
-      <section className="metric-grid">
-        <div className="metric-card metric-featured">
-          <div className="metric-icon">
-            <FolderKanban size={18} />
-          </div>
-          <span>Projetos em andamento</span>
-          <strong>{activeCount}</strong>
-          <small>
-            <ArrowUpRight size={13} /> {projects.length} no total
-          </small>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon soft-coral">
-            <Clock3 size={18} />
-          </div>
-          <span>Aguardando</span>
-          <strong>{waitingCount}</strong>
-          <small className="neutral-small">projetos pausados ou pendentes</small>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon soft-peach">
-            <CheckCircle2 size={18} />
-          </div>
-          <span>Concluídos</span>
-          <strong>{completedCount}</strong>
-          <small>
-            <Clock3 size={13} /> finalizados
-          </small>
-        </div>
-        <div className="metric-card">
-          <div className="metric-icon soft-blue">
-            <Sparkles size={18} />
-          </div>
-          <span>Projetos registrados</span>
-          <strong>{projects.length}</strong>
-          <small className="neutral-small">dados do seu workspace</small>
-        </div>
-      </section>
       <div className="management-toolbar">
         <div className="filter-tabs">
           {statuses.map((status) => (
