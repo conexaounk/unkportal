@@ -13,7 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "sonner";
 import { AuthProvider } from "../contexts/AuthContext";
-import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportError } from "../lib/report-error";
 
 function NotFoundComponent() {
   return (
@@ -38,10 +38,9 @@ function NotFoundComponent() {
 }
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
-  console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
 
   return (
@@ -103,8 +102,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap",
       },
-      { rel: "icon", href: "https://sejaunk.app/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
-      { rel: "icon", href: "https://sejaunk.app/icon-512.png?v=2", type: "image/png", sizes: "512x512" },
+      {
+        rel: "icon",
+        href: "https://sejaunk.app/icon-192.png?v=2",
+        type: "image/png",
+        sizes: "192x192",
+      },
+      {
+        rel: "icon",
+        href: "https://sejaunk.app/icon-512.png?v=2",
+        type: "image/png",
+        sizes: "512x512",
+      },
       { rel: "shortcut icon", href: "/favicon.ico?v=2", type: "image/x-icon" },
     ],
   }),
