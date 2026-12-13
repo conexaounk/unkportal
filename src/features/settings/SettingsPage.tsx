@@ -1,5 +1,5 @@
-import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
-import { Building2, Check, Music2, Plus, Trash2, UserRound, Upload } from "lucide-react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { Building2, Check, Music2, UserRound } from "lucide-react";
 import { useAuth } from "@/features/auth/auth";
 import { artistWorkerRequest } from "@/features/artists/lib/workerApi";
 import type { Tables } from "@/integrations/supabase/types";
@@ -16,36 +16,15 @@ import {
   type AudioConfig,
 } from "@/features/settings/lib/audioConfigService";
 import { OpenRouterBalanceBadge } from "@/features/app/components/OpenRouterBalanceBadge";
+import { AudioSettingsPanel } from "./components/AudioSettingsPanel";
+import { ProfileSettingsPanel } from "./components/ProfileSettingsPanel";
+import { SettingsField } from "./components/SettingsField";
+import type { ProfileForm, ProfileSettings } from "./lib/model";
 import "./SettingsPage.css";
 
 type CompanySettings = Tables<"company_settings">;
-type ProfileSettings = Pick<
-  Tables<"profiles">,
-  | "id"
-  | "full_name"
-  | "email"
-  | "artist_name"
-  | "location"
-  | "birth_date"
-  | "pix_key"
-  | "portfolio_url"
-  | "instagram_url"
-  | "youtube_url"
-  | "avatar_url"
-  | "phone"
-  | "whatsapp"
-  | "genre"
-  | "base_price"
-  | "rider_requirements"
-  | "goals"
-  | "program_start"
-  | "bio"
-  | "is_admin"
-  | "role"
->;
 type SettingsTab = "empresa" | "perfil" | "audio";
 
-type ProfileForm = Omit<ProfileSettings, "id" | "is_admin" | "role" | "email">;
 type CompanyForm = Omit<CompanySettings, "id" | "created_at" | "updated_at">;
 
 const emptyCompany: CompanyForm = {
@@ -99,15 +78,6 @@ const blankAudio: AudioConfig = {
 
 function valueOrNull(value: string) {
   return value.trim() || null;
-}
-
-function SettingsField({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <label className="settings-field">
-      <span>{label}</span>
-      {children}
-    </label>
-  );
 }
 
 export default function SettingsPage() {
@@ -573,337 +543,32 @@ export default function SettingsPage() {
       )}
 
       {tab === "perfil" && profile && (
-        <form className="settings-card" onSubmit={(event) => void saveProfile(event)}>
-          <div className="settings-card-heading">
-            <div>
-              <h2>Meu perfil</h2>
-              <p>Atualize os dados usados no seu workspace.</p>
-            </div>
-            <button className="settings-save" disabled={isSaving}>
-              <Check size={16} /> {isSaving ? "Salvando..." : "Salvar perfil"}
-            </button>
-          </div>
-          <div className="settings-form-grid">
-            <SettingsField label="Nome completo">
-              <Input
-                required
-                value={profileForm.full_name}
-                onChange={(event) => updateProfile("full_name", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="E-mail">
-              <Input type="email" value={profile.email} readOnly />
-            </SettingsField>
-            <SettingsField label="Nome artístico">
-              <Input
-                value={profileForm.artist_name ?? ""}
-                onChange={(event) => updateProfile("artist_name", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Gênero musical">
-              <Input
-                value={profileForm.genre ?? ""}
-                onChange={(event) => updateProfile("genre", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Localização">
-              <Input
-                value={profileForm.location ?? ""}
-                onChange={(event) => updateProfile("location", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Data de nascimento">
-              <Input
-                type="date"
-                value={profileForm.birth_date ?? ""}
-                onChange={(event) => updateProfile("birth_date", event.target.value || null)}
-              />
-            </SettingsField>
-            <SettingsField label="Telefone">
-              <Input
-                value={profileForm.phone ?? ""}
-                onChange={(event) => updateProfile("phone", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="WhatsApp">
-              <Input
-                value={profileForm.whatsapp ?? ""}
-                onChange={(event) => updateProfile("whatsapp", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Chave Pix">
-              <Input
-                value={profileForm.pix_key ?? ""}
-                onChange={(event) => updateProfile("pix_key", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Valor base">
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                value={profileForm.base_price ?? ""}
-                onChange={(event) =>
-                  updateProfile(
-                    "base_price",
-                    event.target.value === "" ? null : Number(event.target.value),
-                  )
-                }
-              />
-            </SettingsField>
-            <SettingsField label="Instagram">
-              <Input
-                type="url"
-                value={profileForm.instagram_url ?? ""}
-                onChange={(event) => updateProfile("instagram_url", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="YouTube">
-              <Input
-                type="url"
-                value={profileForm.youtube_url ?? ""}
-                onChange={(event) => updateProfile("youtube_url", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Portfólio">
-              <Input
-                type="url"
-                value={profileForm.portfolio_url ?? ""}
-                onChange={(event) => updateProfile("portfolio_url", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Avatar (URL)">
-              <Input
-                type="url"
-                value={profileForm.avatar_url ?? ""}
-                onChange={(event) => updateProfile("avatar_url", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Início do programa">
-              <Input
-                type="date"
-                value={profileForm.program_start ?? ""}
-                onChange={(event) => updateProfile("program_start", event.target.value || null)}
-              />
-            </SettingsField>
-            <SettingsField label="Objetivos">
-              <Textarea
-                rows={3}
-                value={profileForm.goals ?? ""}
-                onChange={(event) => updateProfile("goals", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Bio">
-              <Textarea
-                rows={3}
-                value={profileForm.bio ?? ""}
-                onChange={(event) => updateProfile("bio", event.target.value)}
-              />
-            </SettingsField>
-            <SettingsField label="Rider técnico">
-              <Textarea
-                rows={3}
-                value={profileForm.rider_requirements ?? ""}
-                onChange={(event) => updateProfile("rider_requirements", event.target.value)}
-              />
-            </SettingsField>
-          </div>
-        </form>
+        <ProfileSettingsPanel
+          profile={profile}
+          profileForm={profileForm}
+          isSaving={isSaving}
+          onChange={updateProfile}
+          onSubmit={(event) => void saveProfile(event)}
+        />
       )}
 
       {tab === "audio" && isAdmin && (
-        <section className="settings-card">
-          <div className="settings-card-heading">
-            <div>
-              <h2>Áudio do login</h2>
-              <p>Escolha a faixa exibida na página de acesso.</p>
-            </div>
-            <button className="settings-secondary" onClick={() => startAudioEditor()}>
-              <Plus size={16} /> Adicionar faixa
-            </button>
-          </div>
-          {audioConfigs.length ? (
-            <div className="audio-config-list">
-              {audioConfigs.map((config) => (
-                <article
-                  className={`audio-config-row ${config.is_active ? "active" : ""}`}
-                  key={config.id}
-                >
-                  <div className="audio-config-icon">
-                    <Music2 size={18} />
-                  </div>
-                  <div className="audio-config-copy">
-                    <strong>{config.song_name || "Faixa sem título"}</strong>
-                    <span>{config.composer || "Compositor não informado"}</span>
-                    {config.is_active && <small>Áudio atual do login</small>}
-                  </div>
-                  <div className="audio-config-actions">
-                    <button className="settings-secondary" onClick={() => startAudioEditor(config)}>
-                      Editar
-                    </button>
-                    {!config.is_active && (
-                      <>
-                        <button
-                          className="settings-secondary"
-                          onClick={() => void setActiveAudio(config.id!)}
-                        >
-                          Ativar
-                        </button>
-                        <button
-                          className="settings-secondary"
-                          onClick={() => void removeAudio(config)}
-                          aria-label={`Excluir ${config.song_name || "faixa"}`}
-                        >
-                          <Trash2 size={15} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="settings-empty">
-              Nenhuma faixa cadastrada. Adicione uma faixa para configurar o áudio da tela de login.
-            </div>
-          )}
-          {audioEditorOpen && (
-            <form className="audio-editor" onSubmit={(event) => void saveAudio(event)}>
-              <div className="settings-card-heading">
-                <div>
-                  <h3>{editingAudioId ? "Editar faixa" : "Nova faixa"}</h3>
-                  <p>O arquivo enviado é armazenado no bucket R2 de áudio de login.</p>
-                </div>
-                <button
-                  type="button"
-                  className="settings-text-button"
-                  onClick={() => setAudioEditorOpen(false)}
-                >
-                  Cancelar
-                </button>
-              </div>
-              <div className="settings-form-grid">
-                <SettingsField label="Nome da faixa">
-                  <Input
-                    required
-                    value={audioDraft.song_name}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({ ...current, song_name: event.target.value }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Artista / compositor">
-                  <Input
-                    value={audioDraft.composer}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({ ...current, composer: event.target.value }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Chave do arquivo R2">
-                  <Input
-                    required
-                    type="text"
-                    value={audioDraft.audio_url}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({ ...current, audio_url: event.target.value }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Volume (0–1)">
-                  <Input
-                    type="number"
-                    min="0"
-                    max="1"
-                    step="0.01"
-                    value={audioDraft.volume ?? 0.5}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({
-                        ...current,
-                        volume: Number(event.target.value),
-                      }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Duração (segundos)">
-                  <Input
-                    type="number"
-                    min="0"
-                    step="0.1"
-                    value={audioDraft.audio_duration ?? ""}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({
-                        ...current,
-                        audio_duration:
-                          event.target.value === "" ? null : Number(event.target.value),
-                      }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Início do trecho (%)">
-                  <Input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    value={audioDraft.trim_start ?? 0}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({
-                        ...current,
-                        trim_start: Number(event.target.value),
-                      }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Fim do trecho (%)">
-                  <Input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    value={audioDraft.trim_end ?? 100}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({
-                        ...current,
-                        trim_end: Number(event.target.value),
-                      }))
-                    }
-                  />
-                </SettingsField>
-                <SettingsField label="Enviar arquivo">
-                  <span className="audio-upload-control">
-                    <Upload size={16} />
-                    <span>{isUploading ? "Enviando..." : "Selecionar arquivo de áudio"}</span>
-                    <input
-                      type="file"
-                      accept="audio/*"
-                      disabled={isUploading}
-                      onChange={(event) => void uploadAudio(event)}
-                    />
-                  </span>
-                </SettingsField>
-              </div>
-              {audioPreviewUrl && (
-                <audio className="audio-preview" controls src={audioPreviewUrl} />
-              )}
-              <div className="audio-editor-footer">
-                <label className="audio-active-toggle">
-                  <input
-                    type="checkbox"
-                    checked={audioDraft.is_active ?? false}
-                    onChange={(event) =>
-                      setAudioDraft((current) => ({ ...current, is_active: event.target.checked }))
-                    }
-                  />{" "}
-                  Ativar após salvar
-                </label>
-                <button className="settings-save" disabled={isSaving || isUploading}>
-                  <Check size={16} /> {isSaving ? "Salvando..." : "Salvar faixa"}
-                </button>
-              </div>
-            </form>
-          )}
-        </section>
+        <AudioSettingsPanel
+          audioConfigs={audioConfigs}
+          audioDraft={audioDraft}
+          setAudioDraft={setAudioDraft}
+          audioPreviewUrl={audioPreviewUrl}
+          editingAudioId={editingAudioId}
+          audioEditorOpen={audioEditorOpen}
+          isSaving={isSaving}
+          isUploading={isUploading}
+          onStartAudioEditor={startAudioEditor}
+          onSetActiveAudio={(configId) => void setActiveAudio(configId)}
+          onRemoveAudio={(config) => void removeAudio(config)}
+          onUploadAudio={(event) => void uploadAudio(event)}
+          onCloseEditor={() => setAudioEditorOpen(false)}
+          onSaveAudio={(event) => void saveAudio(event)}
+        />
       )}
     </div>
   );
