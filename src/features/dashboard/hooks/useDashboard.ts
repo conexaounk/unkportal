@@ -3,6 +3,11 @@ import { toast } from "sonner";
 import { useAuth } from "@/features/auth/auth";
 import { artistWorkerRequest } from "@/features/artists/lib/workerApi";
 import {
+  appWorkerResource,
+  createAppResource,
+  updateAppResource,
+} from "@/features/app/lib/workerApi";
+import {
   buildMonthCalendar,
   isTaskOpen,
   localDateKey,
@@ -124,11 +129,7 @@ export function useDashboard() {
         setEventCount(dashboard.eventCount);
         setPayments(dashboard.payments);
         setPaymentCount(dashboard.paymentCount);
-        setTasks(
-          dashboard.tasks.filter(
-            (task) => task.category?.toLowerCase() !== "note" && isTaskOpen(task.status),
-          ),
-        );
+        setTasks(dashboard.tasks.filter((task) => task.category?.toLowerCase() !== "note"));
         setNotifications(dashboard.notifications);
         setNotificationsError("");
         setNotificationsLoading(false);
@@ -170,9 +171,10 @@ export function useDashboard() {
   });
 
   const todayKey = localDateKey(now);
-  const tasksDueToday = tasks.filter((task) => localDateKey(new Date(task.date)) === todayKey);
-  const overdueTasks = tasks.filter((task) => localDateKey(new Date(task.date)) < todayKey);
-  const futureTasks = tasks.filter((task) => localDateKey(new Date(task.date)) > todayKey);
+  const openTasks = tasks.filter((task) => isTaskOpen(task.status));
+  const tasksDueToday = openTasks.filter((task) => localDateKey(new Date(task.date)) === todayKey);
+  const overdueTasks = openTasks.filter((task) => localDateKey(new Date(task.date)) < todayKey);
+  const futureTasks = openTasks.filter((task) => localDateKey(new Date(task.date)) > todayKey);
   const pendingCommitments = [...overdueTasks, ...futureTasks];
   const { monthLabel, cells: calendarCells } = buildMonthCalendar(now);
   const eventsByDate = new Map<string, DashboardEvent[]>();
@@ -195,6 +197,44 @@ export function useDashboard() {
       });
     } finally {
       setIsSigningOut(false);
+    }
+  }
+
+  async function createDashboardTask(title: string, status: string) {
+    if (!user) return false;
+    const dueDate = new Date();
+    dueDate.setDate(dueDate.getDate() + 7);
+    try {
+      const task = await createAppResource<DashboardTask>(appWorkerResource("agenda"), {
+        title,
+        description: null,
+        date: dueDate.toISOString(),
+        category: "task",
+        status,
+      });
+      setTasks((current) => [task, ...current]);
+      return true;
+    } catch (error) {
+      toast.error("Não foi possível criar a tarefa.", {
+        description: error instanceof Error ? error.message : "Tente novamente.",
+      });
+      return false;
+    }
+  }
+
+  async function updateDashboardTaskStatus(task: DashboardTask, status: string) {
+    if (!user) return false;
+    try {
+      await updateAppResource<DashboardTask>(appWorkerResource("agenda"), task.id, { status });
+      setTasks((current) =>
+        current.map((item) => (item.id === task.id ? { ...item, status } : item)),
+      );
+      return true;
+    } catch (error) {
+      toast.error("Não foi possível mover a tarefa.", {
+        description: error instanceof Error ? error.message : "Tente novamente.",
+      });
+      return false;
     }
   }
 
@@ -272,6 +312,7 @@ export function useDashboard() {
     greetingName,
     dateLabel,
     timeLabel,
+    openTaskCount: openTasks.length,
     tasksDueToday,
     pendingCommitments,
     todayKey,
@@ -279,6 +320,8 @@ export function useDashboard() {
     calendarCells,
     eventsByDate,
     handleSignOut,
+    createDashboardTask,
+    updateDashboardTaskStatus,
     answerAssistant,
   };
 }
