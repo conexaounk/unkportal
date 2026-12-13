@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import DashboardPage from "@/views/DashboardPage";
+import DashboardPage from "@/features/dashboard/DashboardPage";
 
 export const Route = createFileRoute("/_authenticated/")({
   ssr: false,

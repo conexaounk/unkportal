@@ -19,8 +19,8 @@ import {
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { useAuth } from "@/features/auth/auth";
-import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
-import { artistWorkerRequest } from "../features/artists/lib/workerApi";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { artistWorkerRequest } from "@/features/artists/lib/workerApi";
 
 type DashboardDj = {
   id: string;
