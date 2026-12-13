@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { CalendarDays, Download, LogOut, Sparkles, Target } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import { PORTAL_MODULES, safeWebUrl } from "../lib/artist-program";
 import { artistPortalQuery, downloadArtistPortalFile } from "../hooks/useArtistPortal";
 

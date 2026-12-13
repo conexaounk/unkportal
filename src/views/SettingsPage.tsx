@@ -1,6 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { Building2, Check, Music2, Plus, Trash2, UserRound, Upload } from "lucide-react";
-import { useAuth } from "../contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import { artistWorkerRequest } from "../features/artists/lib/workerApi";
 import type { Tables } from "../integrations/supabase/types";
 import { Input } from "../components/ui/input";

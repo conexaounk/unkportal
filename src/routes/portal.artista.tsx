@@ -1,5 +1,5 @@
 import { createFileRoute, Navigate } from "@tanstack/react-router";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import { ArtistPortal } from "@/features/artists/sections/ArtistPortal";
 
 export const Route = createFileRoute("/portal/artista")({

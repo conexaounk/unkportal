@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
-import { useAuth } from "../contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import {
   createEvent,
   createMedia,

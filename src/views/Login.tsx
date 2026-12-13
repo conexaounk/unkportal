@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { ArrowRight, ArrowUpRight, Eye, EyeOff, Pause, Play, Volume2, VolumeX } from "lucide-react";
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
-import { useAuth } from "@/contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import { getActiveAudioConfig, resolveAudioPreview } from "@/services/audioConfigService";
 
 const LOGO_URL = "/ua.branco.png";

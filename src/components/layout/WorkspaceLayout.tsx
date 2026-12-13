@@ -3,7 +3,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, LogOut, Search, Settings } from "lucide-react";
 import { toast } from "sonner";
 import { navItems, settingsItem, workspaceItems } from "../../data/workspaceData";
-import { useAuth } from "../../contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import { artistWorkerRequest } from "../../features/artists/lib/workerApi";
 
 type SidebarProfile = {

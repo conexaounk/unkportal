@@ -12,7 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { Toaster } from "sonner";
-import { AuthProvider } from "../contexts/AuthContext";
+import { AuthProvider } from "@/features/auth/AuthContext";
 import { reportError } from "../lib/report-error";
 
 function NotFoundComponent() {

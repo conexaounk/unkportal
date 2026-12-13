@@ -11,7 +11,7 @@ import {
   Plus,
   StickyNote,
 } from "lucide-react";
-import { useAuth } from "../contexts/auth";
+import { useAuth } from "@/features/auth/auth";
 import type { Tables } from "../integrations/supabase/types";
 import {
   appWorkerResource,
