@@ -12,11 +12,7 @@ export default tseslint.config(
       ".output",
       ".vinxi",
       "src/routeTree.gen.ts",
-      "src/generated/**",
       "src/integrations/supabase/types.ts",
-      "src/integrations/supabase/client.ts",
-      "src/integrations/supabase/auth-middleware.ts",
-      "src/integrations/supabase/previewAuthStorage.ts",
     ],
   },
   {
