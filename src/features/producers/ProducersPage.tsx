@@ -18,7 +18,7 @@ import {
   X,
 } from "lucide-react";
 
-import { artistWorkerRequest } from "../features/artists/lib/workerApi";
+import { artistWorkerRequest } from "@/features/artists/lib/workerApi";
 
 type Producer = {
   id: string;
