@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import PublicPresskitPage from "@/views/PublicPresskitPage";
+import PublicPresskitPage from "@/features/presskit/PublicPresskitPage";
 
 export const Route = createFileRoute("/presskit/$token")({
   ssr: false,

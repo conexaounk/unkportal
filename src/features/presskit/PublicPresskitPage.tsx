@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ExternalLink, FileText, Image as ImageIcon, Share2 } from "lucide-react";
-import { images } from "../data/workspaceData";
-import type { DjMedia, DjRecord } from "../types/dj";
-import { loadPublicPresskit as loadWorkerPublicPresskit } from "../services/djWorkerService";
+import type { DjMedia, DjRecord } from "@/types/dj";
+import { loadPublicPresskit as loadWorkerPublicPresskit } from "@/services/djWorkerService";
 
 type PublicDj = Pick<
   DjRecord,
@@ -18,6 +17,17 @@ type PublicDj = Pick<
 
 function getDjName(dj: PublicDj) {
   return dj.artist_name || dj.full_name;
+}
+
+function getInitials(name: string) {
+  return name
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0])
+    .join("")
+    .toUpperCase();
 }
 
 export default function PublicPresskitPage({ token }: { token: string }) {
@@ -95,7 +105,11 @@ export default function PublicPresskitPage({ token }: { token: string }) {
       </div>
       <header className="public-artist-hero">
         <div className="public-artist-avatar">
-          <img src={dj.avatar_url || images.djFour} alt={artistName} />
+          {dj.avatar_url ? (
+            <img src={dj.avatar_url} alt={artistName} />
+          ) : (
+            <span aria-hidden="true">{getInitials(artistName)}</span>
+          )}
         </div>
         <span className="hero-kicker">
           <span className="live-dot" /> ARTISTA UNK

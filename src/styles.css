@@ -2404,6 +2404,18 @@ body::-webkit-scrollbar-thumb:hover {
     object-fit: cover;
   }
 
+  .public-artist-avatar span {
+    display: grid;
+    width: 100%;
+    height: 100%;
+    place-items: center;
+    border-radius: 50%;
+    background: #e4e4e7;
+    color: #18181b;
+    font-size: 40px;
+    font-weight: 700;
+  }
+
   .public-artist-hero h1 {
     margin: 14px 0 8px;
     font: 700 clamp(35px, 6vw, 64px) / 1 Manrope;
