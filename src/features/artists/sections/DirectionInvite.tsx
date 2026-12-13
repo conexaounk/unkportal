@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useParams } from "@/lib/router-hooks";
+import { getRouteApi } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, FileUp, Loader2 } from "lucide-react";
 import { PageHeader, LoadingState, Fold, ReadableContent } from "../components/PremiumUI";
 import { VisualChoice } from "../components/VisualChoice";
@@ -11,8 +11,11 @@ import {
   type PublicIntake,
 } from "../lib/publicIntake";
 import "../artistic-intake.css";
+
+const route = getRouteApi("/direcao/convite/$token");
+
 export default function ArtisticIntakePage() {
-  const { token } = useParams();
+  const { token } = route.useParams();
   const [intake, setIntake] = useState<PublicIntake | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [step, setStep] = useState(-1);
@@ -40,7 +43,6 @@ export default function ArtisticIntakePage() {
     setSaveLabel("");
     (async () => {
       try {
-        if (!token) throw new Error("Link incompleto. Peça um novo link à UNK.");
         const data = await getPublicIntake(token);
         if (!alive) return;
         setIntake(data);
@@ -68,7 +70,7 @@ export default function ArtisticIntakePage() {
     if (step >= 0) title.current?.focus({ preventScroll: true });
   }, [step]);
   const save = async (finish = false): Promise<boolean> => {
-    if (!token || !intake || locked.current) return false;
+    if (!intake || locked.current) return false;
     if (!consent) {
       setError("Confirme o uso dos dados para continuar.");
       return false;
@@ -124,7 +126,7 @@ export default function ArtisticIntakePage() {
     if (await save()) setStep((value) => value + 1);
   };
   const upload = async (file?: File) => {
-    if (!file || !token || locked.current) return;
+    if (!file || locked.current) return;
     if (
       !["image/png", "image/jpeg", "image/webp"].includes(file.type) ||
       file.size < 1 ||

@@ -7,7 +7,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Link } from "@/lib/router-compat";
+import { Link, type LinkProps } from "@tanstack/react-router";
 import { ArrowLeft, ChevronDown } from "lucide-react";
 import "../artistic-premium.css";
 
@@ -18,7 +18,7 @@ export function PageHeader({
 }: {
   title: string;
   subtitle?: string;
-  back?: string | null;
+  back?: LinkProps["to"] | null;
 }) {
   return (
     <header className="ap-header">
