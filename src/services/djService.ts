@@ -35,7 +35,9 @@ function mapDJ(row: WorkerDJ): DJ {
 
 export const djService = {
   async getAllDJs(): Promise<DJ[]> {
-    const result = await artistWorkerRequest<Collection>("/api/app/djs?limit=500&order=artist_name&direction=asc");
+    const result = await artistWorkerRequest<Collection>(
+      "/api/app/djs?limit=500&order=artist_name&direction=asc",
+    );
     return result.data.map(mapDJ);
   },
 

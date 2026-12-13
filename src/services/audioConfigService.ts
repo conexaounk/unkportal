@@ -143,10 +143,9 @@ export async function deleteAudioFile(audioKey: string): Promise<boolean> {
     return false;
   }
   try {
-    await artistWorkerRequest(
-      `/api/app/files/login-audio?key=${encodeURIComponent(audioKey)}`,
-      { method: "DELETE" },
-    );
+    await artistWorkerRequest(`/api/app/files/login-audio?key=${encodeURIComponent(audioKey)}`, {
+      method: "DELETE",
+    });
     return true;
   } catch (error) {
     console.error("Erro ao excluir arquivo de áudio:", error);

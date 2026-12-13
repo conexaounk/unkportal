@@ -1,67 +1,38 @@
-# Fase 0 — Diagnóstico e linha de base
+# Build e deploy na Cloudflare
 
-Data do diagnóstico: 2026-12-13.
+Atualizado em 2026-12-13.
 
-## Estado do Git
+## Alvo
 
-- Tag de segurança: `pre-migracao`.
-- Commit de referência: `954a327bad26573d9ae35717729128473b41e94c`.
-- A branch e a tag foram criadas sem reescrever o histórico de `main`.
+O alvo definido é **Cloudflare Workers com assets estáticos**, usando Nitro `cloudflare-module`. A documentação atual da Cloudflare recomenda Workers para novos aplicativos estáticos e full-stack ([Cloudflare Pages](https://developers.cloudflare.com/pages/)); o produto Workers oferece o binding de assets usado pelo build ([Static Assets](https://developers.cloudflare.com/workers/static-assets/)).
 
-## Linha de base
+O contrato observado ao executar `pnpm build` é:
 
-A instalação congelada foi executada com `pnpm install --frozen-lockfile`.
+- `.output/server/index.mjs`: entry point do Worker;
+- `.output/server/wrangler.json`: configuração pronta para deploy, com `main: "index.mjs"`, binding `ASSETS` apontando para `../public` e `nodejs_compat`;
+- `.output/public/`: arquivos estáticos, incluindo os assets do app e PWA;
+- `.output/nitro.json`: preset `cloudflare-module`, `serverEntry: "server/index.mjs"`, `publicDir: "public"` e comandos Nitro de preview/deploy.
 
-| Comando | Resultado | Observação |
-| --- | --- | --- |
-| `pnpm install --frozen-lockfile` | passou | Lockfile consistente. |
-| `pnpm lint` | falhou | Falha preexistente: 1816 problemas (1813 erros e 3 avisos), principalmente regras `prettier/prettier`; também há `no-empty` em `src/views/SettingsPage.tsx:171`. |
-| `pnpm test` | passou | 13 arquivos e 73 testes passaram. |
-| `pnpm build` | passou | Vite/Nitro gerou `.output/public` e `.output/server` para o preset Cloudflare. |
+O `wrangler.jsonc` do repositório não usa `pages_build_output_dir`; Nitro combina a configuração de Worker com o `main` e o binding `ASSETS` na configuração gerada. D1 e R2 permanecem como bindings existentes. A opção `cloudflare.nodeCompat` fica explícita na configuração Nitro, e o artefato gerado inclui `nodejs_compat` para acesso a `process.env` nas server functions.
 
-O lint foi registrado antes de qualquer alteração da migração. A Fase 1 não deve atribuir esses problemas de formatação às mudanças arquiteturais.
+Use `pnpm deploy:preview` para publicar um Worker separado chamado `unkportal-preview` (com URL `workers.dev`, conforme a conta) ou `pnpm deploy` para publicar o Worker `unkportal`. Ambos compilam antes de chamar Wrangler. As credenciais de Cloudflare e os valores de runtime necessários precisam estar configurados no ambiente/Worker; a conta não foi consultada nesta execução, então domínio e configurações do painel não foram presumidos.
 
-## Deploy identificado no repositório
+## Variáveis de ambiente
 
-O projeto tem configuração `wrangler.jsonc` com:
+| Variável | Leitura | Onde definir | Observação |
+| --- | --- | --- | --- |
+| `VITE_SUPABASE_URL` | Build, navegador | Ambiente de build ou `.env` local | Pública por desenho; obrigatória pelo client. |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Build, navegador | Ambiente de build ou `.env` local | Chave publishable pública por desenho; obrigatória pelo client. |
+| `SUPABASE_URL` | Execução, server functions | `vars` do Worker ou painel Cloudflare | Já declarada em `wrangler.jsonc`; usada por `requireSupabaseAuth`. |
+| `SUPABASE_PUBLISHABLE_KEY` | Execução, server functions | `vars` do Worker ou painel Cloudflare | Exigida junto com `SUPABASE_URL` por `requireSupabaseAuth`. |
+| `VITE_UNK_API_URL` | Build | Ambiente de build ou `.env` local | Padrão `https://api.sejaunk.app`. |
+| `VITE_UNK_WORKER_RESOURCES` | Build | Ambiente de build ou `.env` local | Exemplo `projects`. |
+| `UNK_API_URL` | Execução, server functions | Opcional; `vars` do Worker ou painel Cloudflare | Sobrescreve a URL da API nas server functions. |
 
-- nome declarado: `unkportal`;
-- `pages_build_output_dir: ".output/public"`;
-- `compatibility_date: "2026-11-30"`;
-- build executado por `pnpm build`, que usa Vite/TanStack Start e Nitro com preset `cloudflare-module`;
-- bindings D1 e R2 presentes na configuração local;
-- somente `SUPABASE_URL` definido em `vars` no arquivo versionado.
+O CI usa valores fictícios para `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY`, apenas para permitir o build. O deploy real deve usar as variáveis de build e runtime próprias do ambiente. Não há uso de `LOVABLE_API_KEY` no repositório.
 
-Há uma divergência que precisa ser resolvida na Fase 3: a configuração declara Cloudflare Pages por causa de `pages_build_output_dir`, enquanto o build também gera um Worker Nitro em `.output/server` e a configuração Vite informa que o Nitro usa Cloudflare. O repositório não contém workflow em `.github/workflows` nem comando de deploy versionado no `package.json`.
+## Verificação
 
-Não foi possível consultar a conta Cloudflare nesta execução porque o ambiente não possui `CLOUDFLARE_API_TOKEN`. Portanto, não foi possível confirmar o projeto existente, o método efetivo de deploy ou as variáveis configuradas no painel. Esses pontos permanecem pendentes para confirmação antes da Fase 3; não serão inventados valores no repositório.
+`pnpm build` gerou os artefatos acima. Ainda é necessário publicar `unkportal-preview` com as variáveis de runtime reais e validar login e uma server function autenticada; isso requer credenciais e configuração de Worker da conta, indisponíveis nesta execução.
 
-## Variáveis e onde aparecem
-
-| Variável | Localização observada | Estado na Fase 0 |
-| --- | --- | --- |
-| `VITE_UNK_API_URL` | `.env.example`, `src/features/artists/lib/workerApi.ts` | Configuração de build/client; fallback para `https://api.sejaunk.app`. |
-| `VITE_UNK_WORKER_RESOURCES` | `.env.example`, `src/features/app/lib/workerApi.ts` | Configuração de build/client; controla recursos D1 expostos no app. |
-| `UNK_API_URL` | `src/features/artists/lib/workerServer.ts`, `src/features/artists/lib/managedIntake.functions.ts` | Variável server-side opcional, com fallback para `VITE_UNK_API_URL`. |
-| `SUPABASE_URL` | `wrangler.jsonc`, `src/integrations/supabase/auth-middleware.ts`, tipos do Worker | Declarada em `wrangler.jsonc`; a presença no painel não foi confirmada. |
-| `SUPABASE_PUBLISHABLE_KEY` | `src/integrations/supabase/auth-middleware.ts`, tipos do Worker | Exigida pelo middleware server-side, mas não está declarada em `wrangler.jsonc`; precisa ser configurada no deploy. |
-
-A chave publishable/anon embutida em `src/integrations/supabase/client.ts` é pública por desenho e não foi classificada como segredo. Não foram encontrados valores de `service_role`, `sb_secret_` ou `OPENROUTER_API_KEY` no código da aplicação. As ocorrências de `service_role` e `sb_secret_` retornadas pela busca estão em documentação de segurança e validação de formato, não em credenciais.
-
-## Endpoint Hermes
-
-O endpoint existe no Worker `api-unk-music`, em `POST /api/hermes/generate`; portanto, a hipótese de endpoint ausente não se confirma.
-
-Contrato observado:
-
-- autenticação: administrador de intake via Bearer token;
-- entrada JSON: `{ intakeId: string UUID, task: "instagram" | "branding" | "summary", answers?: string com até 30.000 caracteres, notes?: string com até 4.000 caracteres }`;
-- `task: "instagram"`: saída `{ idea: { title, description, caption, script, hashtags } }`;
-- `task: "branding"`: saída `{ dossier: object }`, limitada a 120.000 bytes;
-- `task: "summary"`: exige `answers` entre 20 e 30.000 caracteres e retorna `{ summary: string }`, com 1 a 12.000 caracteres e 3 a 5 parágrafos;
-- o Worker valida a sessão e o acesso administrativo, consulta o cadastro no D1 e chama o serviço Hermes configurado no próprio Worker.
-
-## Divergências registradas
-
-- O prompt informa que o deploy é ambíguo; o código confirma a ambiguidade entre `pages_build_output_dir` e o Worker Nitro Cloudflare.
-- O prompt informa que o shim é usado por três arquivos específicos. Isso será confirmado por importações reais na Fase 1, sem alterar `src/routeTree.gen.ts` nem `src/integrations/supabase/types.ts` manualmente.
+O lint inicialmente falhava por formatação preexistente. O formatter foi aplicado aos arquivos sob ESLint, e os erros restantes foram corrigidos sem mudança de regra de negócio; `pnpm lint` agora passa com 3 avisos não bloqueantes. `pnpm test` passou com 13 arquivos e 76 testes. `pnpm build` e `wrangler deploy --dry-run --config .output/server/wrangler.json` também passaram. O deploy real de preview e a validação de login/server function continuam pendentes de credenciais e variáveis de runtime da conta Cloudflare.

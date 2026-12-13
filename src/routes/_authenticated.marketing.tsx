@@ -6,7 +6,10 @@ export const Route = createFileRoute("/_authenticated/marketing")({
   head: () => ({
     meta: [
       { title: "UNK Portal — Central de criação" },
-      { name: "description", content: "Projetos criativos e conversas estratégicas com Hermes por artista." },
+      {
+        name: "description",
+        content: "Projetos criativos e conversas estratégicas com Hermes por artista.",
+      },
     ],
   }),
   component: CreativeHub,

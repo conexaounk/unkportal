@@ -28,9 +28,7 @@ export function LiquidPageHeader({
   return (
     <header className="unk-liquid-glass flex flex-col justify-between gap-5 rounded-[28px] p-6 sm:flex-row sm:items-center sm:px-8 sm:py-6">
       <div>
-        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">
-          {eyebrow}
-        </p>
+        <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-zinc-400">{eyebrow}</p>
         <h1 className="mt-1.5 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
           {title}
         </h1>
@@ -41,13 +39,7 @@ export function LiquidPageHeader({
   );
 }
 
-export function LiquidBadge({
-  icon,
-  label,
-}: {
-  icon: ReactNode;
-  label: string;
-}) {
+export function LiquidBadge({ icon, label }: { icon: ReactNode; label: string }) {
   return (
     <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-200">
       {icon}

@@ -168,7 +168,9 @@ export default function SettingsPage() {
       try {
         const response = await artistWorkerRequest<{ data: ProfileSettings }>("/api/perfis/me");
         profileData = response.data;
-      } catch (profileError) {}
+      } catch {
+        profileData = null;
+      }
 
       if (!active) return;
       if (!profileData) {

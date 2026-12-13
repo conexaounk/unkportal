@@ -18,7 +18,18 @@ import {
 import { images } from "../data/workspaceData";
 import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
 import { useAuth } from "../contexts/auth";
-import { createEvent, createMedia, createShareLink as createWorkerShareLink, deleteMedia, getDjMediaPreviewUrl, listDjs, loadDjDetails, saveDj as saveWorkerDj, uploadDjFile, uploadDjProfileImage } from "../services/djWorkerService";
+import {
+  createEvent,
+  createMedia,
+  createShareLink as createWorkerShareLink,
+  deleteMedia,
+  getDjMediaPreviewUrl,
+  listDjs,
+  loadDjDetails,
+  saveDj as saveWorkerDj,
+  uploadDjFile,
+  uploadDjProfileImage,
+} from "../services/djWorkerService";
 
 type DjForm = {
   artist_name: string;
@@ -235,7 +246,9 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       }
     }
     void loadDjs();
-    return () => { active = false; };
+    return () => {
+      active = false;
+    };
   }, [initialDjId]);
 
   useEffect(() => {
@@ -244,15 +257,23 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     setMedia([]);
     setShareUrl("");
     if (!selectedDj) return;
-    void loadDjDetails(selectedDj.id).then(({ events: nextEvents, media: nextMedia }) => {
-      if (!active) return;
-      setEvents(nextEvents);
-      setMedia(nextMedia);
-    }).catch((error) => {
-      console.error("Não foi possível carregar os dados do DJ:", error);
-      if (active) setFeedback({ text: "Não foi possível carregar a agenda e as mídias do DJ.", error: true });
-    });
-    return () => { active = false; };
+    void loadDjDetails(selectedDj.id)
+      .then(({ events: nextEvents, media: nextMedia }) => {
+        if (!active) return;
+        setEvents(nextEvents);
+        setMedia(nextMedia);
+      })
+      .catch((error) => {
+        console.error("Não foi possível carregar os dados do DJ:", error);
+        if (active)
+          setFeedback({
+            text: "Não foi possível carregar a agenda e as mídias do DJ.",
+            error: true,
+          });
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedDj]);
 
   useEffect(() => {
@@ -399,8 +420,8 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
         base_price: form.base_price ? Number(form.base_price) : null,
         is_active: form.is_active,
         unkash_enabled: form.unkash_enabled,
-        avatar_url: editingDjId ? selectedDj?.avatar_url ?? null : null,
-        background_image_url: editingDjId ? selectedDj?.background_image_url ?? null : null,
+        avatar_url: editingDjId ? (selectedDj?.avatar_url ?? null) : null,
+        background_image_url: editingDjId ? (selectedDj?.background_image_url ?? null) : null,
       };
       let savedDj = await saveWorkerDj(editingDjId, payload);
       if (croppedAvatar || croppedBackground) {
@@ -464,7 +485,9 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
         location: eventForm.location.trim() || null,
         cache_value: eventForm.fee ? Number(eventForm.fee) : null,
       });
-      setEvents((current) => [...current, data].sort((a, b) => a.event_date.localeCompare(b.event_date)));
+      setEvents((current) =>
+        [...current, data].sort((a, b) => a.event_date.localeCompare(b.event_date)),
+      );
       setEventForm(emptyEventForm);
       setFeedback({ text: "Evento adicionado à agenda.", error: false });
     } catch (error) {
@@ -478,10 +501,22 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
     event.target.value = "";
     if (!file || !selectedDj) return;
     try {
-      const fileType = file.type.startsWith("image/") ? "image" : file.type.startsWith("video/") ? "video" : "document";
-      const category = fileType === "image" ? "presskit" : fileType === "video" ? "performance" : "other";
+      const fileType = file.type.startsWith("image/")
+        ? "image"
+        : file.type.startsWith("video/")
+          ? "video"
+          : "document";
+      const category =
+        fileType === "image" ? "presskit" : fileType === "video" ? "performance" : "other";
       const key = await uploadDjFile(selectedDj.id, file);
-      const data = await createMedia({ dj_id: selectedDj.id, file_name: file.name, file_url: key, file_type: fileType, category, file_size: file.size });
+      const data = await createMedia({
+        dj_id: selectedDj.id,
+        file_name: file.name,
+        file_url: key,
+        file_type: fileType,
+        category,
+        file_size: file.size,
+      });
       setMedia((current) => [data, ...current]);
       setFeedback({ text: "Mídia adicionada ao presskit.", error: false });
     } catch (error) {
@@ -828,8 +863,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                       Complete o presskit de {getDjName(selectedDj)}
                     </h3>
                     <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                      Adicione fotos, logo e backdrop para deixar o material pronto para
-                      produtores.
+                      Adicione fotos, logo e backdrop para deixar o material pronto para produtores.
                     </p>
                   </div>
 
@@ -871,10 +905,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                 {media.length ? (
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                     {media.map((item) => (
-                      <div
-                        key={item.id}
-                        className="unk-liquid-tile overflow-hidden rounded-2xl"
-                      >
+                      <div key={item.id} className="unk-liquid-tile overflow-hidden rounded-2xl">
                         {item.file_type === "image" ? (
                           mediaPreviewUrls[item.id] ? (
                             <img
@@ -954,9 +985,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                     <h3 className="text-base font-bold text-white">
                       Agenda de {getDjName(selectedDj)}
                     </h3>
-                    <p className="mt-0.5 text-xs text-zinc-400">
-                      Shows cadastrados no workspace.
-                    </p>
+                    <p className="mt-0.5 text-xs text-zinc-400">Shows cadastrados no workspace.</p>
                   </div>
                   <CalendarPlus size={20} className="text-zinc-300" />
                 </div>
@@ -1020,9 +1049,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                           <div className="flex min-w-0 items-center gap-3.5">
                             <div className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-xl bg-zinc-100 text-zinc-950">
                               <strong className="text-sm font-extrabold leading-none">{day}</strong>
-                              <span className="mt-0.5 text-[9px] font-bold uppercase">
-                                {month}
-                              </span>
+                              <span className="mt-0.5 text-[9px] font-bold uppercase">{month}</span>
                             </div>
                             <div className="min-w-0">
                               <strong className="block truncate text-sm font-semibold text-white">

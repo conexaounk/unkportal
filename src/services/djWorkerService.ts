@@ -29,10 +29,16 @@ function mapDj(row: RawDj): DjRecord {
     youtube_url: (row.youtube_url ?? row.url_youtube ?? null) as string | null,
     tiktok_url: (row.tiktok_url ?? row.url_tiktok ?? null) as string | null,
     soundcloud_url: (row.soundcloud_url ?? row.url_soundcloud ?? null) as string | null,
-    branding_url: (row.branding_url ?? row.visual_identity_url ?? row.url_identidade_visual ?? null) as string | null,
+    branding_url: (row.branding_url ??
+      row.visual_identity_url ??
+      row.url_identidade_visual ??
+      null) as string | null,
     base_price: (row.base_price ?? row.preco_base ?? null) as number | null,
     avatar_url: (row.avatar_url ?? row.url_avatar ?? null) as string | null,
-    background_image_url: (row.background_image_url ?? row.background_url ?? row.url_imagem_fundo ?? null) as string | null,
+    background_image_url: (row.background_image_url ??
+      row.background_url ??
+      row.url_imagem_fundo ??
+      null) as string | null,
     is_active: bool(row.is_active ?? row.active ?? row.esta_ativo),
     unkash_enabled: bool(row.unkash_enabled ?? row.unkash_active ?? row.unkash_ativo),
     created_at: (row.created_at ?? row.criado_em ?? null) as string | null,
@@ -70,34 +76,66 @@ export async function listDjs(): Promise<DjRecord[]> {
   return (result.data ?? []).map(mapDj);
 }
 
-export async function saveDj(id: string | null, payload: Record<string, unknown>): Promise<DjRecord> {
-  const result = await artistWorkerRequest<RawDj>(id ? `/api/app/djs/${encodeURIComponent(id)}` : "/api/app/djs", {
-    method: id ? "PATCH" : "POST",
-    body: JSON.stringify(payload),
-  });
+export async function saveDj(
+  id: string | null,
+  payload: Record<string, unknown>,
+): Promise<DjRecord> {
+  const result = await artistWorkerRequest<RawDj>(
+    id ? `/api/app/djs/${encodeURIComponent(id)}` : "/api/app/djs",
+    {
+      method: id ? "PATCH" : "POST",
+      body: JSON.stringify(payload),
+    },
+  );
   return mapDj(result);
 }
 
-export async function loadDjDetails(djId: string): Promise<{ events: DjEvent[]; media: DjMedia[] }> {
+export async function loadDjDetails(
+  djId: string,
+): Promise<{ events: DjEvent[]; media: DjMedia[] }> {
   const [direct, associations, media] = await Promise.all([
-    artistWorkerRequest<WorkerCollection<Record<string, unknown>>>(`/api/app/admin-events?dj_id=${encodeURIComponent(djId)}&order=event_date&direction=asc&limit=500`),
-    artistWorkerRequest<WorkerCollection<Record<string, unknown>>>(`/api/app/event-djs?dj_id=${encodeURIComponent(djId)}&limit=500`),
-    artistWorkerRequest<WorkerCollection<Record<string, unknown>>>(`/api/app/dj-media?dj_id=${encodeURIComponent(djId)}&order=created_at&direction=desc&limit=500`),
+    artistWorkerRequest<WorkerCollection<Record<string, unknown>>>(
+      `/api/app/admin-events?dj_id=${encodeURIComponent(djId)}&order=event_date&direction=asc&limit=500`,
+    ),
+    artistWorkerRequest<WorkerCollection<Record<string, unknown>>>(
+      `/api/app/event-djs?dj_id=${encodeURIComponent(djId)}&limit=500`,
+    ),
+    artistWorkerRequest<WorkerCollection<Record<string, unknown>>>(
+      `/api/app/dj-media?dj_id=${encodeURIComponent(djId)}&order=created_at&direction=desc&limit=500`,
+    ),
   ]);
   const directEvents = (direct.data ?? []).map(mapEvent);
   const directIds = new Set(directEvents.map((item) => item.id));
-  const linkedIds = (associations.data ?? []).map((item) => String(item.event_id)).filter((id) => !directIds.has(id));
-  const linked = await Promise.all(linkedIds.map((id) => artistWorkerRequest<Record<string, unknown>>(`/api/app/admin-events/${encodeURIComponent(id)}`).then(mapEvent)));
+  const linkedIds = (associations.data ?? [])
+    .map((item) => String(item.event_id))
+    .filter((id) => !directIds.has(id));
+  const linked = await Promise.all(
+    linkedIds.map((id) =>
+      artistWorkerRequest<Record<string, unknown>>(
+        `/api/app/admin-events/${encodeURIComponent(id)}`,
+      ).then(mapEvent),
+    ),
+  );
   const byEvent = new Map((associations.data ?? []).map((item) => [String(item.event_id), item]));
-  const events = [...directEvents, ...linked].map((event) => {
-    const association = byEvent.get(event.id);
-    return { ...event, cache_value: event.cache_value ?? (association?.cache_value ?? association?.fee ?? null) as number | null };
-  }).sort((a, b) => a.event_date.localeCompare(b.event_date));
+  const events = [...directEvents, ...linked]
+    .map((event) => {
+      const association = byEvent.get(event.id);
+      return {
+        ...event,
+        cache_value:
+          event.cache_value ??
+          ((association?.cache_value ?? association?.fee ?? null) as number | null),
+      };
+    })
+    .sort((a, b) => a.event_date.localeCompare(b.event_date));
   return { events, media: (media.data ?? []).map(mapMedia) };
 }
 
 export async function createEvent(payload: Record<string, unknown>): Promise<DjEvent> {
-  const result = await artistWorkerRequest<Record<string, unknown>>("/api/app/admin-events", { method: "POST", body: JSON.stringify(payload) });
+  const result = await artistWorkerRequest<Record<string, unknown>>("/api/app/admin-events", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
   return mapEvent(result);
 }
 
@@ -127,18 +165,23 @@ export async function uploadDjProfileImage(
   if (uploaded.key !== key) {
     throw new Error("O Worker retornou uma chave de imagem diferente da enviada.");
   }
-  return artistWorkerAssetUrl(
-    `/api/app/public/dj-profile?key=${encodeURIComponent(uploaded.key)}`,
-  );
+  return artistWorkerAssetUrl(`/api/app/public/dj-profile?key=${encodeURIComponent(uploaded.key)}`);
 }
 
 export async function createMedia(payload: Record<string, unknown>): Promise<DjMedia> {
-  const result = await artistWorkerRequest<Record<string, unknown>>("/api/app/dj-media", { method: "POST", body: JSON.stringify(payload) });
+  const result = await artistWorkerRequest<Record<string, unknown>>("/api/app/dj-media", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
   return mapMedia(result);
 }
 
 export async function getDjMediaPreviewUrl(djId: string, fileKey: string): Promise<string> {
-  if (fileKey.startsWith("blob:") || fileKey.startsWith("http://") || fileKey.startsWith("https://")) {
+  if (
+    fileKey.startsWith("blob:") ||
+    fileKey.startsWith("http://") ||
+    fileKey.startsWith("https://")
+  ) {
     return fileKey;
   }
   const blob = await artistWorkerBlobRequest(
@@ -154,12 +197,19 @@ export async function deleteMedia(mediaId: string): Promise<boolean> {
   return true;
 }
 
-export async function createShareLink(djId: string): Promise<{ share_token: string; expires_at: string }> {
-  return artistWorkerRequest("/api/app/shared-media-links", { method: "POST", body: JSON.stringify({ dj_id: djId, duration_days: 7 }) });
+export async function createShareLink(
+  djId: string,
+): Promise<{ share_token: string; expires_at: string }> {
+  return artistWorkerRequest("/api/app/shared-media-links", {
+    method: "POST",
+    body: JSON.stringify({ dj_id: djId, duration_days: 7 }),
+  });
 }
 
 export type PublicPresskit = { dj: DjRecord; media: DjMedia[] };
 export async function loadPublicPresskit(token: string): Promise<PublicPresskit> {
-  const result = await artistWorkerRequest<{ dj: RawDj; media: Record<string, unknown>[] }>(`/api/app/public/presskit?token=${encodeURIComponent(token)}`);
+  const result = await artistWorkerRequest<{ dj: RawDj; media: Record<string, unknown>[] }>(
+    `/api/app/public/presskit?token=${encodeURIComponent(token)}`,
+  );
   return { dj: mapDj(result.dj), media: (result.media ?? []).map(mapMedia) };
 }

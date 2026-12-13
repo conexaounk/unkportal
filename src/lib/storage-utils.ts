@@ -3,8 +3,14 @@ import { artistWorkerAssetUrl } from "@/features/artists/lib/workerApi";
 /** Utilitários de chaves e URLs de arquivos mantidos no R2 pelo Worker. */
 export const getDJSlug = (djName: string): string => {
   if (!djName) return "";
-  const normalized = djName.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9\s-]/g, "").trim().replace(/\s+/g, "-").replace(/^(dj-)+/, "");
+  const normalized = djName
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9\s-]/g, "")
+    .trim()
+    .replace(/\s+/g, "-")
+    .replace(/^(dj-)+/, "");
   return `dj-${normalized}`;
 };
 

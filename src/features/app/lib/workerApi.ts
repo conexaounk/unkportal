@@ -18,8 +18,9 @@ export function isWorkerAppEnabled(resource: string): boolean {
   return false;
 }
 
-export function appWorkerResource(resource: "projects" | "agenda" | "settings" | "contracts" | "media"):
-  "user-projects" | "agenda-items" | "company-settings" | "contracts" | "dj-media" {
+export function appWorkerResource(
+  resource: "projects" | "agenda" | "settings" | "contracts" | "media",
+): "user-projects" | "agenda-items" | "company-settings" | "contracts" | "dj-media" {
   if (resource === "projects") return "user-projects";
   if (resource === "agenda") return "agenda-items";
   if (resource === "settings") return "company-settings";
@@ -27,7 +28,10 @@ export function appWorkerResource(resource: "projects" | "agenda" | "settings" |
   return "dj-media";
 }
 
-export async function listAppResources<T>(resource: string, params: Record<string, string | number> = {}): Promise<AppResourceCollection<T>> {
+export async function listAppResources<T>(
+  resource: string,
+  params: Record<string, string | number> = {},
+): Promise<AppResourceCollection<T>> {
   const searchParams = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) searchParams.set(key, String(value));
   const query = searchParams.toString();
@@ -37,24 +41,39 @@ export async function listAppResources<T>(resource: string, params: Record<strin
 }
 
 export async function getAppResource<T>(resource: string, id: string): Promise<T> {
-  return artistWorkerRequest<T>(`/api/app/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`);
+  return artistWorkerRequest<T>(
+    `/api/app/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`,
+  );
 }
 
-export async function createAppResource<T>(resource: string, body: Record<string, unknown>): Promise<T> {
+export async function createAppResource<T>(
+  resource: string,
+  body: Record<string, unknown>,
+): Promise<T> {
   return artistWorkerRequest<T>(`/api/app/${encodeURIComponent(resource)}`, {
     method: "POST",
     body: JSON.stringify(body),
   });
 }
 
-export async function updateAppResource<T>(resource: string, id: string, body: Record<string, unknown>): Promise<T> {
-  return artistWorkerRequest<T>(`/api/app/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`, {
-    method: "PATCH",
-    body: JSON.stringify(body),
-  });
+export async function updateAppResource<T>(
+  resource: string,
+  id: string,
+  body: Record<string, unknown>,
+): Promise<T> {
+  return artistWorkerRequest<T>(
+    `/api/app/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    },
+  );
 }
 
-export async function deleteAppResource(resource: string, id: string): Promise<{ deleted: boolean; id: string }> {
+export async function deleteAppResource(
+  resource: string,
+  id: string,
+): Promise<{ deleted: boolean; id: string }> {
   return artistWorkerRequest<{ deleted: boolean; id: string }>(
     `/api/app/${encodeURIComponent(resource)}/${encodeURIComponent(id)}`,
     { method: "DELETE" },

@@ -22,14 +22,63 @@ import { useAuth } from "../contexts/auth";
 import { Popover, PopoverContent, PopoverTrigger } from "../components/ui/popover";
 import { artistWorkerRequest } from "../features/artists/lib/workerApi";
 
-type DashboardDj = { id: string; artist_name: string; full_name: string; genre: string | null; avatar_url: string | null };
-type DashboardArtist = { id: string; artist_name: string; genre: string; artist_user_id: string | null; avatar_url: string | null };
-type DashboardTask = { id: string; title: string; date: string; status: string; category: string | null };
-type DashboardNotification = { id: string; title: string; message: string; created_at: string; is_read: boolean };
-type DashboardEvent = { id: string; event_name: string; event_date: string; event_time: string | null; location: string | null; dj_id: string | null };
-type DashboardPayment = { id: string; event_name: string; event_date: string; cache_value: number | null; payment_status: string | null };
+type DashboardDj = {
+  id: string;
+  artist_name: string;
+  full_name: string;
+  genre: string | null;
+  avatar_url: string | null;
+};
+type DashboardArtist = {
+  id: string;
+  artist_name: string;
+  genre: string;
+  artist_user_id: string | null;
+  avatar_url: string | null;
+};
+type DashboardTask = {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+  category: string | null;
+};
+type DashboardNotification = {
+  id: string;
+  title: string;
+  message: string;
+  created_at: string;
+  is_read: boolean;
+};
+type DashboardEvent = {
+  id: string;
+  event_name: string;
+  event_date: string;
+  event_time: string | null;
+  location: string | null;
+  dj_id: string | null;
+};
+type DashboardPayment = {
+  id: string;
+  event_name: string;
+  event_date: string;
+  cache_value: number | null;
+  payment_status: string | null;
+};
 type WelcomePhrase = { id: string; frases: string | null };
-type DashboardResponse = { data: { djs: DashboardDj[]; artists: DashboardArtist[]; tasks: DashboardTask[]; events: DashboardEvent[]; notifications: DashboardNotification[]; payments: DashboardPayment[]; paymentCount: number; eventCount: number; welcomePhrases: WelcomePhrase[] } };
+type DashboardResponse = {
+  data: {
+    djs: DashboardDj[];
+    artists: DashboardArtist[];
+    tasks: DashboardTask[];
+    events: DashboardEvent[];
+    notifications: DashboardNotification[];
+    payments: DashboardPayment[];
+    paymentCount: number;
+    eventCount: number;
+    welcomePhrases: WelcomePhrase[];
+  };
+};
 type DashboardMember = {
   id: string;
   name: string;
@@ -594,8 +643,8 @@ export default function DashboardPage() {
         const response = await artistWorkerRequest<DashboardResponse>("/api/app/dashboard");
         if (!active) return;
         const phrases = response.data.welcomePhrases.filter(
-        (row): row is WelcomePhrase & { frases: string } =>
-          typeof row.frases === "string" && row.frases.trim().length > 0,
+          (row): row is WelcomePhrase & { frases: string } =>
+            typeof row.frases === "string" && row.frases.trim().length > 0,
         );
         if (phrases.length === 0) {
           setWelcomePhraseError("Nenhuma frase cadastrada para exibir.");
@@ -610,7 +659,9 @@ export default function DashboardPage() {
           console.error("Não foi possível ler a frase diária salva:", storageError);
         }
 
-        const phrase = phrases.find((row) => row.id === savedPhraseId) ?? phrases[Math.floor(Math.random() * phrases.length)];
+        const phrase =
+          phrases.find((row) => row.id === savedPhraseId) ??
+          phrases[Math.floor(Math.random() * phrases.length)];
         if (!phrase) {
           setWelcomePhraseError("Não foi possível selecionar uma frase do dia.");
           return;
@@ -648,31 +699,31 @@ export default function DashboardPage() {
       }
 
       try {
-      const response = await artistWorkerRequest<DashboardResponse>("/api/app/dashboard");
-      if (!active) return;
-      const dashboard = response.data;
-      setDjs(dashboard.djs);
-      setArtists(dashboard.artists);
-      setEvents(dashboard.events);
-      setEventCount(dashboard.eventCount);
-      setPayments(dashboard.payments);
-      setPaymentCount(dashboard.paymentCount);
-      setTasks(
-        dashboard.tasks.filter(
-          (task) => task.category?.toLowerCase() !== "note" && isTaskOpen(task.status),
-        ),
-      );
-      setNotifications(dashboard.notifications);
-      setNotificationsError("");
-      setNotificationsLoading(false);
-      setIsLoading(false);
+        const response = await artistWorkerRequest<DashboardResponse>("/api/app/dashboard");
+        if (!active) return;
+        const dashboard = response.data;
+        setDjs(dashboard.djs);
+        setArtists(dashboard.artists);
+        setEvents(dashboard.events);
+        setEventCount(dashboard.eventCount);
+        setPayments(dashboard.payments);
+        setPaymentCount(dashboard.paymentCount);
+        setTasks(
+          dashboard.tasks.filter(
+            (task) => task.category?.toLowerCase() !== "note" && isTaskOpen(task.status),
+          ),
+        );
+        setNotifications(dashboard.notifications);
+        setNotificationsError("");
+        setNotificationsLoading(false);
+        setIsLoading(false);
       } catch (error) {
-      if (!active) return;
-      console.error("Não foi possível carregar os dados do dashboard:", error);
-      setNotificationsError("Não foi possível carregar as notificações.");
-      setNotificationsLoading(false);
-      setLoadError("Não foi possível carregar os dados do workspace. Tente novamente.");
-      setIsLoading(false);
+        if (!active) return;
+        console.error("Não foi possível carregar os dados do dashboard:", error);
+        setNotificationsError("Não foi possível carregar as notificações.");
+        setNotificationsLoading(false);
+        setLoadError("Não foi possível carregar os dados do workspace. Tente novamente.");
+        setIsLoading(false);
       }
     }
 
@@ -959,7 +1010,9 @@ export default function DashboardPage() {
                   aria-label={`Abrir perfil de ${getDjName(member)}`}
                   className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                 >
-                  <ProfileAvatar member={{ id, name: getDjName(member), avatarUrl: member.avatar_url }} />
+                  <ProfileAvatar
+                    member={{ id, name: getDjName(member), avatarUrl: member.avatar_url }}
+                  />
                 </Link>
               );
             }}
@@ -997,7 +1050,9 @@ export default function DashboardPage() {
                   aria-label={`Abrir perfil de ${artist.artist_name}`}
                   className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                 >
-                  <ProfileAvatar member={{ id, name: artist.artist_name, avatarUrl: artist.avatar_url }} />
+                  <ProfileAvatar
+                    member={{ id, name: artist.artist_name, avatarUrl: artist.avatar_url }}
+                  />
                 </Link>
               );
             }}

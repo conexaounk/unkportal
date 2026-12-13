@@ -16,12 +16,9 @@ export const generateArtistContentIdea = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => inputSchema.parse(input))
   .handler(async ({ data }) => {
-    const response = await artistWorkerServerRequest<{ idea: unknown }>(
-      "/api/hermes/generate",
-      {
-        method: "POST",
-        body: JSON.stringify({ intakeId: data.intakeId, task: "instagram" }),
-      },
-    );
+    const response = await artistWorkerServerRequest<{ idea: unknown }>("/api/hermes/generate", {
+      method: "POST",
+      body: JSON.stringify({ intakeId: data.intakeId, task: "instagram" }),
+    });
     return { idea: ideaSchema.parse(response.idea) };
   });

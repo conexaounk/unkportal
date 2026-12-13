@@ -25,6 +25,10 @@ const sections = [
 export function ArtistShell({ intakeId }: { intakeId: string }) {
   const { data } = useSuspenseQuery(artistsQuery);
   const artist = data.find((a) => a.id === intakeId);
+  const dossier = useQuery({
+    ...dossierQuery(intakeId, artist?.artist_name ?? ""),
+    enabled: Boolean(artist),
+  });
   if (!artist)
     return (
       <div className="p-6 text-foreground">
@@ -34,7 +38,6 @@ export function ArtistShell({ intakeId }: { intakeId: string }) {
         </Link>
       </div>
     );
-  const dossier = useQuery(dossierQuery(intakeId, artist.artist_name));
   const coverUrl = safeWebUrl(dossier.data?.document.coverUrl ?? "");
 
   return (

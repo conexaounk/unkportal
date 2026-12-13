@@ -3,8 +3,13 @@ import { artistWorkerRequest } from "@/features/artists/lib/workerApi";
 export const PRESSKIT_ORIGIN = "https://portal.sejaunk.app";
 
 export function getArtistSlug(name: string) {
-  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
 }
 
 export function buildPresskitUrl(identifier: string) {
@@ -18,7 +23,10 @@ export async function presskitRpc<T>(
   if (name === "create_presskit_link") {
     return artistWorkerRequest<T>("/api/app/shared-media-links", {
       method: "POST",
-      body: JSON.stringify({ dj_id: args.dj_id ?? args.p_dj_id, duration_days: args.duration_days ?? 7 }),
+      body: JSON.stringify({
+        dj_id: args.dj_id ?? args.p_dj_id,
+        duration_days: args.duration_days ?? 7,
+      }),
     });
   }
   const token = String(args.identifier ?? args.p_identifier ?? args.token ?? "");
