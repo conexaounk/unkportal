@@ -436,7 +436,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           </p>
         ) : (
           <div
-            className="-mt-[21px] flex flex-wrap items-start justify-center gap-[15px]"
+            className="mt-[-33px] mb-[5px] flex flex-wrap items-start justify-center gap-[15px]"
             role="group"
             aria-label="Selecionar DJ"
           >

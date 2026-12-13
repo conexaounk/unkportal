@@ -99,14 +99,6 @@ export function DjProfilePanel({
                 )}
               </div>
               <div className="min-w-0 space-y-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.06] px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-zinc-200">
-                  <span
-                    className={`h-1.5 w-1.5 rounded-full ${
-                      selectedDj.is_active ? "bg-emerald-400" : "bg-zinc-500"
-                    }`}
-                  />
-                  {selectedDj.is_active ? "Ativo no roster" : "Inativo"}
-                </span>
                 <h2 className="truncate text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
                   {getDjName(selectedDj)}
                 </h2>
@@ -172,9 +164,9 @@ export function DjProfilePanel({
           </div>
 
           {tab === "overview" && (
-            <div className="grid grid-cols-1 gap-4 px-5 py-[62px] sm:px-6 sm:py-[62px] lg:grid-cols-3">
-              <div className="unk-liquid-tile rounded-2xl p-5 lg:col-span-2">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3">
+            <div className="grid grid-cols-1 gap-0 px-5 py-[78px] sm:px-6 sm:py-[78px] lg:grid-cols-3">
+              <div className="unk-liquid-tile my-[-52px] mx-[-16px] rounded-2xl px-[11px] py-[37px] lg:col-span-2">
+                <div className="my-0 flex items-center justify-between border-b border-white/10 pb-3">
                   <span className="text-sm font-semibold text-white">
                     Informações profissionais
                   </span>
