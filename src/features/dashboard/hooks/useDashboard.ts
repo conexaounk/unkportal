@@ -124,11 +124,7 @@ export function useDashboard() {
         setEventCount(dashboard.eventCount);
         setPayments(dashboard.payments);
         setPaymentCount(dashboard.paymentCount);
-        setTasks(
-          dashboard.tasks.filter(
-            (task) => task.category?.toLowerCase() !== "note" && isTaskOpen(task.status),
-          ),
-        );
+        setTasks(dashboard.tasks.filter((task) => task.category?.toLowerCase() !== "note"));
         setNotifications(dashboard.notifications);
         setNotificationsError("");
         setNotificationsLoading(false);
@@ -170,9 +166,10 @@ export function useDashboard() {
   });
 
   const todayKey = localDateKey(now);
-  const tasksDueToday = tasks.filter((task) => localDateKey(new Date(task.date)) === todayKey);
-  const overdueTasks = tasks.filter((task) => localDateKey(new Date(task.date)) < todayKey);
-  const futureTasks = tasks.filter((task) => localDateKey(new Date(task.date)) > todayKey);
+  const openTasks = tasks.filter((task) => isTaskOpen(task.status));
+  const tasksDueToday = openTasks.filter((task) => localDateKey(new Date(task.date)) === todayKey);
+  const overdueTasks = openTasks.filter((task) => localDateKey(new Date(task.date)) < todayKey);
+  const futureTasks = openTasks.filter((task) => localDateKey(new Date(task.date)) > todayKey);
   const pendingCommitments = [...overdueTasks, ...futureTasks];
   const { monthLabel, cells: calendarCells } = buildMonthCalendar(now);
   const eventsByDate = new Map<string, DashboardEvent[]>();
@@ -272,6 +269,7 @@ export function useDashboard() {
     greetingName,
     dateLabel,
     timeLabel,
+    openTaskCount: openTasks.length,
     tasksDueToday,
     pendingCommitments,
     todayKey,

@@ -11,6 +11,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { useLayoutEffect, useRef } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   AgendaFeaturedCompositeCard,
@@ -25,7 +26,6 @@ export default function DashboardPage() {
   const {
     djs,
     artists,
-    tasks,
     notifications,
     notificationsLoading,
     notificationsError,
@@ -47,6 +47,7 @@ export default function DashboardPage() {
     greetingName,
     dateLabel,
     timeLabel,
+    openTaskCount,
     tasksDueToday,
     pendingCommitments,
     todayKey,
@@ -56,6 +57,14 @@ export default function DashboardPage() {
     handleSignOut,
     answerAssistant,
   } = useDashboard();
+  const assistantPromptRef = useRef<HTMLTextAreaElement>(null);
+
+  useLayoutEffect(() => {
+    const textarea = assistantPromptRef.current;
+    if (!textarea) return;
+    textarea.style.height = "auto";
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 80)}px`;
+  }, [assistantPrompt]);
 
   if (isLoading) {
     return (
@@ -199,7 +208,7 @@ export default function DashboardPage() {
           <AgendaFeaturedCompositeCard
             className="lg:col-span-2"
             mainContent={
-              <div className="flex h-full flex-col gap-4">
+              <div className="flex h-full min-h-0 flex-col gap-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
@@ -220,7 +229,6 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                  {/* Coluna 1: Compromissos de hoje */}
                   <div className="space-y-2">
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
                       Hoje · {tasksDueToday.length}
@@ -251,8 +259,6 @@ export default function DashboardPage() {
                       </div>
                     )}
                   </div>
-
-                  {/* Coluna 2: Pendências (atrasadas e próximos compromissos a fazer) */}
                   <div className="space-y-2">
                     <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-400">
                       Pendências a fazer · {pendingCommitments.length}
@@ -292,32 +298,17 @@ export default function DashboardPage() {
               </div>
             }
             aiChatContent={
-              <>
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1 text-[10px] font-bold text-white">
-                      <Sparkles className="h-3 w-3 text-lime-300" />
-                      Assistente UNK
-                    </span>
-                    <div className="hidden flex-wrap gap-1 xl:flex">
-                      {["Resuma meu dia", "O que atrasou?", "Prioridades"].map((suggestion) => (
-                        <button
-                          key={suggestion}
-                          type="button"
-                          onClick={() => answerAssistant(suggestion)}
-                          className="rounded-full bg-zinc-900/10 px-2.5 py-0.5 text-[10px] font-semibold text-zinc-700 transition hover:bg-zinc-900 hover:text-white"
-                        >
-                          {suggestion}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+              <div className="flex h-full flex-col gap-1.5">
+                <div className="my-[10px] flex items-center justify-between gap-2">
+                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1 text-[10px] font-bold text-white">
+                    Assistente UNK
+                  </span>
                   <span className="shrink-0 font-mono text-[10px] font-bold text-zinc-600">
-                    {tasks.length} abertas
+                    {openTaskCount} abertas
                   </span>
                 </div>
 
-                {assistantAnswer ? (
+                {assistantAnswer && (
                   <div
                     role="status"
                     className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900/10 px-3 py-1.5 text-[11px] font-medium leading-snug text-zinc-900"
@@ -332,35 +323,58 @@ export default function DashboardPage() {
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                ) : (
-                  <input
+                )}
+
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    answerAssistant(assistantPrompt);
+                  }}
+                  className="w-full rounded-2xl border border-zinc-900/15 bg-white p-1.5 transition-colors focus-within:border-zinc-900/40"
+                >
+                  <textarea
                     value={assistantPrompt}
                     onChange={(event) => setAssistantPrompt(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter") {
+                      if (event.key === "Enter" && !event.shiftKey) {
                         event.preventDefault();
                         answerAssistant(assistantPrompt);
                       }
                     }}
                     aria-label="Pergunte à IA sobre sua agenda"
                     placeholder="Pergunte sobre seus compromissos, pendências ou eventos..."
-                    className="w-full rounded-xl border border-zinc-900/15 bg-white/80 px-3 py-1.5 text-xs text-zinc-950 placeholder:text-zinc-500 focus:border-zinc-900/40 focus:outline-none"
+                    ref={assistantPromptRef}
+                    rows={2}
+                    className="block max-h-20 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-2 py-1 text-xs leading-5 text-zinc-950 outline-none placeholder:text-zinc-500"
                   />
-                )}
-              </>
+                  <div className="mt-1 flex min-h-8 items-center gap-1 overflow-hidden">
+                    <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
+                      {["Resuma meu dia", "O que atrasou?", "Prioridades"].map((suggestion) => (
+                        <button
+                          key={suggestion}
+                          type="button"
+                          onClick={() => answerAssistant(suggestion)}
+                          className="shrink-0 rounded-full bg-zinc-900/10 px-2 py-1 text-[9px] font-semibold text-zinc-700 transition hover:bg-zinc-900 hover:text-white"
+                        >
+                          {suggestion}
+                        </button>
+                      ))}
+                    </div>
+                    <button
+                      type="submit"
+                      disabled={!assistantPrompt.trim()}
+                      title="Enviar pergunta para a IA"
+                      aria-label="Enviar pergunta para a IA"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white shadow-sm transition hover:scale-105 disabled:opacity-40"
+                    >
+                      <Send className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </form>
+              </div>
             }
             rightVerticalPill={
               <>
-                <button
-                  type="button"
-                  title="Enviar pergunta para a IA"
-                  aria-label="Enviar pergunta para a IA"
-                  onClick={() => answerAssistant(assistantPrompt || "Resuma meu dia")}
-                  className="flex h-10 w-10 items-center justify-center rounded-full bg-zinc-900 text-white shadow-sm transition hover:scale-105"
-                >
-                  <Send className="h-4 w-4" />
-                </button>
-
                 <button
                   type="button"
                   title="Ver prioridades"
@@ -384,7 +398,7 @@ export default function DashboardPage() {
           />
 
           {/* Card direito: Agenda de eventos + Calendário */}
-          <section className="relative flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] p-5 lg:col-span-1 lg:min-h-[450px]">
+          <section className="relative mx-[14px] flex min-h-[430px] flex-col justify-between overflow-hidden rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-[53px] py-5 lg:col-span-1 lg:min-h-[450px]">
             {/* Botão circular + no canto superior direito */}
             <Link
               to="/agenda"
@@ -407,7 +421,7 @@ export default function DashboardPage() {
               </p>
 
               {/* Grade compacta de calendário mensal */}
-              <div className="unk-liquid-tile mt-4 rounded-2xl p-3">
+              <div className="unk-liquid-tile mt-4 ml-[-25px] mr-[-33px] rounded-2xl px-[14px] py-3">
                 <div className="grid grid-cols-7 gap-1 text-center font-mono text-[9px] font-bold uppercase text-zinc-500">
                   {["D", "S", "T", "Q", "Q", "S", "S"].map((weekday, idx) => (
                     <span key={`${weekday}-${idx}`}>{weekday}</span>

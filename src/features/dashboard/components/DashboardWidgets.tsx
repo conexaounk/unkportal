@@ -76,7 +76,7 @@ export function DashboardHeader({
           </div>
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-2.5">
+      <div className="flex flex-wrap items-center justify-end gap-2.5">
         <div className="flex h-11 items-center gap-2.5 rounded-full border border-white/[0.05] bg-black/40 px-4 text-xs font-semibold text-zinc-100">
           <CalendarDays className="h-4 w-4 text-zinc-300" />
           <span className="capitalize">{dateLabel}</span>
@@ -461,7 +461,7 @@ export function AgendaFeaturedCompositeCard({
   const notchRadius = 16;
   const rightPillWidth = 58;
   const rightPillHeight = Math.min(200, Math.max(146, height * 0.44));
-  const leftBoxHeight = Math.min(134, Math.max(112, height * 0.29));
+  const leftBoxHeight = Math.min(190, Math.max(170, height * 0.42));
   const leftBoxWidth = Math.max(250, width - rightPillWidth - 36);
   const path =
     isDesktop && width > 0 && height > 0
@@ -515,13 +515,17 @@ export function AgendaFeaturedCompositeCard({
         />
       )}
       <div
-        className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6"
-        style={isDesktop ? { paddingBottom: leftBoxHeight + 20, paddingRight: 123 } : undefined}
+        className="relative z-10 -my-[19px] flex h-full flex-col justify-between p-5 sm:p-6"
+        style={
+          isDesktop
+            ? { paddingTop: 33, paddingBottom: leftBoxHeight - 3, paddingRight: 123 }
+            : undefined
+        }
       >
         {mainContent}
       </div>
       <div
-        className={`relative z-10 -my-[120px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-[22px] text-zinc-950 shadow-2xl backdrop-blur-xl ${
+        className={`relative z-10 -my-[162px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-[rgba(29,27,31,0.22)] px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
           isDesktop ? "absolute bottom-0 left-0" : "mx-3"
         }`}
         style={isDesktop ? { width: leftBoxWidth - 10, height: leftBoxHeight - 10 } : undefined}
@@ -529,7 +533,11 @@ export function AgendaFeaturedCompositeCard({
         {aiChatContent}
       </div>
       <div
-        className={`z-10 ${isDesktop ? "absolute bottom-0 right-0 pl-2 pt-2" : "mx-3 mb-3"}`}
+        className={`z-10 ${
+          isDesktop
+            ? "absolute bottom-0 right-0 mt-[18px] mb-[18px] pl-2 pt-9 pb-[17px]"
+            : "mx-3 mb-3"
+        }`}
         style={isDesktop ? { width: rightPillWidth, height: rightPillHeight } : undefined}
       >
         <div className="flex h-full w-full flex-row items-center justify-around rounded-full border border-white/40 bg-zinc-100/95 py-2 text-zinc-900 shadow-2xl backdrop-blur-xl sm:flex-col">
