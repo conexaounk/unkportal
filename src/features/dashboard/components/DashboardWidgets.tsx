@@ -300,7 +300,7 @@ function NotchCard({
       )}
       <div className="relative z-10 h-full overflow-hidden rounded-[28px]">{children}</div>
       <div
-        className="absolute bottom-0 right-0 z-10 pl-2 pt-2"
+        className="absolute bottom-0 right-0 z-10 my-0 pl-2 pt-2"
         style={{ width: notchWidth, height: notch.height }}
       >
         {notchContent}
@@ -313,7 +313,6 @@ export function TopSummaryCard({
   gradientId,
   icon,
   badgeText,
-  eyebrow,
   title,
   subtitle,
   actionLabel,
@@ -323,13 +322,13 @@ export function TopSummaryCard({
   memberTo,
   paymentItems,
   showAllPayments,
+  contentClassName = "p-5",
 }: {
   gradientId: string;
   icon: ReactNode;
   badgeText: string;
-  eyebrow: string;
-  title: string;
-  subtitle: string;
+  title?: string;
+  subtitle?: string;
   actionLabel: string;
   actionTo?: LinkProps["to"];
   onAction?: () => void;
@@ -337,6 +336,7 @@ export function TopSummaryCard({
   memberTo?: (id: string) => ReactNode;
   paymentItems?: DashboardPayment[];
   showAllPayments?: boolean;
+  contentClassName?: string;
 }) {
   return (
     <NotchCard
@@ -364,7 +364,7 @@ export function TopSummaryCard({
         )
       }
     >
-      <div className="relative flex h-full flex-col justify-between p-5">
+      <div className={`relative flex h-full flex-col justify-between ${contentClassName}`}>
         <div className="flex items-center justify-between gap-2">
           <span className="unk-liquid-tile flex h-9 w-9 items-center justify-center rounded-xl text-zinc-100">
             {icon}
@@ -413,13 +413,12 @@ export function TopSummaryCard({
             </div>
           )
         )}
-        <div className="max-w-[65%]">
-          <p className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-            {eyebrow}
-          </p>
-          <h2 className="mt-0.5 truncate text-base font-bold tracking-tight text-white">{title}</h2>
-          <p className="mt-0.5 truncate text-[11px] text-zinc-400">{subtitle}</p>
-        </div>
+        {members && (
+          <div className="max-w-[65%]">
+            <h2 className="truncate text-base font-bold tracking-tight text-white">{title}</h2>
+            <p className="mt-0.5 truncate text-[11px] text-zinc-400">{subtitle}</p>
+          </div>
+        )}
       </div>
     </NotchCard>
   );
@@ -467,7 +466,7 @@ export function AgendaFeaturedCompositeCard({
       {path ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 backdrop-blur-[28px] backdrop-saturate-[140%]"
+          className="pointer-events-none absolute inset-0 -mx-px px-px backdrop-blur-[28px] backdrop-saturate-[140%]"
           style={{
             clipPath: `path('${path}')`,
             filter: "drop-shadow(0 22px 40px rgba(0, 0, 0, 0.6))",
@@ -496,16 +495,12 @@ export function AgendaFeaturedCompositeCard({
       )}
       <div
         className="relative z-10 flex h-full flex-col justify-between p-5 sm:p-6"
-        style={
-          isDesktop
-            ? { paddingBottom: leftBoxHeight + 20, paddingRight: rightPillWidth + 18 }
-            : undefined
-        }
+        style={isDesktop ? { paddingBottom: leftBoxHeight + 20, paddingRight: 123 } : undefined}
       >
         {mainContent}
       </div>
       <div
-        className={`relative z-10 flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-3 text-zinc-950 shadow-2xl backdrop-blur-xl ${
+        className={`relative z-10 -my-[120px] flex flex-col justify-between rounded-[24px] border border-white/40 bg-zinc-100/95 px-4 py-[22px] text-zinc-950 shadow-2xl backdrop-blur-xl ${
           isDesktop ? "absolute bottom-0 left-0" : "mx-3"
         }`}
         style={isDesktop ? { width: leftBoxWidth - 10, height: leftBoxHeight - 10 } : undefined}

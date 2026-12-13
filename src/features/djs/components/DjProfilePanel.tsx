@@ -1,6 +1,5 @@
 import type { Dispatch, FormEvent, SetStateAction, ChangeEvent } from "react";
 import {
-  ArrowRight,
   CalendarDays,
   CalendarPlus,
   Check,
@@ -215,27 +214,6 @@ export function DjProfilePanel({
                     </strong>
                   </div>
                 </div>
-              </div>
-              <div className="unk-liquid-tile flex flex-col justify-between rounded-2xl p-5">
-                <div>
-                  <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-zinc-400">
-                    PRÓXIMA AÇÃO
-                  </span>
-                  <h3 className="mt-2 text-base font-bold text-white">
-                    Complete o presskit de {getDjName(selectedDj)}
-                  </h3>
-                  <p className="mt-1.5 text-xs leading-relaxed text-zinc-300">
-                    Adicione fotos, logo e backdrop para deixar o material pronto para produtores.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setTab("media")}
-                  className="mt-5 inline-flex h-10 w-fit items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-4 text-xs font-semibold text-white transition hover:bg-white/[0.12]"
-                >
-                  <span>Gerenciar mídias</span>
-                  <ArrowRight size={14} />
-                </button>
               </div>
             </div>
           )}

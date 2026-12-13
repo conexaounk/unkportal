@@ -368,9 +368,6 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       {/* Cabeçalho da página */}
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-zinc-400">
-            CASTING · ROSTER
-          </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             DJs
           </h1>

@@ -1,12 +1,10 @@
 import {
   ArrowUpRight,
-  CalendarDays,
   CheckCircle2,
   Clock3,
   Disc3,
   Headphones,
   Loader2,
-  MapPin,
   Plus,
   Send,
   Sparkles,
@@ -20,7 +18,7 @@ import {
   ProfileAvatar,
   TopSummaryCard,
 } from "./components/DashboardWidgets";
-import { formatTaskDate, getDjName, getEventDateParts, localDateKey } from "./lib/model";
+import { formatTaskDate, getDjName, localDateKey } from "./lib/model";
 import { useDashboard } from "./hooks/useDashboard";
 
 export default function DashboardPage() {
@@ -28,7 +26,6 @@ export default function DashboardPage() {
     djs,
     artists,
     tasks,
-    events,
     notifications,
     notificationsLoading,
     notificationsError,
@@ -106,17 +103,20 @@ export default function DashboardPage() {
         />
 
         {/* LINHA 1: 3 cards superiores Liquid Glass com recorte inferior direito */}
-        <section aria-label="Resumo do workspace" className="grid grid-cols-1 gap-3 md:grid-cols-3">
+        <section
+          aria-label="Resumo do workspace"
+          className="-my-px grid grid-cols-1 gap-3 py-0 md:grid-cols-3"
+        >
           <TopSummaryCard
             gradientId="liquid-card-djs"
             icon={<Headphones className="h-4 w-4 text-zinc-100" />}
             badgeText={`${djs.length} DJS`}
-            eyebrow="CASTING ATIVO"
             title="DJs no casting"
             subtitle={
               djs.length ? djs.slice(0, 2).map(getDjName).join(" · ") : "Nenhum DJ cadastrado"
             }
             actionLabel="Detalhes"
+            contentClassName="px-5 py-[29px]"
             actionTo="/djs"
             members={djs.map((dj) => ({
               id: dj.id,
@@ -146,7 +146,6 @@ export default function DashboardPage() {
             gradientId="liquid-card-artists"
             icon={<Disc3 className="h-4 w-4 text-zinc-100" />}
             badgeText={`${artists.length} ARTISTAS`}
-            eyebrow="DESENVOLVIMENTO"
             title="Artistas acompanhados"
             subtitle={
               artists.length
@@ -157,6 +156,7 @@ export default function DashboardPage() {
                 : "Nenhum artista acompanhado"
             }
             actionLabel="Detalhes"
+            contentClassName="my-[-3px] px-5 py-[26px]"
             actionTo="/admin/artistas"
             members={artists.map((artist) => ({
               id: artist.id,
@@ -186,13 +186,6 @@ export default function DashboardPage() {
             gradientId="liquid-card-payments"
             icon={<Wallet className="h-4 w-4 text-zinc-100" />}
             badgeText={`${paymentCount} PENDÊNCIAS`}
-            eyebrow="FINANCEIRO"
-            title="Pendências financeiras"
-            subtitle={
-              paymentCount > 0
-                ? `${paymentCount} evento(s) aguardando quitação`
-                : "Tudo em dia no financeiro"
-            }
             actionLabel={showAllPayments ? "Resumir" : "Detalhes"}
             onAction={() => setShowAllPayments((prev) => !prev)}
             paymentItems={payments}
@@ -457,89 +450,6 @@ export default function DashboardPage() {
                   })}
                 </div>
               </div>
-            </div>
-
-            {/* Rodapé: Próximos eventos + leque de 3 mini-cards */}
-            <div className="relative mt-4 flex items-end justify-between pt-2">
-              <div className="min-w-0 pr-2">
-                <p className="font-mono text-[9px] font-bold uppercase tracking-[0.18em] text-zinc-400">
-                  PRÓXIMOS EVENTOS
-                </p>
-                <p className="mt-1 truncate text-xs font-bold text-white">
-                  {events[0]?.event_name || "Sem eventos próximos"}
-                </p>
-                {events[0]?.location && (
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-[10px] text-zinc-400">
-                    <MapPin className="h-3 w-3 shrink-0 text-zinc-400" />
-                    <span className="truncate">{events[0].location}</span>
-                  </p>
-                )}
-                <div className="mt-2 flex items-center -space-x-2">
-                  {djs.slice(0, 3).map((dj) => (
-                    <Link
-                      key={dj.id}
-                      to="/djs/$djId"
-                      params={{ djId: dj.id }}
-                      title={`Abrir perfil de ${getDjName(dj)}`}
-                      aria-label={`Abrir perfil de ${getDjName(dj)}`}
-                      className="focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
-                    >
-                      <ProfileAvatar
-                        size="sm"
-                        member={{
-                          id: dj.id,
-                          name: getDjName(dj),
-                          avatarUrl: dj.avatar_url,
-                        }}
-                      />
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              <Link
-                to="/agenda"
-                aria-label="Abrir agenda completa de eventos"
-                className="relative h-24 w-36 shrink-0 text-left transition hover:scale-105"
-              >
-                {(events.length > 0
-                  ? events
-                  : [
-                      {
-                        id: "placeholder-1",
-                        event_name: "Agenda vazia",
-                        event_date: todayKey,
-                        event_time: null,
-                        location: "Cadastrar evento",
-                        dj_id: null,
-                      },
-                    ]
-                )
-                  .slice(0, 3)
-                  .map((ev, index, arr) => {
-                    const slot = 3 - arr.length + index;
-                    const rotations = [-18, -9, 2];
-                    const offsets = ["bottom-2 right-10", "bottom-1 right-5", "-bottom-1 right-0"];
-                    return (
-                      <div
-                        key={ev.id}
-                        style={{ transform: `rotate(${rotations[slot]}deg)`, zIndex: index + 1 }}
-                        className={`unk-liquid-glass absolute ${offsets[slot]} flex h-24 w-24 flex-col justify-between rounded-2xl p-2.5`}
-                      >
-                        <CalendarDays className="h-3.5 w-3.5 text-zinc-200" />
-                        <div>
-                          <p className="line-clamp-2 text-[10px] font-bold leading-tight text-white">
-                            {ev.event_name}
-                          </p>
-                          <p className="mt-0.5 truncate text-[9px] text-zinc-400">
-                            {getEventDateParts(ev.event_date).day}{" "}
-                            {getEventDateParts(ev.event_date).month}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </Link>
             </div>
           </section>
         </main>
