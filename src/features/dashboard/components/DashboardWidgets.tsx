@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, Bell, CalendarDays, Clock3, Loader2, LogOut } from "lucide-react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { WorkspaceProfileContext } from "@/components/layout/WorkspaceProfileContext";
 import {
   formatCurrency,
   getEventDateParts,
@@ -37,22 +38,42 @@ export function DashboardHeader({
   isSigningOut: boolean;
   onSignOut: () => void;
 }) {
+  const profile = useContext(WorkspaceProfileContext);
+
   return (
     <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="min-w-0">
-        <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h1 className="text-2xl font-extrabold tracking-tight text-white">
-            {greeting}, {greetingName}
-          </h1>
-          {welcomePhrase ? (
-            <span className="line-clamp-1 text-xs text-zinc-400">{welcomePhrase}</span>
+      <div className="flex min-w-0 items-center gap-3">
+        <Link
+          to="/configuracoes"
+          title={`${profile.name} · Perfil`}
+          aria-label={`${profile.name} · Perfil`}
+          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md"
+        >
+          {profile.avatarUrl ? (
+            <img
+              src={profile.avatarUrl}
+              alt={profile.name}
+              className="h-full w-full object-cover"
+            />
           ) : (
-            welcomePhraseError && (
-              <span role="status" className="text-xs text-rose-300">
-                {welcomePhraseError}
-              </span>
-            )
+            profile.initials
           )}
+        </Link>
+        <div className="min-w-0">
+          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-extrabold tracking-tight text-white">
+              {greeting}, {greetingName}
+            </h1>
+            {welcomePhrase ? (
+              <span className="line-clamp-1 text-xs text-zinc-400">“{welcomePhrase}”</span>
+            ) : (
+              welcomePhraseError && (
+                <span role="status" className="text-xs text-rose-300">
+                  {welcomePhraseError}
+                </span>
+              )
+            )}
+          </div>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2.5">

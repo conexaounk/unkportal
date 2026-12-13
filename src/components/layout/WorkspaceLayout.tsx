@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { navItems, settingsItem, workspaceItems } from "../../data/workspaceData";
 import { useAuth } from "@/features/auth/auth";
 import { artistWorkerRequest } from "../../features/artists/lib/workerApi";
+import { WorkspaceProfileContext } from "./WorkspaceProfileContext";
 
 type SidebarProfile = {
   full_name: string;
@@ -164,51 +165,47 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
       <div className="relative z-10 flex min-h-screen w-full pb-20 md:pb-24">
         <main className="main-content min-w-0 flex-1">
-          <header className={activeNav === "Visão geral" ? "flex h-12 justify-end px-6 pt-3" : "topbar"}>
-            {activeNav !== "Visão geral" && (
+          {activeNav !== "Visão geral" && (
+            <header className="topbar">
               <div className="breadcrumb">
                 <span>UNK</span>
                 <span className="slash">/</span>
                 <strong>{activeNav}</strong>
               </div>
-            )}
-            <div className="top-actions">
-              {activeNav !== "Visão geral" && (
-                <>
-                  <div className="search-box">
-                    <Search size={17} />
-                    <input aria-label="Buscar" placeholder="Buscar no workspace" />
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => void handleSignOut()}
-                    disabled={isSigningOut}
-                    title={isSigningOut ? "Saindo..." : "Sair"}
-                    aria-label={isSigningOut ? "Saindo..." : "Sair"}
-                    className="flex h-9 w-9 items-center justify-center rounded-full text-rose-300 transition hover:bg-rose-500/15 disabled:opacity-50"
-                  >
-                    <LogOut size={16} />
-                  </button>
-                </>
-              )}
-              <Link
-                to={settingsItem.to}
-                title={`${accountName} · ${accountRole}`}
-                aria-label={`${accountName} · ${accountRole}`}
-                className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md transition hover:scale-105"
-              >
-                {profile?.avatar_url ? (
-                  <img
-                    src={profile.avatar_url}
-                    alt={accountName}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  accountInitials
-                )}
-              </Link>
-            </div>
-          </header>
+              <div className="top-actions">
+                <div className="search-box">
+                  <Search size={17} />
+                  <input aria-label="Buscar" placeholder="Buscar no workspace" />
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={isSigningOut}
+                  title={isSigningOut ? "Saindo..." : "Sair"}
+                  aria-label={isSigningOut ? "Saindo..." : "Sair"}
+                  className="flex h-9 w-9 items-center justify-center rounded-full text-rose-300 transition hover:bg-rose-500/15 disabled:opacity-50"
+                >
+                  <LogOut size={16} />
+                </button>
+                <Link
+                  to={settingsItem.to}
+                  title={`${accountName} · ${accountRole}`}
+                  aria-label={`${accountName} · ${accountRole}`}
+                  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md transition hover:scale-105"
+                >
+                  {profile?.avatar_url ? (
+                    <img
+                      src={profile.avatar_url}
+                      alt={accountName}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    accountInitials
+                  )}
+                </Link>
+              </div>
+            </header>
+          )}
           <AnimatePresence mode="wait" initial={false}>
             {!isMinimized && (
               <motion.div
@@ -219,7 +216,15 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
                 style={{ transformOrigin: "center bottom" }}
               >
-                {children}
+                <WorkspaceProfileContext.Provider
+                  value={{
+                    name: accountName,
+                    initials: accountInitials,
+                    avatarUrl: profile?.avatar_url ?? null,
+                  }}
+                >
+                  {children}
+                </WorkspaceProfileContext.Provider>
               </motion.div>
             )}
           </AnimatePresence>
