@@ -12,14 +12,14 @@ import {
   StickyNote,
 } from "lucide-react";
 import { useAuth } from "@/features/auth/auth";
-import type { Tables } from "../integrations/supabase/types";
+import type { Tables } from "@/integrations/supabase/types";
 import {
   appWorkerResource,
   createAppResource,
   deleteAppResource,
   listAppResources,
   updateAppResource,
-} from "../features/app/lib/workerApi";
+} from "@/features/app/lib/workerApi";
 import {
   Dialog,
   DialogContent,
@@ -27,9 +27,9 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "../components/ui/dialog";
-import { Input } from "../components/ui/input";
-import { Textarea } from "../components/ui/textarea";
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import "./AgendaPage.css";
 
 type AgendaRecord = Tables<"agenda_items">;
