@@ -14,7 +14,7 @@ import {
   saveAudioConfig,
   uploadAudioFile,
   type AudioConfig,
-} from "@/services/audioConfigService";
+} from "@/features/settings/lib/audioConfigService";
 import { OpenRouterBalanceBadge } from "@/features/app/components/OpenRouterBalanceBadge";
 import "./SettingsPage.css";
 

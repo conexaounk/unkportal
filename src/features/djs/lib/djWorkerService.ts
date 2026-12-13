@@ -2,8 +2,8 @@ import {
   artistWorkerAssetUrl,
   artistWorkerBlobRequest,
   artistWorkerRequest,
-} from "../features/artists/lib/workerApi";
-import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
+} from "@/features/artists/lib/workerApi";
+import type { DjEvent, DjMedia, DjRecord } from "./types";
 
 type WorkerCollection<T> = { data: T[]; limit: number; offset: number };
 type RawDj = Record<string, unknown>;

@@ -6,7 +6,10 @@ import { ArrowRight, ArrowUpRight, Eye, EyeOff, Pause, Play, Volume2, VolumeX } 
 import { Slider } from "@/components/ui/slider";
 import { Spinner } from "@/components/ui/spinner";
 import { useAuth } from "@/features/auth/auth";
-import { getActiveAudioConfig, resolveAudioPreview } from "@/services/audioConfigService";
+import {
+  getActiveAudioConfig,
+  resolveAudioPreview,
+} from "@/features/settings/lib/audioConfigService";
 
 const LOGO_URL = "/ua.branco.png";
 const VINYL_URL = "/vinill.png";

@@ -1,4 +1,4 @@
-import { artistWorkerBlobRequest, artistWorkerRequest } from "../features/artists/lib/workerApi";
+import { artistWorkerBlobRequest, artistWorkerRequest } from "@/features/artists/lib/workerApi";
 
 export interface AudioConfig {
   id?: string;

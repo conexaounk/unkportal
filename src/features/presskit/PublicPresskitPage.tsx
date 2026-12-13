@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, ExternalLink, FileText, Image as ImageIcon, Share2 } from "lucide-react";
-import type { DjMedia, DjRecord } from "@/types/dj";
-import { loadPublicPresskit as loadWorkerPublicPresskit } from "@/services/djWorkerService";
+import type { DjMedia, DjRecord } from "@/features/djs/lib/types";
+import { loadPublicPresskit as loadWorkerPublicPresskit } from "@/features/djs/lib/djWorkerService";
 
 type PublicDj = Pick<
   DjRecord,

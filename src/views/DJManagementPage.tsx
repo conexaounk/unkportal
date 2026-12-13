@@ -16,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { images } from "../data/workspaceData";
-import type { DjEvent, DjMedia, DjRecord } from "../types/dj";
+import type { DjEvent, DjMedia, DjRecord } from "@/features/djs/lib/types";
 import { useAuth } from "@/features/auth/auth";
 import {
   createEvent,
@@ -29,7 +29,7 @@ import {
   saveDj as saveWorkerDj,
   uploadDjFile,
   uploadDjProfileImage,
-} from "../services/djWorkerService";
+} from "@/features/djs/lib/djWorkerService";
 
 type DjForm = {
   artist_name: string;
