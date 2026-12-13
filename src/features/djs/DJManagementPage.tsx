@@ -366,7 +366,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
   return (
     <div className="mx-auto flex w-full max-w-[1440px] flex-col gap-5 px-4 py-5 pb-24 text-zinc-100 sm:px-6 lg:px-8">
       {/* Cabeçalho da página */}
-      <header className="flex flex-wrap items-center justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-4 text-[9px]">
         <div>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-white sm:text-3xl">
             DJs
@@ -421,8 +421,8 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
       )}
 
       {/* Faixa de seleção do roster */}
-      <section className="rounded-[26px] p-4 sm:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <section className="my-[-6px] rounded-[26px] px-4 py-[18px] sm:px-5">
+        <div className="my-[-13px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2.5">
             <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
               {visibleDjs.length} exibidos
@@ -436,7 +436,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
           </p>
         ) : (
           <div
-            className="mt-4 flex flex-wrap items-stretch gap-2.5"
+            className="-mt-[21px] flex flex-wrap items-start justify-center gap-[15px]"
             role="group"
             aria-label="Selecionar DJ"
           >
@@ -451,7 +451,7 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
                     setSelectedDj(dj);
                     setTab("overview");
                   }}
-                  className={`flex w-[98px] flex-col items-center justify-center gap-2 rounded-2xl border px-2.5 py-3 text-center transition ${
+                  className={`flex w-[98px] flex-col items-center justify-center gap-2 rounded-2xl border px-0 py-3 text-center transition ${
                     isSelected
                       ? "border-white/30 bg-white/[0.12] text-white shadow-md"
                       : "border-white/[0.06] bg-white/[0.02] text-zinc-400 hover:border-white/15 hover:bg-white/[0.06] hover:text-zinc-100"

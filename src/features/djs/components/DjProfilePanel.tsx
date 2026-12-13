@@ -61,10 +61,10 @@ export function DjProfilePanel({
   formatDate: (value: string) => string;
 }) {
   return (
-    <section className="unk-liquid-glass overflow-hidden rounded-[28px]">
+    <section className="unk-liquid-glass my-[-27px] overflow-hidden rounded-[28px] py-px">
       {selectedDj ? (
         <>
-          <div className="relative flex flex-col gap-5 border-b border-white/10 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="relative flex flex-col gap-5 border-b border-white/10 px-5 py-[31px] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-[31px]">
             {selectedDj.background_image_url && (
               <div
                 aria-hidden
@@ -172,7 +172,7 @@ export function DjProfilePanel({
           </div>
 
           {tab === "overview" && (
-            <div className="grid grid-cols-1 gap-4 p-5 sm:p-6 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 px-5 py-[62px] sm:px-6 sm:py-[62px] lg:grid-cols-3">
               <div className="unk-liquid-tile rounded-2xl p-5 lg:col-span-2">
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <span className="text-sm font-semibold text-white">
