@@ -29,6 +29,12 @@ describe("App routing", () => {
     expect(router.matchRoutes("/").at(-1)?.routeId).not.toBe(rootRouteId);
   });
 
+  it("matches the login route", () => {
+    const router = createTestRouter();
+
+    expect(router.matchRoutes("/login").at(-1)?.routeId).toBe("/login");
+  });
+
   it.each([
     ["/agenda", "/_authenticated/agenda"],
     ["/djs", "/_authenticated/djs/"],
