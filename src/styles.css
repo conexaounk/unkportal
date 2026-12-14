@@ -198,11 +198,14 @@ body::-webkit-scrollbar-thumb:hover {
    Componentes do Portal UNK (Neutro + Liquid Glass)
    ========================================================================== */
 @layer components {
+  /* Ondulação superior suave (Welcome) */
   .unk-notch-top {
     position: relative;
     background-color: #070709;
-    border-bottom-left-radius: 28px;
-    border-bottom-right-radius: 28px;
+    border-bottom-left-radius: 36px;
+    border-bottom-right-radius: 36px;
+    padding-top: 6px;
+    padding-bottom: 10px;
   }
 
   .unk-notch-top::before,
@@ -210,26 +213,29 @@ body::-webkit-scrollbar-thumb:hover {
     content: "";
     position: absolute;
     top: 0;
-    width: 28px;
-    height: 28px;
+    width: 48px;
+    height: 24px;
     pointer-events: none;
   }
 
   .unk-notch-top::before {
-    left: -28px;
-    background: radial-gradient(circle at 0 100%, transparent 28px, #070709 28.5px);
+    left: -48px;
+    background: radial-gradient(ellipse 48px 24px at 0% 100%, transparent 98%, #070709 100%);
   }
 
   .unk-notch-top::after {
-    right: -28px;
-    background: radial-gradient(circle at 100% 100%, transparent 28px, #070709 28.5px);
+    right: -48px;
+    background: radial-gradient(ellipse 48px 24px at 100% 100%, transparent 98%, #070709 100%);
   }
 
+  /* Ondulação inferior suave espelhada (IA, Dock, Perfil) */
   .unk-notch-bottom {
     position: relative;
     background-color: #070709;
-    border-top-left-radius: 28px;
-    border-top-right-radius: 28px;
+    border-top-left-radius: 36px;
+    border-top-right-radius: 36px;
+    padding-top: 10px;
+    padding-bottom: 6px;
   }
 
   .unk-notch-bottom::before,
@@ -237,19 +243,19 @@ body::-webkit-scrollbar-thumb:hover {
     content: "";
     position: absolute;
     bottom: 0;
-    width: 28px;
-    height: 28px;
+    width: 48px;
+    height: 24px;
     pointer-events: none;
   }
 
   .unk-notch-bottom::before {
-    left: -28px;
-    background: radial-gradient(circle at 0 0, transparent 28px, #070709 28.5px);
+    left: -48px;
+    background: radial-gradient(ellipse 48px 24px at 0% 0%, transparent 98%, #070709 100%);
   }
 
   .unk-notch-bottom::after {
-    right: -28px;
-    background: radial-gradient(circle at 100% 0, transparent 28px, #070709 28.5px);
+    right: -48px;
+    background: radial-gradient(ellipse 48px 24px at 100% 0%, transparent 98%, #070709 100%);
   }
 
   .unk-liquid-glass {
