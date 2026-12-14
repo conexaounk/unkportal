@@ -65,7 +65,7 @@ export function ArtistShell({ intakeId }: { intakeId: string }) {
           <div className="absolute inset-0 bg-gradient-to-b from-white/[.06] via-transparent to-[#15161a]" />
         </div>
         <div className="-mt-12 flex flex-col items-center gap-4 px-5 pb-6 text-center sm:-mt-14">
-          <div className="rounded-full ring-4 ring-[#15161a]">
+          <div className="rounded-full ring-2 ring-white/15">
             <ArtistAvatar name={artist.artist_name} url={artist.avatarUrl} size={96} />
           </div>
           <div className="min-w-0 max-w-full">

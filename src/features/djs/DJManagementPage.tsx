@@ -422,21 +422,13 @@ export default function DJManagementPage({ initialDjId }: { initialDjId?: string
 
       {/* Faixa de seleção do roster */}
       <section className="my-[-6px] rounded-[26px] px-4 py-[18px] sm:px-5">
-        <div className="my-[-13px] flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-zinc-300">
-              {visibleDjs.length} exibidos
-            </span>
-          </div>
-        </div>
-
         {isLoading ? (
-          <p role="status" className="mt-4 text-xs text-zinc-400">
+          <p role="status" className="mt-2 text-xs text-zinc-400">
             Carregando roster...
           </p>
         ) : (
           <div
-            className="mt-[-33px] mb-[5px] flex flex-wrap items-start justify-center gap-[15px]"
+            className="mt-2 mb-1 flex flex-wrap items-start justify-center gap-[15px]"
             role="group"
             aria-label="Selecionar DJ"
           >

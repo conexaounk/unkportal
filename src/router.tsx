@@ -4,7 +4,16 @@ import { routeTree } from "./routeTree.gen";
 
 export const getRouter = () => {
   // Create the browser QueryClient alongside the client-side router.
-  const queryClient = new QueryClient();
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 0,
+        refetchOnMount: "always",
+        refetchOnWindowFocus: "always",
+        refetchOnReconnect: "always",
+      },
+    },
+  });
 
   const router = createRouter({
     routeTree,

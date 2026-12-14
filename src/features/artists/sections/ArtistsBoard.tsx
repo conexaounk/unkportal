@@ -411,7 +411,7 @@ export function ArtistsBoard() {
 
                 {/* Centro visual */}
                 <div className="relative z-10 my-6 flex flex-1 items-center justify-center">
-                  <div className="unk-liquid-tile flex h-56 w-56 items-center justify-center overflow-hidden rounded-[32px] border border-white/15 shadow-2xl sm:h-64 sm:w-64">
+                  <div className="unk-liquid-tile flex h-56 w-56 items-center justify-center overflow-hidden rounded-[32px] border border-white/15 sm:h-64 sm:w-64">
                     {spotlightArtist.avatarUrl ? (
                       <img
                         src={spotlightArtist.avatarUrl}

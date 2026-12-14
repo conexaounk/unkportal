@@ -37,6 +37,7 @@ describe("artistWorkerRequest", () => {
     expect(fetchMock).toHaveBeenCalledWith(
       "https://api.sejaunk.app/api/artist-intakes",
       expect.objectContaining({
+        cache: "no-store",
         headers: expect.any(Headers),
       }),
     );

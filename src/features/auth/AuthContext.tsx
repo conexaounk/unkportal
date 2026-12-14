@@ -1,9 +1,13 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
+import { useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { AuthContext } from "./auth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -44,6 +48,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   async function signOut() {
     const { error } = await supabase.auth.signOut();
+    if (!error) {
+      queryClient.clear();
+      setUser(null);
+      await navigate({ to: "/login", replace: true });
+    }
     return { error };
   }
 

@@ -21,6 +21,7 @@ export function StudioFileDialog({
     queryKey: ["artist", intakeId, "studio-url", file.id, file.storage_path],
     enabled: typeof window !== "undefined",
     queryFn: () => studioSignedUrl(file),
+    gcTime: 0,
     staleTime: 240_000,
   });
   useEffect(() => {

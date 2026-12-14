@@ -38,7 +38,7 @@ export async function artistWorkerRequest<T>(
   }
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = artistWorkerAssetUrl(normalizedPath, baseUrl);
-  const response = await fetch(url, { ...init, headers });
+  const response = await fetch(url, { ...init, cache: init.cache ?? "no-store", headers });
   let payload: unknown;
   try {
     payload = await response.json();
@@ -76,7 +76,7 @@ export async function artistWorkerBlobRequest(
   new Headers(init.headers).forEach((value, key) => headers.set(key, value));
   const normalizedPath = path.startsWith("/") ? path : `/${path}`;
   const url = artistWorkerAssetUrl(normalizedPath, baseUrl);
-  const response = await fetch(url, { ...init, headers });
+  const response = await fetch(url, { ...init, cache: init.cache ?? "no-store", headers });
   if (!response.ok) {
     let message = "Não foi possível abrir o arquivo.";
     try {

@@ -79,7 +79,7 @@ export function DjProfilePanel({
               />
             )}
             <div className="relative z-10 flex min-w-0 items-center gap-4 sm:gap-5">
-              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20 bg-zinc-900 shadow-lg sm:h-24 sm:w-24">
+              <div className="h-20 w-20 shrink-0 overflow-hidden rounded-full border-2 border-white/20 bg-zinc-900 sm:h-24 sm:w-24">
                 {selectedDj.avatar_url ? (
                   <img
                     src={selectedDj.avatar_url}
