@@ -6,16 +6,19 @@ import {
   Headphones,
   Loader2,
   Plus,
-  Send,
   Wallet,
-  X,
 } from "lucide-react";
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "@tanstack/react-router";
-import { DashboardHeader, ProfileAvatar, TopSummaryCard } from "./components/DashboardWidgets";
+import {
+  DashboardActions,
+  DashboardWelcome,
+  ProfileAvatar,
+  TopSummaryCard,
+} from "./components/DashboardWidgets";
 import { formatTaskDate, getDjName, localDateKey } from "./lib/model";
 import { useDashboard } from "./hooks/useDashboard";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 export default function DashboardPage() {
   const {
@@ -31,33 +34,26 @@ export default function DashboardPage() {
     welcomePhraseError,
     isLoading,
     loadError,
-    assistantPrompt,
-    setAssistantPrompt,
-    assistantAnswer,
-    setAssistantAnswer,
     showAllPayments,
     setShowAllPayments,
     greeting,
     greetingName,
     dateLabel,
     timeLabel,
-    openTaskCount,
     tasksDueToday,
     pendingCommitments,
     todayKey,
     monthLabel,
     calendarCells,
     eventsByDate,
-    answerAssistant,
   } = useDashboard();
-  const assistantPromptRef = useRef<HTMLTextAreaElement>(null);
+  const [topCenterSlot, setTopCenterSlot] = useState<HTMLElement | null>(null);
+  const [topRightSlot, setTopRightSlot] = useState<HTMLElement | null>(null);
 
   useLayoutEffect(() => {
-    const textarea = assistantPromptRef.current;
-    if (!textarea) return;
-    textarea.style.height = "auto";
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 80)}px`;
-  }, [assistantPrompt]);
+    setTopCenterSlot(document.getElementById("workspace-top-center"));
+    setTopRightSlot(document.getElementById("workspace-top-right"));
+  }, []);
 
   if (isLoading) {
     return (
@@ -88,20 +84,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="relative min-h-full overflow-x-hidden bg-[#090a0b] p-2 text-zinc-100 sm:p-4">
-      <div className="mx-auto flex min-h-[calc(100vh-32px)] max-w-[1440px] flex-col gap-3 rounded-[36px] border border-white/10 bg-[#d7d8d3] p-3 pb-40 shadow-[0_24px_70px_rgba(0,0,0,0.36)] sm:rounded-[44px] sm:p-5 sm:pb-40">
-        <DashboardHeader
-          greeting={greeting}
-          greetingName={greetingName}
-          welcomePhrase={welcomePhrase}
-          welcomePhraseError={welcomePhraseError}
-          dateLabel={dateLabel}
-          timeLabel={timeLabel}
-          notifications={notifications}
-          notificationsLoading={notificationsLoading}
-          notificationsError={notificationsError}
-        />
-
+    <>
+      <div className="flex flex-col gap-3">
         <div className="grid items-start gap-3 lg:grid-cols-[minmax(210px,0.85fr)_minmax(0,1.7fr)_minmax(230px,0.9fr)]">
           <section aria-label="Casting" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
             <TopSummaryCard
@@ -352,101 +336,28 @@ export default function DashboardPage() {
             </section>
           </div>
         </div>
-
-        <div className="fixed bottom-24 left-3 z-40 sm:left-6 xl:bottom-8">
-          <Popover>
-            <PopoverTrigger asChild>
-              <button
-                type="button"
-                className="flex h-12 items-center gap-2 border border-white/20 bg-[#17181a] px-5 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800 [clip-path:polygon(0_0,92%_0,100%_28%,100%_100%,8%_100%,0_72%)]"
-              >
-                <Send className="h-4 w-4" />
-                <span>Conversar com assistente</span>
-              </button>
-            </PopoverTrigger>
-            <PopoverContent
-              side="top"
-              align="start"
-              className="w-[min(360px,calc(100vw-1.5rem))] rounded-[24px] border-white/20 bg-zinc-100 p-4 shadow-2xl"
-            >
-              <div className="flex h-full flex-col gap-1.5">
-                <div className="my-[10px] flex items-center justify-between gap-2">
-                  <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-zinc-900 px-2.5 py-1 text-[10px] font-bold text-white">
-                    Assistente UNK
-                  </span>
-                  <span className="shrink-0 font-mono text-[10px] font-bold text-zinc-600">
-                    {openTaskCount} abertas
-                  </span>
-                </div>
-
-                {assistantAnswer && (
-                  <div
-                    role="status"
-                    className="flex items-center justify-between gap-2 rounded-xl bg-zinc-900/10 px-3 py-1.5 text-[11px] font-medium leading-snug text-zinc-900"
-                  >
-                    <p className="line-clamp-2">{assistantAnswer}</p>
-                    <button
-                      type="button"
-                      aria-label="Nova pergunta"
-                      onClick={() => setAssistantAnswer("")}
-                      className="shrink-0 rounded-full p-1 text-zinc-600 hover:bg-zinc-900/15 hover:text-zinc-950"
-                    >
-                      <X className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                )}
-
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    answerAssistant(assistantPrompt);
-                  }}
-                  className="w-full rounded-2xl border border-zinc-900/15 bg-white p-1.5 transition-colors focus-within:border-zinc-900/40"
-                >
-                  <textarea
-                    value={assistantPrompt}
-                    onChange={(event) => setAssistantPrompt(event.target.value)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" && !event.shiftKey) {
-                        event.preventDefault();
-                        answerAssistant(assistantPrompt);
-                      }
-                    }}
-                    aria-label="Pergunte à IA sobre sua agenda"
-                    placeholder="Pergunte sobre seus compromissos, pendências ou eventos..."
-                    ref={assistantPromptRef}
-                    rows={2}
-                    className="block max-h-20 min-h-10 w-full resize-none overflow-y-auto bg-transparent px-2 py-1 text-xs leading-5 text-zinc-950 outline-none placeholder:text-zinc-500"
-                  />
-                  <div className="mt-1 flex min-h-8 items-center gap-1 overflow-hidden">
-                    <div className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto">
-                      {["Resuma meu dia", "O que atrasou?", "Prioridades"].map((suggestion) => (
-                        <button
-                          key={suggestion}
-                          type="button"
-                          onClick={() => answerAssistant(suggestion)}
-                          className="shrink-0 rounded-full bg-zinc-900/10 px-2 py-1 text-[9px] font-semibold text-zinc-700 transition hover:bg-zinc-900 hover:text-white"
-                        >
-                          {suggestion}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="submit"
-                      disabled={!assistantPrompt.trim()}
-                      title="Enviar pergunta para a IA"
-                      aria-label="Enviar pergunta para a IA"
-                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-white shadow-sm transition hover:scale-105 disabled:opacity-40"
-                    >
-                      <Send className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </PopoverContent>
-          </Popover>
-        </div>
       </div>
-    </div>
+      {topCenterSlot &&
+        createPortal(
+          <DashboardWelcome
+            greeting={greeting}
+            greetingName={greetingName}
+            welcomePhrase={welcomePhrase}
+            welcomePhraseError={welcomePhraseError}
+          />,
+          topCenterSlot,
+        )}
+      {topRightSlot &&
+        createPortal(
+          <DashboardActions
+            dateLabel={dateLabel}
+            timeLabel={timeLabel}
+            notifications={notifications}
+            notificationsLoading={notificationsLoading}
+            notificationsError={notificationsError}
+          />,
+          topRightSlot,
+        )}
+    </>
   );
 }

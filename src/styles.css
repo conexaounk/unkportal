@@ -198,6 +198,60 @@ body::-webkit-scrollbar-thumb:hover {
    Componentes do Portal UNK (Neutro + Liquid Glass)
    ========================================================================== */
 @layer components {
+  .unk-notch-top {
+    position: relative;
+    background-color: #070709;
+    border-bottom-left-radius: 28px;
+    border-bottom-right-radius: 28px;
+  }
+
+  .unk-notch-top::before,
+  .unk-notch-top::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+  }
+
+  .unk-notch-top::before {
+    left: -28px;
+    background: radial-gradient(circle at 0 100%, transparent 28px, #070709 28.5px);
+  }
+
+  .unk-notch-top::after {
+    right: -28px;
+    background: radial-gradient(circle at 100% 100%, transparent 28px, #070709 28.5px);
+  }
+
+  .unk-notch-bottom {
+    position: relative;
+    background-color: #070709;
+    border-top-left-radius: 28px;
+    border-top-right-radius: 28px;
+  }
+
+  .unk-notch-bottom::before,
+  .unk-notch-bottom::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    width: 28px;
+    height: 28px;
+    pointer-events: none;
+  }
+
+  .unk-notch-bottom::before {
+    left: -28px;
+    background: radial-gradient(circle at 0 0, transparent 28px, #070709 28.5px);
+  }
+
+  .unk-notch-bottom::after {
+    right: -28px;
+    background: radial-gradient(circle at 100% 0, transparent 28px, #070709 28.5px);
+  }
+
   .unk-liquid-glass {
     position: relative;
     background: linear-gradient(
@@ -216,18 +270,29 @@ body::-webkit-scrollbar-thumb:hover {
   }
 
   .unk-liquid-tile {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.018) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05) 0%,
+      rgba(255, 255, 255, 0.018) 100%
+    );
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     border: 1px solid rgba(255, 255, 255, 0.08);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.14),
       0 8px 20px -12px rgba(0, 0, 0, 0.6);
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    transition:
+      background 0.2s ease,
+      border-color 0.2s ease,
+      transform 0.2s ease;
   }
 
   .unk-liquid-tile:hover {
-    background: linear-gradient(180deg, rgba(255, 255, 255, 0.085) 0%, rgba(255, 255, 255, 0.03) 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.085) 0%,
+      rgba(255, 255, 255, 0.03) 100%
+    );
     border-color: rgba(255, 255, 255, 0.18);
   }
 
@@ -236,7 +301,9 @@ body::-webkit-scrollbar-thumb:hover {
     border: 1px solid rgba(255, 255, 255, 0.1);
     color: #ffffff;
     outline: none;
-    transition: border-color 0.2s ease, background 0.2s ease;
+    transition:
+      border-color 0.2s ease,
+      background 0.2s ease;
   }
 
   .unk-liquid-input:focus {
@@ -368,7 +435,10 @@ body::-webkit-scrollbar-thumb:hover {
     border-radius: 999px;
     font-size: 12px;
     font-weight: 700;
-    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    transition:
+      transform 0.2s,
+      box-shadow 0.2s,
+      background 0.2s;
   }
 
   .primary-button {
@@ -510,7 +580,9 @@ body::-webkit-scrollbar-thumb:hover {
 
   .management-header h1 {
     margin: 0;
-    font: 700 clamp(25px, 3vw, 35px) / 1.1 Manrope, sans-serif;
+    font:
+      700 clamp(25px, 3vw, 35px) / 1.1 Manrope,
+      sans-serif;
     letter-spacing: -0.04em;
   }
 
@@ -603,7 +675,9 @@ body::-webkit-scrollbar-thumb:hover {
     border-radius: 999px;
     background: transparent;
     font-size: 11px;
-    transition: background 0.15s, color 0.15s;
+    transition:
+      background 0.15s,
+      color 0.15s;
   }
 
   .filter-tabs button:hover {
@@ -1190,7 +1264,9 @@ body::-webkit-scrollbar-thumb:hover {
     border: 4px solid #18181b;
     border-radius: 28px;
     color: #fff;
-    font: 700 28px Manrope, sans-serif;
+    font:
+      700 28px Manrope,
+      sans-serif;
     box-shadow: 0 16px 36px #0008;
   }
 
@@ -1367,7 +1443,9 @@ body::-webkit-scrollbar-thumb:hover {
     border: 3px solid #fff;
     border-radius: 50%;
     background: #fff;
-    transition: box-shadow 0.2s, transform 0.2s;
+    transition:
+      box-shadow 0.2s,
+      transform 0.2s;
   }
 
   .dj-story-avatar img {
@@ -2090,7 +2168,9 @@ body::-webkit-scrollbar-thumb:hover {
     border-radius: 16px;
     background: rgba(255, 255, 255, 0.035);
     cursor: pointer;
-    transition: border-color 0.2s, background 0.2s;
+    transition:
+      border-color 0.2s,
+      background 0.2s;
   }
 
   .dj-image-picker:hover {
@@ -2358,7 +2438,8 @@ body::-webkit-scrollbar-thumb:hover {
   .public-presskit {
     min-height: 100vh;
     color: var(--text);
-    background: radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.07), transparent 36rem), var(--bg);
+    background:
+      radial-gradient(circle at 50% -10%, rgba(255, 255, 255, 0.07), transparent 36rem), var(--bg);
   }
 
   .public-presskit-top {

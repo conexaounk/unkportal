@@ -16,6 +16,7 @@ import { navItems, settingsItem, workspaceItems } from "../../data/workspaceData
 import { useAuth } from "@/features/auth/auth";
 import { artistWorkerRequest } from "../../features/artists/lib/workerApi";
 import { WorkspaceProfileContext } from "./WorkspaceProfileContext";
+import DashboardAssistant from "@/features/dashboard/components/DashboardAssistant";
 
 type SidebarProfile = {
   full_name: string;
@@ -236,18 +237,30 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   };
 
   return (
-    <div className="relative isolate min-h-screen w-full bg-[#070709] text-zinc-100">
-      <div className="relative z-10 my-[6px] flex min-h-screen w-full pb-0">
-        <main className="main-content min-w-0 flex-1">
+    <div className="relative isolate min-h-screen w-full bg-[#070709] p-2 text-zinc-100 sm:p-4">
+      <div className="relative mx-auto flex min-h-[calc(100vh-16px)] max-w-[1440px] flex-col justify-between overflow-hidden rounded-[36px] bg-[#d7d8d3] shadow-[0_24px_70px_rgba(0,0,0,0.45)] sm:min-h-[calc(100vh-32px)] sm:rounded-[44px]">
+        <div className="relative z-30 grid min-h-[68px] grid-cols-2 items-start px-4 sm:px-8 md:grid-cols-[1fr_auto_1fr]">
+          <div />
+          <div
+            id="workspace-top-center"
+            className={`relative col-span-2 row-start-1 flex justify-center md:col-span-1 md:col-start-2 ${activeNav === "Visão geral" ? "unk-notch-top px-5 pb-3 pt-1" : ""}`}
+          />
+          <div
+            id="workspace-top-right"
+            className="col-span-2 row-start-2 flex justify-center pb-2 md:col-span-1 md:col-start-3 md:row-start-1 md:justify-end md:pb-0 md:pt-3"
+          />
           {activeNav !== "Visão geral" && (
-            <header className="topbar">
-              <div className="breadcrumb">
-                <span>UNK</span>
-                <span className="slash">/</span>
-                <strong>{activeNav}</strong>
+            <div className="unk-notch-top col-span-2 row-start-1 px-6 pb-3 pt-1.5 md:col-span-1 md:col-start-2">
+              <div className="flex items-center gap-2 rounded-full border border-white/10 bg-[#17181a] px-4 py-1.5 text-xs font-medium text-zinc-200">
+                <span className="text-zinc-500">UNK</span>
+                <span className="text-zinc-600">/</span>
+                <strong className="text-white">{activeNav}</strong>
               </div>
-            </header>
+            </div>
           )}
+        </div>
+
+        <main className="main-content relative z-10 min-w-0 flex-1 px-3 py-3 sm:px-5">
           <AnimatePresence mode="wait" initial={false}>
             {!isMinimized && (
               <motion.div
@@ -271,57 +284,114 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             )}
           </AnimatePresence>
         </main>
-      </div>
 
-      <div className="fixed bottom-24 right-3 z-40 sm:right-6 xl:bottom-8">
-        <Popover>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              aria-label={`Conta de ${accountName}`}
-              className="flex h-12 items-center gap-2 border border-white/20 bg-[#17181a] py-1 pl-1 pr-4 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800 [clip-path:polygon(0_0,90%_0,100%_30%,100%_100%,10%_100%,0_70%)]"
-            >
-              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold">
-                {profile?.avatar_url ? (
-                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
-                ) : (
-                  accountInitials
-                )}
-              </span>
-              <span className="hidden max-w-28 truncate sm:block">{accountName}</span>
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            side="top"
-            align="end"
-            className="w-60 rounded-2xl border-white/10 bg-[#1d1d20] p-2 text-zinc-100 shadow-2xl"
-          >
-            <div className="border-b border-white/10 px-3 py-2">
-              <p className="truncate text-sm font-semibold">{accountName}</p>
-              <p className="text-xs text-zinc-400">{accountRole}</p>
+        <div className="relative z-30 mt-auto grid grid-cols-2 items-end gap-2 px-2 pt-2 sm:px-8 md:grid-cols-[1fr_auto_1fr] md:gap-4">
+          <div className="unk-notch-bottom col-start-1 row-start-2 justify-self-start px-3 pb-1 pt-3 sm:px-4 md:col-start-1 md:row-start-1">
+            <div id="workspace-assistant-slot">
+              <DashboardAssistant />
             </div>
-            <Link
-              to={settingsItem.to}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-white/10"
+          </div>
+
+          <div className="unk-notch-bottom col-span-2 row-start-1 mx-auto min-w-0 px-2 pb-1 pt-3 sm:px-4 md:col-span-1 md:col-start-2 md:row-start-1">
+            <nav
+              className="hidden items-end gap-3 overflow-visible rounded-full border border-white/15 bg-[#17181a]/95 px-4 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-2xl lg:flex"
+              aria-label="Navegação principal"
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
+              }}
+              onPointerLeave={() => dockMouseX.set(Number.POSITIVE_INFINITY)}
             >
-              <UserRound size={16} /> Meu perfil
-            </Link>
-            <Link
-              to={settingsItem.to}
-              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-white/10"
+              {dockItems.map((item) => (
+                <DockRouteLink
+                  key={item.label}
+                  item={item}
+                  pathname={pathname}
+                  mouseX={dockMouseX}
+                  onSelect={selectDockItem}
+                  reduceMotion={reduceMotion}
+                />
+              ))}
+            </nav>
+            <nav
+              className="mobile-nav flex max-w-[calc(100vw-2rem)] items-end gap-0.5 overflow-x-auto rounded-full border border-white/15 bg-[#17181a]/95 px-2 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-2xl lg:hidden"
+              aria-label="Navegação móvel"
+              onPointerMove={(event) => {
+                if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
+              }}
+              onPointerLeave={() => dockMouseX.set(Number.POSITIVE_INFINITY)}
             >
-              <Settings size={16} /> Configurações
-            </Link>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              disabled={isSigningOut}
-              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-rose-300 hover:bg-white/10 disabled:opacity-50"
-            >
-              <LogOut size={16} /> {isSigningOut ? "Saindo..." : "Sair"}
-            </button>
-          </PopoverContent>
-        </Popover>
+              {mobileNavItems.map((item) => (
+                <DockRouteLink
+                  key={item.label}
+                  item={item}
+                  pathname={pathname}
+                  mouseX={dockMouseX}
+                  onSelect={(button, isActive) => {
+                    if (!isActive) selectDockItem(button, isActive);
+                  }}
+                  reduceMotion={reduceMotion}
+                  compact
+                />
+              ))}
+            </nav>
+          </div>
+
+          <div className="unk-notch-bottom col-start-2 row-start-2 justify-self-end px-3 pb-1 pt-3 sm:px-4 md:col-start-3 md:row-start-1">
+            <Popover>
+              <PopoverTrigger asChild>
+                <button
+                  type="button"
+                  aria-label={`Conta de ${accountName}`}
+                  className="flex h-12 items-center gap-2.5 rounded-full border border-white/15 bg-[#17181a] py-1.5 pl-1.5 pr-3 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800 sm:pr-4"
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold">
+                    {profile?.avatar_url ? (
+                      <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      accountInitials
+                    )}
+                  </span>
+                  <div className="hidden text-left sm:block">
+                    <p className="max-w-28 truncate text-xs font-semibold leading-tight text-white">
+                      {accountName}
+                    </p>
+                    <p className="text-[10px] font-medium text-zinc-400">Perfil · Config · Sair</p>
+                  </div>
+                </button>
+              </PopoverTrigger>
+              <PopoverContent
+                side="top"
+                align="end"
+                className="w-60 rounded-2xl border-white/10 bg-[#1d1d20] p-2 text-zinc-100 shadow-2xl"
+              >
+                <div className="border-b border-white/10 px-3 py-2">
+                  <p className="truncate text-sm font-semibold">{accountName}</p>
+                  <p className="text-xs text-zinc-400">{accountRole}</p>
+                </div>
+                <Link
+                  to={settingsItem.to}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-white/10"
+                >
+                  <UserRound size={16} /> Meu perfil
+                </Link>
+                <Link
+                  to={settingsItem.to}
+                  className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-white/10"
+                >
+                  <Settings size={16} /> Configurações
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={isSigningOut}
+                  className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-rose-300 hover:bg-white/10 disabled:opacity-50"
+                >
+                  <LogOut size={16} /> {isSigningOut ? "Saindo..." : "Sair"}
+                </button>
+              </PopoverContent>
+            </Popover>
+          </div>
+        </div>
       </div>
 
       {genieTransition && (
@@ -353,49 +423,6 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
           />
         </motion.svg>
       )}
-      <nav
-        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-3 overflow-visible border border-white/15 bg-[#17181a]/95 px-4 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-2xl [clip-path:polygon(0_0,97%_0,100%_28%,100%_100%,3%_100%,0_72%)] md:flex"
-        aria-label="Navegação principal"
-        onPointerMove={(event) => {
-          if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
-        }}
-        onPointerLeave={() => dockMouseX.set(Number.POSITIVE_INFINITY)}
-      >
-        {dockItems.map((item) => (
-          <DockRouteLink
-            key={item.label}
-            item={item}
-            pathname={pathname}
-            mouseX={dockMouseX}
-            onSelect={selectDockItem}
-            reduceMotion={reduceMotion}
-          />
-        ))}
-      </nav>
-
-      {/* Navegação móvel */}
-      <nav
-        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0.5 overflow-x-auto overflow-y-hidden border border-white/15 bg-[#17181a]/95 px-3 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-2xl [clip-path:polygon(0_0,97%_0,100%_28%,100%_100%,3%_100%,0_72%)] md:hidden"
-        aria-label="Navegação móvel"
-        onPointerMove={(event) => {
-          if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
-        }}
-        onPointerLeave={() => dockMouseX.set(Number.POSITIVE_INFINITY)}
-      >
-        {mobileNavItems.map((item) => (
-          <DockRouteLink
-            key={item.label}
-            item={item}
-            pathname={pathname}
-            mouseX={dockMouseX}
-            onSelect={(button, isActive) => {
-              if (!isActive) selectDockItem(button, isActive);
-            }}
-            reduceMotion={reduceMotion}
-            compact
-          />
-        ))}
-      </nav>
     </div>
   );
 }

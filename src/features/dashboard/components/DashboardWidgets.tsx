@@ -12,21 +12,42 @@ import {
   type DashboardPayment,
 } from "../lib/model";
 
-export function DashboardHeader({
+export function DashboardWelcome({
   greeting,
   greetingName,
   welcomePhrase,
   welcomePhraseError,
+}: {
+  greeting: string;
+  greetingName: string;
+  welcomePhrase: string | null;
+  welcomePhraseError: string;
+}) {
+  return (
+    <div className="flex min-h-10 max-w-[min(90vw,44rem)] flex-wrap items-baseline justify-center gap-x-3 gap-y-1 text-center">
+      <h1 className="text-lg font-extrabold tracking-tight text-white sm:text-xl">
+        {greeting}, {greetingName}
+      </h1>
+      {welcomePhrase ? (
+        <span className="line-clamp-1 text-xs text-zinc-400">“{welcomePhrase}”</span>
+      ) : (
+        welcomePhraseError && (
+          <span role="status" className="text-xs text-rose-300">
+            {welcomePhraseError}
+          </span>
+        )
+      )}
+    </div>
+  );
+}
+
+export function DashboardActions({
   dateLabel,
   timeLabel,
   notifications,
   notificationsLoading,
   notificationsError,
 }: {
-  greeting: string;
-  greetingName: string;
-  welcomePhrase: string | null;
-  welcomePhraseError: string;
   dateLabel: string;
   timeLabel: string;
   notifications: import("../lib/model").DashboardNotification[];
@@ -34,108 +55,87 @@ export function DashboardHeader({
   notificationsError: string;
 }) {
   return (
-    <header className="relative flex flex-col gap-3 border border-[#111215]/15 bg-[#17181a] px-6 py-4 shadow-[0_12px_28px_rgba(0,0,0,0.24)] [clip-path:polygon(0_0,96%_0,100%_24%,100%_100%,4%_100%,0_76%)] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
-      <div className="hidden lg:block" />
-      <div className="flex min-w-0 items-center justify-center gap-3 text-center">
-        <div className="min-w-0">
-          <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h1 className="text-2xl font-extrabold tracking-tight text-white">
-              {greeting}, {greetingName}
-            </h1>
-            {welcomePhrase ? (
-              <span className="line-clamp-1 text-xs text-zinc-400">“{welcomePhrase}”</span>
+    <div className="flex flex-wrap items-center justify-end gap-2.5">
+      <div className="flex h-11 items-center gap-2.5 rounded-full border border-white/[0.05] bg-black/40 px-4 text-xs font-semibold text-zinc-100">
+        <CalendarDays className="h-4 w-4 text-zinc-300" />
+        <span className="capitalize">{dateLabel}</span>
+        <span className="text-zinc-500">·</span>
+        <Clock3 className="h-3.5 w-3.5 text-zinc-400" />
+        <span className="font-mono tabular-nums text-white">{timeLabel}</span>
+      </div>
+      <Popover>
+        <PopoverTrigger asChild>
+          <button
+            type="button"
+            title="Notificações"
+            aria-label="Notificações"
+            className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-zinc-950 shadow-sm transition hover:bg-amber-50"
+          >
+            <Bell className="h-4 w-4" />
+            {notifications.some((notification) => !notification.is_read) && (
+              <span
+                aria-label="Notificações não lidas"
+                className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-amber-100 bg-rose-500"
+              />
+            )}
+          </button>
+        </PopoverTrigger>
+        <PopoverContent
+          align="end"
+          className="w-[calc(100vw-1.5rem)] max-w-sm border-white/10 bg-[#111113] p-0 text-zinc-100 shadow-2xl"
+        >
+          <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <h2 className="text-sm font-semibold">Notificações</h2>
+            <span className="text-xs text-zinc-500">Recentes</span>
+          </div>
+          <div className="max-h-[min(60vh,24rem)] overflow-y-auto">
+            {notificationsLoading ? (
+              <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-zinc-400">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Carregando notificações...
+              </div>
+            ) : notificationsError ? (
+              <p role="alert" className="px-4 py-8 text-center text-sm text-rose-300">
+                {notificationsError}
+              </p>
+            ) : notifications.length === 0 ? (
+              <p className="px-4 py-8 text-center text-sm text-zinc-400">
+                Você não tem notificações.
+              </p>
             ) : (
-              welcomePhraseError && (
-                <span role="status" className="text-xs text-rose-300">
-                  {welcomePhraseError}
-                </span>
-              )
+              notifications.map((notification) => (
+                <article
+                  key={notification.id}
+                  className="border-b border-white/[0.06] px-4 py-3 last:border-0"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-sm font-medium text-zinc-100">{notification.title}</h3>
+                    {!notification.is_read && (
+                      <span
+                        aria-label="Não lida"
+                        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-300"
+                      />
+                    )}
+                  </div>
+                  <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-zinc-400">
+                    {notification.message}
+                  </p>
+                  <time
+                    dateTime={notification.created_at}
+                    className="mt-2 block text-[11px] text-zinc-500"
+                  >
+                    {new Date(notification.created_at).toLocaleString("pt-BR", {
+                      dateStyle: "short",
+                      timeStyle: "short",
+                    })}
+                  </time>
+                </article>
+              ))
             )}
           </div>
-        </div>
-      </div>
-      <div className="flex flex-wrap items-center justify-end gap-2.5">
-        <div className="flex h-11 items-center gap-2.5 rounded-full border border-white/[0.05] bg-black/40 px-4 text-xs font-semibold text-zinc-100">
-          <CalendarDays className="h-4 w-4 text-zinc-300" />
-          <span className="capitalize">{dateLabel}</span>
-          <span className="text-zinc-500">·</span>
-          <Clock3 className="h-3.5 w-3.5 text-zinc-400" />
-          <span className="font-mono tabular-nums text-white">{timeLabel}</span>
-        </div>
-        <Popover>
-          <PopoverTrigger asChild>
-            <button
-              type="button"
-              title="Notificações"
-              aria-label="Notificações"
-              className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-amber-100 text-zinc-950 shadow-sm transition hover:bg-amber-50"
-            >
-              <Bell className="h-4 w-4" />
-              {notifications.some((notification) => !notification.is_read) && (
-                <span
-                  aria-label="Notificações não lidas"
-                  className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-amber-100 bg-rose-500"
-                />
-              )}
-            </button>
-          </PopoverTrigger>
-          <PopoverContent
-            align="end"
-            className="w-[calc(100vw-1.5rem)] max-w-sm border-white/10 bg-[#111113] p-0 text-zinc-100 shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
-              <h2 className="text-sm font-semibold">Notificações</h2>
-              <span className="text-xs text-zinc-500">Recentes</span>
-            </div>
-            <div className="max-h-[min(60vh,24rem)] overflow-y-auto">
-              {notificationsLoading ? (
-                <div className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-zinc-400">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Carregando notificações...
-                </div>
-              ) : notificationsError ? (
-                <p role="alert" className="px-4 py-8 text-center text-sm text-rose-300">
-                  {notificationsError}
-                </p>
-              ) : notifications.length === 0 ? (
-                <p className="px-4 py-8 text-center text-sm text-zinc-400">
-                  Você não tem notificações.
-                </p>
-              ) : (
-                notifications.map((notification) => (
-                  <article
-                    key={notification.id}
-                    className="border-b border-white/[0.06] px-4 py-3 last:border-0"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <h3 className="text-sm font-medium text-zinc-100">{notification.title}</h3>
-                      {!notification.is_read && (
-                        <span
-                          aria-label="Não lida"
-                          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-300"
-                        />
-                      )}
-                    </div>
-                    <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-zinc-400">
-                      {notification.message}
-                    </p>
-                    <time
-                      dateTime={notification.created_at}
-                      className="mt-2 block text-[11px] text-zinc-500"
-                    >
-                      {new Date(notification.created_at).toLocaleString("pt-BR", {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
-                    </time>
-                  </article>
-                ))
-              )}
-            </div>
-          </PopoverContent>
-        </Popover>
-      </div>
-    </header>
+        </PopoverContent>
+      </Popover>
+    </div>
   );
 }
 
