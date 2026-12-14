@@ -9,7 +9,8 @@ import {
   useTransform,
   type MotionValue,
 } from "framer-motion";
-import { LogOut, Search } from "lucide-react";
+import { LogOut, Settings, UserRound } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { toast } from "sonner";
 import { navItems, settingsItem, workspaceItems } from "../../data/workspaceData";
 import { useAuth } from "@/features/auth/auth";
@@ -24,7 +25,7 @@ type SidebarProfile = {
   role: string | null;
 };
 
-const mobileNavItems = [...navItems.slice(1), navItems[0]!, ...workspaceItems, settingsItem];
+const mobileNavItems = [...navItems.slice(1), navItems[0]!, ...workspaceItems];
 type WorkspaceItem = (typeof navItems)[number];
 type GenieTransition = { path: string; id: number };
 
@@ -132,7 +133,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
   const { user, signOut } = useAuth();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const allRailItems = [...navItems, ...workspaceItems];
-  const dockItems = [...navItems.slice(1), navItems[0]!, ...workspaceItems, settingsItem];
+  const dockItems = [...navItems.slice(1), navItems[0]!, ...workspaceItems];
   const activeNav =
     [...allRailItems, settingsItem].find(
       (item) => pathname === item.to || pathname.startsWith(`${String(item.to)}/`),
@@ -245,38 +246,6 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
                 <span className="slash">/</span>
                 <strong>{activeNav}</strong>
               </div>
-              <div className="top-actions">
-                <div className="search-box">
-                  <Search size={17} />
-                  <input aria-label="Buscar" placeholder="Buscar no workspace" />
-                </div>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  disabled={isSigningOut}
-                  title={isSigningOut ? "Saindo..." : "Sair"}
-                  aria-label={isSigningOut ? "Saindo..." : "Sair"}
-                  className="flex h-9 w-9 items-center justify-center rounded-full text-rose-300 transition hover:bg-rose-500/15 disabled:opacity-50"
-                >
-                  <LogOut size={16} />
-                </button>
-                <Link
-                  to={settingsItem.to}
-                  title={`${accountName} · ${accountRole}`}
-                  aria-label={`${accountName} · ${accountRole}`}
-                  className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md transition hover:scale-105"
-                >
-                  {profile?.avatar_url ? (
-                    <img
-                      src={profile.avatar_url}
-                      alt={accountName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    accountInitials
-                  )}
-                </Link>
-              </div>
             </header>
           )}
           <AnimatePresence mode="wait" initial={false}>
@@ -302,6 +271,57 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             )}
           </AnimatePresence>
         </main>
+      </div>
+
+      <div className="fixed bottom-24 right-3 z-40 sm:right-6 xl:bottom-8">
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              aria-label={`Conta de ${accountName}`}
+              className="flex h-12 items-center gap-2 rounded-full border border-white/20 bg-[#1d1d20] py-1 pl-1 pr-4 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800"
+            >
+              <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold">
+                {profile?.avatar_url ? (
+                  <img src={profile.avatar_url} alt="" className="h-full w-full object-cover" />
+                ) : (
+                  accountInitials
+                )}
+              </span>
+              <span className="hidden max-w-28 truncate sm:block">{accountName}</span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="end"
+            className="w-60 rounded-2xl border-white/10 bg-[#1d1d20] p-2 text-zinc-100 shadow-2xl"
+          >
+            <div className="border-b border-white/10 px-3 py-2">
+              <p className="truncate text-sm font-semibold">{accountName}</p>
+              <p className="text-xs text-zinc-400">{accountRole}</p>
+            </div>
+            <Link
+              to={settingsItem.to}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-white/10"
+            >
+              <UserRound size={16} /> Meu perfil
+            </Link>
+            <Link
+              to={settingsItem.to}
+              className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm hover:bg-white/10"
+            >
+              <Settings size={16} /> Configurações
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              disabled={isSigningOut}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm text-rose-300 hover:bg-white/10 disabled:opacity-50"
+            >
+              <LogOut size={16} /> {isSigningOut ? "Saindo..." : "Sair"}
+            </button>
+          </PopoverContent>
+        </Popover>
       </div>
 
       {genieTransition && (

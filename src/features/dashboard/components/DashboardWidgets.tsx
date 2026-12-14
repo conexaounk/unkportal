@@ -1,8 +1,7 @@
-import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, Bell, CalendarDays, Clock3, Loader2, LogOut } from "lucide-react";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { ArrowUpRight, Bell, CalendarDays, Clock3, Loader2 } from "lucide-react";
 import { Link, type LinkProps } from "@tanstack/react-router";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { WorkspaceProfileContext } from "@/components/layout/WorkspaceProfileContext";
 import {
   formatCurrency,
   getEventDateParts,
@@ -23,8 +22,6 @@ export function DashboardHeader({
   notifications,
   notificationsLoading,
   notificationsError,
-  isSigningOut,
-  onSignOut,
 }: {
   greeting: string;
   greetingName: string;
@@ -35,30 +32,11 @@ export function DashboardHeader({
   notifications: import("../lib/model").DashboardNotification[];
   notificationsLoading: boolean;
   notificationsError: string;
-  isSigningOut: boolean;
-  onSignOut: () => void;
 }) {
-  const profile = useContext(WorkspaceProfileContext);
-
   return (
-    <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex min-w-0 items-center gap-3">
-        <Link
-          to="/configuracoes"
-          title={`${profile.name} · Perfil`}
-          aria-label={`${profile.name} · Perfil`}
-          className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold text-white shadow-md"
-        >
-          {profile.avatarUrl ? (
-            <img
-              src={profile.avatarUrl}
-              alt={profile.name}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            profile.initials
-          )}
-        </Link>
+    <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+      <div className="hidden lg:block" />
+      <div className="flex min-w-0 items-center justify-center gap-3 text-center">
         <div className="min-w-0">
           <div className="mt-0.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 className="text-2xl font-extrabold tracking-tight text-white">
@@ -156,16 +134,6 @@ export function DashboardHeader({
             </div>
           </PopoverContent>
         </Popover>
-        <button
-          type="button"
-          title={isSigningOut ? "Saindo..." : "Sair"}
-          aria-label={isSigningOut ? "Saindo..." : "Sair"}
-          disabled={isSigningOut}
-          onClick={onSignOut}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-rose-200 text-zinc-950 shadow-sm transition hover:bg-rose-100 disabled:opacity-50"
-        >
-          <LogOut className="h-4 w-4" />
-        </button>
       </div>
     </header>
   );

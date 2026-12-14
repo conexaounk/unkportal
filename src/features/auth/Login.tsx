@@ -223,6 +223,14 @@ export default function Login() {
     <div className="unk-motion relative min-h-[100dvh] bg-[#F3F1EC] font-sans text-[#111215] selection:bg-[#111215] selection:text-[#F3F1EC]">
       <style>{`
         @keyframes unk-spin { to { transform: rotate(360deg); } }
+        .unk-login-field input:-webkit-autofill {
+          -webkit-box-shadow: 0 0 0 100px white inset;
+          -webkit-text-fill-color: #111215;
+        }
+        .unk-login-field:focus-within input:-webkit-autofill {
+          -webkit-box-shadow: 0 0 0 100px #111215 inset;
+          -webkit-text-fill-color: white;
+        }
         @media (prefers-reduced-motion: reduce) {
           .unk-motion * { animation: none !important; }
         }
@@ -492,7 +500,7 @@ export default function Login() {
                 >
                   Usuário
                 </label>
-                <div className="flex items-center rounded-lg border border-[#111215]/20 bg-white px-3.5 transition focus-within:border-[#111215] focus-within:ring-2 focus-within:ring-[#111215]/10">
+                <div className="unk-login-field group flex items-center rounded-lg border border-[#111215]/20 bg-white px-3.5 transition focus-within:border-[#111215] focus-within:bg-[#111215] focus-within:ring-2 focus-within:ring-[#111215]/10">
                   <input
                     id="login-user"
                     name="username"
@@ -505,9 +513,9 @@ export default function Login() {
                     placeholder="seu.usuario"
                     value={username}
                     onChange={handleUsernameChange}
-                    className="h-12 min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#111215] shadow-none outline-none ring-0 placeholder:text-[#111215]/30 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                    className="h-12 min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#111215] shadow-none outline-none ring-0 placeholder:text-[#111215]/30 group-focus-within:text-white group-focus-within:placeholder:text-white/40 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
                   />
-                  <span className="select-none border-l border-[#111215]/10 pl-3 font-mono text-xs text-[#111215]/50">
+                  <span className="select-none border-l border-[#111215]/10 pl-3 font-mono text-xs text-[#111215]/50 group-focus-within:border-white/20 group-focus-within:text-white/60">
                     @unk.com
                   </span>
                 </div>
@@ -520,7 +528,7 @@ export default function Login() {
                 >
                   Senha
                 </label>
-                <div className="flex items-center rounded-lg border border-[#111215]/20 bg-white pl-3.5 pr-1.5 transition focus-within:border-[#111215] focus-within:ring-2 focus-within:ring-[#111215]/10">
+                <div className="unk-login-field group flex items-center rounded-lg border border-[#111215]/20 bg-white pl-3.5 pr-1.5 transition focus-within:border-[#111215] focus-within:bg-[#111215] focus-within:ring-2 focus-within:ring-[#111215]/10">
                   <input
                     id="login-pass"
                     name="password"
@@ -532,13 +540,13 @@ export default function Login() {
                       setPassword(e.target.value);
                       if (formError) setFormError("");
                     }}
-                    className="h-12 min-w-0 flex-1 border-0 bg-white text-[15px] text-[#111215] shadow-none outline-none ring-0 placeholder:text-[#111215]/30 focus:bg-black focus:text-white focus:placeholder:text-white/30 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
+                    className="h-12 min-w-0 flex-1 border-0 bg-transparent text-[15px] text-[#111215] shadow-none outline-none ring-0 placeholder:text-[#111215]/30 group-focus-within:text-white group-focus-within:placeholder:text-white/30 focus:border-0 focus:shadow-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
                     aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
-                    className="flex h-9 w-9 items-center justify-center rounded-md text-[#111215]/45 transition hover:bg-[#111215]/5 hover:text-[#111215]"
+                    className="flex h-9 w-9 items-center justify-center rounded-md text-[#111215]/45 transition hover:bg-[#111215]/5 hover:text-[#111215] group-focus-within:text-white/60 group-focus-within:hover:bg-white/10 group-focus-within:hover:text-white"
                   >
                     {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                   </button>
