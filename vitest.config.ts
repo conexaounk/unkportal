@@ -13,7 +13,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
-      "virtual:pwa-register/react": path.resolve(__dirname, "./src/test/stubs/pwa-register-react.ts"),
+      "virtual:pwa-register/react": path.resolve(__dirname, "./src/test/pwa-register-react.ts"),
     },
   },
 });

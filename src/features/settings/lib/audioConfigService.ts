@@ -1,4 +1,5 @@
 import { artistWorkerBlobRequest, artistWorkerRequest } from "@/features/artists/lib/workerApi";
+import { supabase } from "@/integrations/supabase/client";
 
 export interface AudioConfig {
   id?: string;
@@ -20,6 +21,9 @@ type AudioCollection = { data: AudioConfig[]; limit: number; offset: number };
 
 export async function getActiveAudioConfig(): Promise<AudioConfig | null> {
   try {
+    const { data, error } = await supabase.auth.getSession();
+    if (error || !data.session) return null;
+
     const result = await artistWorkerRequest<AudioCollection>(
       "/api/app/audio-settings?is_active=1&limit=1",
     );

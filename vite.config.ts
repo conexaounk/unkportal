@@ -112,7 +112,8 @@ export default defineConfig(({ command }) => ({
       },
       workbox: {
         globDirectory: path.resolve(".output/public"),
-        navigateFallback: "/",
+        navigateFallback: null,
+        globIgnores: ["**/sw.js", "**/workbox-*.js"],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
       },
