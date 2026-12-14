@@ -5,7 +5,6 @@ import { useArtist } from "@/features/artists/hooks/useArtist";
 import { ManagedIntakePage } from "@/features/artists/sections/ManagedIntakePage";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/cadastro")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Editar cadastro do artista" },

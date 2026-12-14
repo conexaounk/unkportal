@@ -3,7 +3,6 @@ import { useAuth } from "@/features/auth/auth";
 import { ArtistPortal } from "@/features/artists/sections/ArtistPortal";
 
 export const Route = createFileRoute("/portal/artista")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "Meu espaço de artista — UNK Portal" },

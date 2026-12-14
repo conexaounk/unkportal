@@ -3,7 +3,6 @@ import { StudioSection } from "@/features/artists/sections/StudioSection";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/studio")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Creative Studio do artista" },

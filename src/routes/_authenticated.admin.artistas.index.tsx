@@ -18,7 +18,6 @@ export const Route = createFileRoute("/_authenticated/admin/artistas/")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  ssr: false,
   pendingComponent: () => <p className="p-6 text-muted-foreground">Carregando artistas...</p>,
   errorComponent: ({ error }) => (
     <p role="alert" className="p-6 text-foreground">

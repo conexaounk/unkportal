@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Save, Sparkles } from "lucide-react";
 import { ZodError } from "zod";
 import { Button } from "@/components/ui/button";
@@ -39,7 +38,6 @@ export function ContentEditor({
   const [error, setError] = useState("");
   const [generating, setGenerating] = useState(false);
   const { save } = useContentActions(intakeId);
-  const generateIdea = useServerFn(generateArtistContentIdea);
   const set = <K extends keyof ContentInput>(key: K, value: ContentInput[K]) =>
     setForm((current) => ({ ...current, [key]: value }));
   return (
@@ -84,7 +82,7 @@ export function ContentEditor({
                 setError("");
                 setGenerating(true);
                 try {
-                  const { idea } = await generateIdea({ data: { intakeId } });
+                  const { idea } = await generateArtistContentIdea({ intakeId });
                   setForm((current) => ({
                     ...current,
                     title: idea.title,

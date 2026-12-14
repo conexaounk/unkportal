@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Sparkles, Save } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,7 +20,6 @@ export function ArtistSummaryGenerator({
   const [summary, setSummary] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const generate = useServerFn(generateArtistSummary);
   const actions = useDossierActions(intakeId);
   const saving = actions.saveSummary.isPending;
   const run = async () => {
@@ -33,7 +31,7 @@ export function ArtistSummaryGenerator({
     }
     setBusy(true);
     try {
-      setSummary((await generate({ data: input.data })).summary);
+      setSummary((await generateArtistSummary(input.data)).summary);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Não foi possível gerar o resumo.");
     } finally {

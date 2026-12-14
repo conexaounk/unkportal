@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ArtistWorkspaceSection } from "@/features/artists/sections/ArtistWorkspaceSection";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/workspace")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Espaço do artista" },

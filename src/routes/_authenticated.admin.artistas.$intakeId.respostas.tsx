@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AnswersSection } from "@/features/artists/sections/AnswersSection";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/respostas")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Respostas do artista" },

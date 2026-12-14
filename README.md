@@ -26,15 +26,32 @@ Use pnpm para instalar dependências e executar os scripts do projeto. O arquivo
 `pnpm-lock.yaml` deve permanecer atualizado junto com alterações em
 `package.json`.
 
+## Deploy no Cloudflare Pages
+
+O frontend é uma SPA estática. Configure o projeto Pages `unkportal` com o comando
+`pnpm build` e diretório de saída `dist`. Sem um arquivo `404.html`, o Pages
+serve `index.html` para rotas client-side desconhecidas, incluindo acessos diretos
+a `/login` e outras rotas.
+Os scripts `deploy` e `deploy:preview` usam `wrangler pages deploy`; eles não
+publicam o frontend como Worker.
+
 ## API do portal
 
 O frontend usa `https://api.sejaunk.app` como URL padrão do Worker por meio de
 `VITE_UNK_API_URL`. O token Bearer é obtido da sessão do Supabase; o Supabase
 permanece somente como provedor de autenticação nesta integração.
 
-As variáveis públicas `VITE_SUPABASE_URL`,
-`VITE_SUPABASE_PUBLISHABLE_KEY` e `VITE_UNK_API_URL` são validadas em
-`src/lib/env.ts`. Um exemplo de configuração está em `.env.example`.
+As variáveis públicas `VITE_SUPABASE_URL`, uma das chaves
+`VITE_SUPABASE_PUBLISHABLE_KEY` ou `VITE_SUPABASE_ANON_KEY`, e
+`VITE_UNK_API_URL` são validadas em `src/lib/env.ts`. As duas opções de chave
+são compatíveis com as configurações existentes do Cloudflare Pages; não coloque
+segredos de servidor no frontend. Um exemplo está em `.env.example`.
+
+As quatro operações administrativas de artistas que antes dependiam de server
+functions agora chamam `api-unk-music` diretamente do navegador por meio de
+`artistWorkerRequest`, enviando o access token da sessão Supabase. A validação de
+autorização e permissões continua sendo responsabilidade do Worker. O frontend
+não contém rotas de API próprias.
 
 ## Fontes oficiais por domínio
 
@@ -45,7 +62,7 @@ As variáveis públicas `VITE_SUPABASE_URL`,
 | DJs, agenda de eventos e produtores | Worker/D1 | Os serviços de UI usam endpoints do Worker; serviços sem call sites permanecem sem uso. |
 | Configurações e áudio de login | Worker/D1 e R2 | Metadados no D1; arquivos de áudio no R2 via Worker. |
 | Presskit público | Worker/D1 e R2 | Metadados e links no D1; arquivos servidos pelo Worker/R2. |
-| Portal de artistas e Creative Studio | Supabase DB/Storage | Intake, propostas e dossiês administrativos usam as server functions/Worker existentes. |
+| Portal de artistas e Creative Studio | Worker/D1 e R2 | O navegador chama a API Worker autenticada; o Supabase permanece como provedor de autenticação. |
 
 ## API e migrações de artistas
 

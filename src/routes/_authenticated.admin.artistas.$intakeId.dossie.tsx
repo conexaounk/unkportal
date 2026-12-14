@@ -4,7 +4,6 @@ import { DossierSection, type DossierTab } from "@/features/artists/sections/Dos
 const validTabs = new Set<DossierTab>(["generate", "edit", "preview"]);
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/dossie")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Dossiê do artista" },

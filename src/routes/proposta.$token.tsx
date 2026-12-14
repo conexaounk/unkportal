@@ -3,7 +3,6 @@ import { publicProposalQuery } from "@/features/artists/hooks/usePublicProposal"
 import { PublicProposal } from "@/features/artists/sections/PublicProposal";
 
 export const Route = createFileRoute("/proposta/$token")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Music — Proposta privada" },

@@ -2,7 +2,6 @@ import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { Suspense } from "react";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "Artistas — UNK Portal" },
