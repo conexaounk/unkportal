@@ -17,7 +17,7 @@ import {
 } from "../lib/model";
 
 export function useDashboard() {
-  const { user, signOut } = useAuth();
+  const { user, isLoading: isAuthLoading, signOut } = useAuth();
   const [djs, setDjs] = useState<DashboardDj[]>([]);
   const [artists, setArtists] = useState<DashboardArtist[]>([]);
   const [tasks, setTasks] = useState<DashboardTask[]>([]);
@@ -50,6 +50,8 @@ export function useDashboard() {
   }, []);
 
   useEffect(() => {
+    if (isAuthLoading || !user) return;
+
     let active = true;
     setWelcomePhrase(null);
     setWelcomePhraseError("");
@@ -102,9 +104,11 @@ export function useDashboard() {
     return () => {
       active = false;
     };
-  }, [phraseDateKey, user?.id]);
+  }, [isAuthLoading, phraseDateKey, user?.id]);
 
   useEffect(() => {
+    if (isAuthLoading) return;
+
     let active = true;
 
     async function loadDashboard() {
@@ -113,6 +117,9 @@ export function useDashboard() {
         setIsLoading(false);
         return;
       }
+
+      setIsLoading(true);
+      setLoadError("");
 
       try {
         const response = await artistWorkerRequest<DashboardResponse>("/api/app/dashboard");
@@ -143,7 +150,7 @@ export function useDashboard() {
     return () => {
       active = false;
     };
-  }, [user]);
+  }, [isAuthLoading, user]);
 
   const rawGreetingName = String(
     user?.user_metadata.full_name || user?.email?.split("@")[0] || "bem-vindo",
