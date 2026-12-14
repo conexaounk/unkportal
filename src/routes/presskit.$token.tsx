@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import PublicPresskitPage from "@/features/presskit/PublicPresskitPage";
 
 export const Route = createFileRoute("/presskit/$token")({
-  ssr: false,
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

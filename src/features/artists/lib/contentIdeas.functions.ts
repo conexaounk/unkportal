@@ -1,7 +1,5 @@
-import { createServerFn } from "@tanstack/react-start";
-import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { artistWorkerServerRequest } from "./workerServer";
 import { z } from "zod";
+import { artistWorkerRequest } from "./workerApi";
 
 const inputSchema = z.object({ intakeId: z.string().uuid() });
 const ideaSchema = z.object({
@@ -12,13 +10,11 @@ const ideaSchema = z.object({
   hashtags: z.string().max(500),
 });
 
-export const generateArtistContentIdea = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => inputSchema.parse(input))
-  .handler(async ({ data }) => {
-    const response = await artistWorkerServerRequest<{ idea: unknown }>("/api/hermes/generate", {
-      method: "POST",
-      body: JSON.stringify({ intakeId: data.intakeId, task: "instagram" }),
-    });
-    return { idea: ideaSchema.parse(response.idea) };
+export async function generateArtistContentIdea(input: unknown) {
+  const data = inputSchema.parse(input);
+  const response = await artistWorkerRequest<{ idea: unknown }>("/api/hermes/generate", {
+    method: "POST",
+    body: JSON.stringify({ intakeId: data.intakeId, task: "instagram" }),
   });
+  return { idea: ideaSchema.parse(response.idea) };
+}

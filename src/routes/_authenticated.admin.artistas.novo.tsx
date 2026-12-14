@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ManagedIntakePage } from "@/features/artists/sections/ManagedIntakePage";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/novo")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Cadastrar artista" },

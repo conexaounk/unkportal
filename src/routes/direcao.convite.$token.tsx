@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import ArtisticIntakePage from "@/features/artists/sections/DirectionInvite";
 
 export const Route = createFileRoute("/direcao/convite/$token")({
-  ssr: false,
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

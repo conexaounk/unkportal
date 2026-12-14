@@ -3,7 +3,6 @@ import { ContentSection } from "@/features/artists/sections/ContentSection";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/artistas/$intakeId/conteudo")({
-  ssr: false,
   head: () => ({
     meta: [
       { title: "UNK Portal — Conteúdo do artista" },

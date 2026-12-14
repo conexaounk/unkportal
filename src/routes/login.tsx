@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import Login from "@/features/auth/Login";
 
 export const Route = createFileRoute("/login")({
-  ssr: false,
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },

@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useServerFn } from "@tanstack/react-start";
 import { Eye, FileEdit, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -27,7 +26,6 @@ export function DossierGeneratorPanel({
   const [inbox, setInbox] = useState<InboxItem[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const generate = useServerFn(generateArtistDossier);
 
   useEffect(() => {
     setInbox(readInbox(intakeId));
@@ -54,7 +52,7 @@ export function DossierGeneratorPanel({
     }
     setBusy(true);
     try {
-      const result = await generate({ data: parsed.data });
+      const result = await generateArtistDossier(parsed.data);
       onGenerated(result.dossier);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Não foi possível gerar o dossiê.");

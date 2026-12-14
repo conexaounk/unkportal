@@ -1,6 +1,5 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
 import { Save, FolderPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -26,7 +25,6 @@ export function ManagedIntakePage({
   const [answers, setAnswers] = useState<Answers>(managedAnswers(initialAnswers));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const save = useServerFn(saveManagedIntake);
   const qc = useQueryClient();
   const navigate = useNavigate();
   const submit = async (finish: boolean) => {
@@ -44,7 +42,7 @@ export function ManagedIntakePage({
     }
     setBusy(true);
     try {
-      const result = await save({ data: parsed.data });
+      const result = await saveManagedIntake(parsed.data);
       await Promise.all([
         qc.invalidateQueries({ queryKey: ["artists"] }),
         qc.invalidateQueries({ queryKey: ["artist", result.intakeId] }),
