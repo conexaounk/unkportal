@@ -15,6 +15,7 @@ export function AnswerAttachment({ attachment }: { attachment: Attachment }) {
         : attachment.path
           ? signedLogoUrl(attachment.path)
           : null,
+    gcTime: 0,
     staleTime: 240000,
     refetchInterval: 240000,
   });

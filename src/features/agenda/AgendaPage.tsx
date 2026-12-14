@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   CalendarDays,
   Check,
@@ -134,8 +134,10 @@ export default function AgendaPage() {
   const [formDate, setFormDate] = useState(() => dateTimeInput(new Date()));
   const [formLocation, setFormLocation] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const loadRequestId = useRef(0);
 
   const loadData = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
     if (!user) {
       setLoadError("Entre na sua conta para acessar a agenda.");
       setIsLoading(false);
@@ -168,6 +170,7 @@ export default function AgendaPage() {
           listAppResources<{ event_id: string; dj_id: string }>("event-djs", { limit: 500 }),
           listAppResources<DjRecord>("djs", { limit: 500 }),
         ]);
+      if (requestId !== loadRequestId.current) return;
       const eventRows = eventResult.data.filter(
         (event) => event.event_date >= start && event.event_date < end,
       );
@@ -204,6 +207,7 @@ export default function AgendaPage() {
       setDataNotice("");
       setIsLoading(false);
     } catch (error) {
+      if (requestId !== loadRequestId.current) return;
       console.error("Não foi possível carregar a agenda pelo Worker:", error);
       setLoadError(
         "Não foi possível carregar a agenda. Verifique as permissões e tente novamente.",
@@ -705,7 +709,14 @@ export default function AgendaPage() {
                             </span>
                           ))}
                         </span>
-                        {dayEntries.length > 2 && <small>+{dayEntries.length - 2}</small>}
+                        {dayEntries.length > 0 && (
+                          <small
+                            className="agenda-month-count"
+                            aria-label={`${dayEntries.length} itens`}
+                          >
+                            {dayEntries.length}
+                          </small>
+                        )}
                       </button>
                     );
                   })}
