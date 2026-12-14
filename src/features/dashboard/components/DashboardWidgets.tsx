@@ -34,7 +34,7 @@ export function DashboardHeader({
   notificationsError: string;
 }) {
   return (
-    <header className="relative flex flex-col gap-3 rounded-[28px] border border-white/[0.06] bg-[linear-gradient(150deg,#1d1d20,#0f0f11)] px-6 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
+    <header className="relative flex flex-col gap-3 border border-[#111215]/15 bg-[#17181a] px-6 py-4 shadow-[0_12px_28px_rgba(0,0,0,0.24)] [clip-path:polygon(0_0,96%_0,100%_24%,100%_100%,4%_100%,0_76%)] lg:grid lg:grid-cols-[1fr_auto_1fr] lg:items-center">
       <div className="hidden lg:block" />
       <div className="flex min-w-0 items-center justify-center gap-3 text-center">
         <div className="min-w-0">

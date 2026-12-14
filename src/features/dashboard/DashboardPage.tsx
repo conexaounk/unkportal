@@ -88,8 +88,8 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="relative min-h-full overflow-x-hidden bg-transparent p-3 text-zinc-100">
-      <div className="mx-auto flex min-h-[calc(100vh-24px)] max-w-[1440px] flex-col gap-3 rounded-[32px] border border-white/[0.05] bg-[#0a0a0b] p-3 pb-40">
+    <div className="relative min-h-full overflow-x-hidden bg-[#090a0b] p-2 text-zinc-100 sm:p-4">
+      <div className="mx-auto flex min-h-[calc(100vh-32px)] max-w-[1440px] flex-col gap-3 rounded-[36px] border border-white/10 bg-[#d7d8d3] p-3 pb-40 shadow-[0_24px_70px_rgba(0,0,0,0.36)] sm:rounded-[44px] sm:p-5 sm:pb-40">
         <DashboardHeader
           greeting={greeting}
           greetingName={greetingName}
@@ -358,7 +358,7 @@ export default function DashboardPage() {
             <PopoverTrigger asChild>
               <button
                 type="button"
-                className="flex h-12 items-center gap-2 rounded-full border border-white/20 bg-[#1d1d20] px-4 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800"
+                className="flex h-12 items-center gap-2 border border-white/20 bg-[#17181a] px-5 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800 [clip-path:polygon(0_0,92%_0,100%_28%,100%_100%,8%_100%,0_72%)]"
               >
                 <Send className="h-4 w-4" />
                 <span>Conversar com assistente</span>

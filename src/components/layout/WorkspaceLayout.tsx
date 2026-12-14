@@ -279,7 +279,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
             <button
               type="button"
               aria-label={`Conta de ${accountName}`}
-              className="flex h-12 items-center gap-2 rounded-full border border-white/20 bg-[#1d1d20] py-1 pl-1 pr-4 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800"
+              className="flex h-12 items-center gap-2 border border-white/20 bg-[#17181a] py-1 pl-1 pr-4 text-sm font-semibold text-white shadow-xl transition hover:bg-zinc-800 [clip-path:polygon(0_0,90%_0,100%_30%,100%_100%,10%_100%,0_70%)]"
             >
               <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full border border-white/20 bg-gradient-to-br from-indigo-500 via-violet-500 to-sky-400 text-xs font-bold">
                 {profile?.avatar_url ? (
@@ -354,7 +354,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
         </motion.svg>
       )}
       <nav
-        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-3 overflow-visible rounded-[24px] border border-[rgba(0,0,0,0.17)] bg-[rgba(0,0,0,0.15)] px-3 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.9)] backdrop-blur-2xl md:flex"
+        className="fixed bottom-8 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 items-end gap-3 overflow-visible border border-white/15 bg-[#17181a]/95 px-4 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-2xl [clip-path:polygon(0_0,97%_0,100%_28%,100%_100%,3%_100%,0_72%)] md:flex"
         aria-label="Navegação principal"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
@@ -375,7 +375,7 @@ export default function WorkspaceLayout({ children }: WorkspaceLayoutProps) {
 
       {/* Navegação móvel */}
       <nav
-        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0.5 overflow-x-auto overflow-y-hidden rounded-[24px] border border-[rgba(255,255,255,0.17)] bg-[rgba(0,0,0,0.15)] px-2 py-2.5 shadow-[0_12px_32px_rgba(0,0,0,0.2),inset_0_1px_2px_rgba(255,255,255,0.15)] backdrop-blur-2xl md:hidden"
+        className="mobile-nav fixed bottom-4 left-1/2 z-40 flex w-max max-w-[calc(100vw-1rem)] -translate-x-1/2 items-end gap-0.5 overflow-x-auto overflow-y-hidden border border-white/15 bg-[#17181a]/95 px-3 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.42)] backdrop-blur-2xl [clip-path:polygon(0_0,97%_0,100%_28%,100%_100%,3%_100%,0_72%)] md:hidden"
         aria-label="Navegação móvel"
         onPointerMove={(event) => {
           if (event.pointerType === "mouse") dockMouseX.set(event.clientX);
